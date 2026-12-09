@@ -218,7 +218,10 @@ def test_closed_job_ending_in_future_is_clamped_to_today() -> None:
     assert years_from_positions(positions, date(2026, 12, 9)) == (6, [])
     same_month = [Position(title="Dev", start="2026-01", end="2026-12")]
     assert years_from_positions(same_month, date(2026, 12, 9)) == (0, [])
-    with_future = [*positions, Position(title="Next", start="2027-03", end="2028-03")]
+    with_future = [
+        Position(title="Dev", start="2020-12", end=None),
+        Position(title="Next", start="2027-03", end="2028-03"),
+    ]
     assert years_from_positions(with_future, date(2026, 12, 9)) == (6, [])
 
 
