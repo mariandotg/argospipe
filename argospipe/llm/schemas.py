@@ -5,10 +5,17 @@ from pydantic import BaseModel, Field
 from argospipe.config import Seniority
 
 
+class Position(BaseModel):
+    title: str
+    start: str
+    end: str | None = None
+
+
 class ProfileExtraction(BaseModel):
     roles: list[str] = Field(default_factory=list)
     seniority: Seniority | None = None
     years_experience: int | None = None
+    positions: list[Position] = Field(default_factory=list)
     stack: list[str] = Field(default_factory=list)
     languages: list[str] = Field(default_factory=list)
     highlights: list[str] = Field(default_factory=list)

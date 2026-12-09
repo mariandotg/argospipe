@@ -1,5 +1,7 @@
 import asyncio
+import json
 import re
+from datetime import date
 from pathlib import Path
 
 import pytest
@@ -10,29 +12,32 @@ from typer.testing import CliRunner
 from argospipe import cli
 from argospipe.config import Config, ModelPrice, Preferences, load_profile, save_config
 from argospipe.llm.provider import Usage
-from argospipe.llm.schemas import ProfileExtraction
-from argospipe.profile_import import import_profile, read_cv_text
+from argospipe.llm.schemas import Position, ProfileExtraction
+from argospipe.profile_import import import_profile, read_cv_text, years_from_positions
+
+FIXTURES = Path(__file__).parent / "fixtures" / "profile"
 
 runner = CliRunner()
 
 
+DEFAULT_EXTRACTION = ProfileExtraction(
+    roles=["Tech Lead"],
+    seniority="lead",
+    years_experience=10,
+    stack=["Python"],
+    languages=["English"],
+    highlights=["Built APIs"],
+)
+
+
 class FakeProvider:
-    def __init__(self) -> None:
+    def __init__(self, extraction: ProfileExtraction = DEFAULT_EXTRACTION) -> None:
         self.calls: list[str] = []
+        self.extraction = extraction
 
     async def extract_profile(self, cv_text: str) -> tuple[ProfileExtraction, Usage]:
         self.calls.append(cv_text)
-        return (
-            ProfileExtraction(
-                roles=["Tech Lead"],
-                seniority="lead",
-                years_experience=10,
-                stack=["Python"],
-                languages=["English"],
-                highlights=["Built APIs"],
-            ),
-            Usage(tokens_in=100, tokens_out=20),
-        )
+        return self.extraction, Usage(tokens_in=100, tokens_out=20)
 
 
 def _text_cv(tmp_path: Path) -> Path:
@@ -169,3 +174,71 @@ def test_cli_corrupt_pdf_exits_cleanly(tmp_path: Path, monkeypatch: pytest.Monke
     assert result.exit_code == 1
     assert "Profile import failed" in result.output
     assert not (tmp_path / "home" / "profile.yaml").exists()
+
+
+def test_years_from_dated_positions_merge_overlap_and_ignore_explicit_number(
+    tmp_path: Path,
+) -> None:
+    extraction = ProfileExtraction.model_validate(
+        json.loads((FIXTURES / "cv_overlap.json").read_text(encoding="utf-8"))
+    )
+    provider = FakeProvider(extraction)
+    warnings: list[str] = []
+
+    profile = asyncio.run(
+        import_profile(
+            FIXTURES / "cv_overlap.txt",
+            provider,  # type: ignore[arg-type]
+            tmp_path / "profile.yaml",
+            False,
+            today=date(2026, 12, 9),
+            on_warning=warnings.append,
+        )
+    )
+
+    # 2014-03..2020-05 (75 months, overlap counted once) + 2021-01..2026-12 (72 months)
+    assert profile.profile.years_experience == 12
+    assert warnings == []
+    assert "positions" not in (tmp_path / "profile.yaml").read_text(encoding="utf-8")
+
+
+def test_years_from_positions_floors_partial_years() -> None:
+    positions = [Position(title="Dev", start="2020-01", end="2021-11")]
+    assert years_from_positions(positions, date(2026, 1, 1)) == 1
+
+
+def test_years_from_positions_without_dates_is_none() -> None:
+    positions = [Position(title="Dev", start="", end=None)]
+    assert years_from_positions(positions, date(2026, 1, 1)) is None
+
+
+def test_cv_without_dates_uses_explicit_number_and_warns(tmp_path: Path) -> None:
+    provider = FakeProvider(DEFAULT_EXTRACTION.model_copy(update={"positions": []}))
+    warnings: list[str] = []
+
+    profile = asyncio.run(
+        import_profile(
+            _text_cv(tmp_path),
+            provider,  # type: ignore[arg-type]
+            tmp_path / "profile.yaml",
+            False,
+            on_warning=warnings.append,
+        )
+    )
+
+    assert profile.profile.years_experience == 10
+    assert len(warnings) == 1
+    assert "dates" in warnings[0]
+
+
+def test_cli_prints_warning_when_cv_has_no_dates(
+    tmp_path: Path, monkeypatch: pytest.MonkeyPatch
+) -> None:
+    monkeypatch.setenv("ARGOSPIPE_HOME", str(tmp_path / "data"))
+    monkeypatch.setenv("OPENAI_API_KEY", "test-key")
+    monkeypatch.setattr(cli, "make_provider", lambda config: FakeProvider())
+
+    result = runner.invoke(cli.app, ["profile", "import", str(_text_cv(tmp_path))])
+
+    assert result.exit_code == 0, result.output
+    assert "no position dates" in result.output

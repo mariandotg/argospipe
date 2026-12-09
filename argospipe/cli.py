@@ -115,8 +115,16 @@ def profile_import(
             nonlocal usage
             usage = value
 
+        warnings: list[str] = []
         profile = asyncio.run(
-            import_profile(cv, make_provider(provider_config), out_path, force, record_usage)
+            import_profile(
+                cv,
+                make_provider(provider_config),
+                out_path,
+                force,
+                record_usage,
+                on_warning=warnings.append,
+            )
         )
     except (
         OSError,
@@ -147,6 +155,8 @@ def profile_import(
             else "unavailable (no price for model)"
         )
         console.print(f"Tokens: {usage.tokens_in} input, {usage.tokens_out} output. Cost: {cost}")
+    for warning in warnings:
+        typer.echo(f"Warning: {warning}", err=True)
     console.print("Edit profile.yaml to fill in preferences by hand.")
 
 

@@ -124,7 +124,7 @@ argospipe/
   llm/
     provider.py           interfaz + cálculo de costo
     anthropic.py
-    prompts/              profile_v1.md, match_v2.md
+    prompts/              profile_v2.md, match_v2.md
     schemas.py            ProfileExtraction, MatchResult
   pipeline.py             orquesta una corrida completa
   report/
@@ -205,8 +205,9 @@ Flags útiles: `--dry-run` (sin LLM), `--json` (salida en JSON para que la usen 
 
 ## LLM
 
-**Extracción de perfil (`profile_v1`)**: entrada = texto del CV; salida `ProfileExtraction`:
-`roles[]`, `seniority`, `years_experience`, `stack[]`, `languages[]`, `highlights[]` (logros concretos, usados como evidencia en el matching).
+**Extracción de perfil (`profile_v2`)**: entrada = texto del CV; salida `ProfileExtraction`:
+`roles[]`, `seniority`, `years_experience`, `positions[]` (`title`, `start` y `end` en `YYYY-MM`, `end` null si es el puesto actual), `stack[]`, `languages[]`, `highlights[]` (logros concretos, usados como evidencia en el matching).
+`years_experience` se calcula sumando los períodos de `positions` sin solapamiento (puesto actual hasta hoy), en años enteros hacia abajo. Si el CV no tiene fechas, se usa el número explícito del CV y la salida lo avisa. `positions` no se guarda en `profile.yaml`.
 
 **Matching (`match_v2`)**: entrada = perfil + preferencias + oferta recortada; salida `MatchResult`:
 
@@ -234,12 +235,12 @@ Reglas del prompt:
 
 ## `argospipe profile import` (v0.1) y `argospipe init` (v0.2)
 
-**v0.1:** `argospipe profile import <cv>` extrae el texto del CV (PDF o texto), llama a `profile_v1` y escribe `profile.yaml` con una sección de preferencias para completar a mano. La API key se lee de `ANTHROPIC_API_KEY`.
+**v0.1:** `argospipe profile import <cv>` extrae el texto del CV (PDF o texto), llama a `profile_v2` y escribe `profile.yaml` con una sección de preferencias para completar a mano. La API key se lee de `ANTHROPIC_API_KEY`.
 
 **v0.2, `argospipe init`:**
 
 1. Pide la ruta del CV (PDF o texto). Extrae el texto.
-2. Llama a `profile_v1` y muestra el perfil extraído.
+2. Llama a `profile_v2` y muestra el perfil extraído.
 3. Permite corregirlo (abre `profile.yaml` en el editor o preguntas guiadas).
 4. Pregunta preferencias: modalidad, países, seniority mínima, empresas excluidas, umbral.
 5. Pide la API key, la valida con una llamada mínima y la guarda en el keychain.
@@ -316,7 +317,7 @@ Objetivo: correr `argospipe run` sobre las ofertas que tu bot ya guarda en Notio
 
 **Agente D — LLM y perfil**
 - [ ] Interfaz `LLMProvider` + implementación Anthropic con salida estructurada.
-- [ ] Schemas `ProfileExtraction` y `MatchResult`; prompts `profile_v1` y `match_v2`.
+- [ ] Schemas `ProfileExtraction` y `MatchResult`; prompts `profile_v2` y `match_v2`.
 - [ ] Validación con un reintento; conteo de tokens y cálculo de costo.
   - ✅ Tests con un provider falso: JSON inválido → reintento → falla controlada; costo correcto.
 - [ ] Comando `argospipe profile import <cv>` (PDF o texto) → `profile.yaml` con preferencias para completar.

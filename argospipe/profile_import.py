@@ -1,10 +1,49 @@
+import re
 from collections.abc import Callable
+from datetime import date
 from pathlib import Path
 
 from pypdf import PdfReader
 
 from argospipe.config import CandidateProfile, Profile, save_profile
 from argospipe.llm.provider import LLMProvider, Usage
+from argospipe.llm.schemas import Position
+
+_MONTH = re.compile(r"^(\d{4})-(\d{2})$")
+NO_DATES_WARNING = (
+    "The CV has no position dates: years of experience uses the number stated in the CV. "
+    "Check it in profile.yaml."
+)
+
+
+def _month_index(value: str) -> int | None:
+    match = _MONTH.match(value.strip())
+    if match is None or not 1 <= int(match[2]) <= 12:
+        return None
+    return int(match[1]) * 12 + int(match[2]) - 1
+
+
+def years_from_positions(positions: list[Position], today: date) -> int | None:
+    current = today.year * 12 + today.month - 1
+    spans: list[tuple[int, int]] = []
+    for position in positions:
+        start = _month_index(position.start)
+        end = current if position.end is None else _month_index(position.end)
+        if start is None or end is None or end < start:
+            continue
+        spans.append((start, end + 1))
+    if not spans:
+        return None
+    months = 0
+    merged_start, merged_end = sorted(spans)[0]
+    for start, end in sorted(spans)[1:]:
+        if start > merged_end:
+            months += merged_end - merged_start
+            merged_start, merged_end = start, end
+        else:
+            merged_end = max(merged_end, end)
+    months += merged_end - merged_start
+    return months // 12
 
 
 def read_cv_text(path: Path) -> str:
@@ -23,12 +62,20 @@ async def import_profile(
     out_path: Path,
     force: bool,
     on_usage: Callable[[Usage], None] | None = None,
+    today: date | None = None,
+    on_warning: Callable[[str], None] | None = None,
 ) -> Profile:
     if out_path.exists() and not force:
         raise FileExistsError(f"Profile already exists: {out_path}. Use --force to overwrite it.")
     cv_text = read_cv_text(cv_path)
     extraction, usage = await provider.extract_profile(cv_text)
-    profile = Profile(profile=CandidateProfile.model_validate(extraction.model_dump()))
+    candidate = CandidateProfile.model_validate(extraction.model_dump(exclude={"positions"}))
+    years = years_from_positions(extraction.positions, today or date.today())
+    if years is not None:
+        candidate.years_experience = years
+    elif candidate.years_experience is not None and on_warning is not None:
+        on_warning(NO_DATES_WARNING)
+    profile = Profile(profile=candidate)
     if out_path.exists() and not force:
         raise FileExistsError(f"Profile already exists: {out_path}. Use --force to overwrite it.")
     save_profile(profile, out_path)

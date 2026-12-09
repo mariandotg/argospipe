@@ -333,6 +333,7 @@ async def run_init_wizard(
             provider,
             profile_path(),
             force=True,
+            on_warning=lambda warning: typer.echo(f"Warning: {warning}", err=True),
         )
     except (OSError, ValueError, LLMOutputError) as exc:
         typer.echo(f"Profile import failed: {exc}", err=True)
