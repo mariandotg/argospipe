@@ -18,6 +18,8 @@ from argospipe.sources.detect import UnsupportedURLError, detect
         ("jobs.ashbyhq.com/acme", ("ashby", "acme")),
         ("https://www.jobs.ashbyhq.com/acme/jobs/123/", ("ashby", "acme")),
         ("jobs.ashbyhq.com/acme?department=engineering", ("ashby", "acme")),
+        ("https://www.careers-page.com/darwoft", ("manatal", "darwoft")),
+        ("careers-page.com/inclusioncloud/job/ABC123", ("manatal", "inclusioncloud")),
     ],
 )
 def test_detect_supported_urls(url: str, expected: tuple[str, str]) -> None:
