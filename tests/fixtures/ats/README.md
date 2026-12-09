@@ -79,3 +79,12 @@ Behavior:
 
 - **BambooHR.** `/careers/list` returns `result[]` in one response, with no pagination. `locationType`: `"1"` remote, `"2"` hybrid, `"0"` on-site. Remote jobs have empty `location` and use `atsLocation.country`, or have no location at all (Bitso). The description exists only in `/careers/{id}/detail` (`result.jobOpening.description`, HTML, plus `datePosted`). Unknown slugs often return 302 to `www.bamboohr.com`, or 200 with an empty list.
 - **Recruitee.** `/api/offers/` returns `offers[]` in one response, with no pagination. `remote`, `hybrid`, `on_site` are booleans. `location` is `Remote job` for remote offers. Real countries are in `locations[]`. Unknown slug: 404 `{"error":"Not Found"}`.
+
+### Terms review (2026-12-09)
+
+| ATS | Terms page read | Conclusion |
+|---|---|---|
+| BambooHR | `https://www.bamboohr.com/legal/terms-of-service` (last updated 2026-09-18) | Section 4.2 bans robots and spiders that copy content from the Service. It binds customers and their users, not visitors of public career pages. No clause covers public listings. No prohibition found. |
+| Recruitee (Tellent) | `https://recruitee.com/terms` (last modified 2026-06-15; `/legal/terms-of-use` returns 404) | No clause on scraping or automated access. Section 2.9 says the Careers Site is meant to give the public a list of job openings and is not private. No prohibition found. |
+
+Both reviews read the public pages through a summarizer, not by hand. Revisit them if either page changes. The adapters stay low-rate: one list request per board, and BambooHR detail requests only for remote jobs, one at a time with a pause.
