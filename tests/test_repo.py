@@ -240,3 +240,26 @@ def test_set_job_status_overwrites_previous_status(conn: sqlite3.Connection) -> 
     set_job_status(conn, "abcd1234ef", "applied", None, "2026-10-02")
     set_job_status(conn, "abcd1234ef", "interview", "call Tue", "2026-10-03")
     assert job_statuses(conn) == {"abcd1234ef": "interview"}
+
+
+def test_saturation_and_salary_fields_persist_and_are_not_erased(
+    conn: sqlite3.Connection,
+) -> None:
+    upsert_job(
+        conn,
+        _job(
+            applications_count=630,
+            salary_min=1500,
+            salary_max=2500,
+            salary_currency="USD",
+            salary_period="month",
+        ),
+        "2026-12-09",
+    )
+    upsert_job(conn, _job(), "2026-12-10")
+    upsert_job(conn, _job(applications_count=700), "2026-12-11")
+
+    [job] = open_jobs_without_match(conn, "profile", "prompt", "model", "anthropic")
+    assert job.applications_count == 700
+    assert (job.salary_min, job.salary_max) == (1500, 2500)
+    assert (job.salary_currency, job.salary_period) == ("USD", "month")

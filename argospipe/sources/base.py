@@ -13,6 +13,11 @@ class RawJob(BaseModel):
     modality: Modality | None = None
     description: str | None = None
     posted_at: str | None = None
+    applications_count: int | None = None
+    salary_min: int | None = None
+    salary_max: int | None = None
+    salary_currency: str | None = None
+    salary_period: str | None = None
     source_name: str | None = None
     source: str
     external_id: str

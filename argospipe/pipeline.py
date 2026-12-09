@@ -133,6 +133,11 @@ def _record(raw: RawJob, now: str) -> JobRecord:
         text_hash=text_hash(description) if description else None,
         url=raw.url,
         posted_at=raw.posted_at,
+        applications_count=raw.applications_count,
+        salary_min=raw.salary_min,
+        salary_max=raw.salary_max,
+        salary_currency=raw.salary_currency,
+        salary_period=raw.salary_period,
         first_seen=now,
         last_seen=now,
     )
@@ -375,7 +380,7 @@ async def _execute(
         profile_stack=profile.profile.stack,
         today=datetime.fromisoformat(now).date(),
     )
-    top, ranked_out = rank(kept, profile.profile, max_matches)
+    top, ranked_out = rank(kept, profile.profile, max_matches, config.max_applications)
     result.discards = prefiltered_out + ranked_out
     result.discarded_count = len(result.discards)
     for discard in result.discards:

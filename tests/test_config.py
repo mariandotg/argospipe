@@ -123,3 +123,8 @@ def test_profile_accepts_cv_variants_by_stack(tmp_path: Path) -> None:
 def test_kit_threshold_lives_in_config_with_default_80() -> None:
     assert cfg.Config().kit_threshold == 80
     assert cfg.Config.model_validate({"kit_threshold": 90}).kit_threshold == 90
+
+
+def test_max_applications_lives_in_config_with_default_300() -> None:
+    assert cfg.Config().max_applications == 300
+    assert cfg.Config.model_validate({"max_applications": 100}).max_applications == 100

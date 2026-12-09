@@ -233,3 +233,18 @@ def test_report_shows_job_id_in_ineligible_list(tmp_path: Path) -> None:
     result.matches.append(match)
     html = render(result, tmp_path / "r.html").read_text(encoding="utf-8")
     assert '<code class="job-id">fedcba98</code>' in html
+
+
+def test_applications_and_salary_render_as_chips(tmp_path: Path) -> None:
+    match = _match("Crowded", 90)
+    match.job.applications_count = 630
+    match.job.salary_min, match.job.salary_max = 1500, 2500
+    match.job.salary_currency, match.job.salary_period = "USD", "month"
+    plain = _match("Plain", 80)
+    result = RunResult(run_id=4, started_at="2026-10-01", matches=[match, plain])
+
+    html = render(result, tmp_path / "r.html").read_text(encoding="utf-8")
+
+    assert html.count("630 applicants") == 1
+    assert html.count("USD 1500-2500 / month") == 1
+    assert html.count("applicants") == 1
