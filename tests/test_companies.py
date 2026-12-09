@@ -2,8 +2,8 @@ from argospipe.config import AtsSourceConfig
 from argospipe.sources.companies import companies_as_sources, load_companies
 
 
-def test_fifty_valid_companies() -> None:
-    assert len(load_companies()) == 50
+def test_catalog_size() -> None:
+    assert len(load_companies()) == 62
 
 
 def test_no_duplicate_ats_slug() -> None:
@@ -18,7 +18,7 @@ def test_region_filter() -> None:
 
 
 def test_no_filter_returns_all() -> None:
-    assert len(companies_as_sources()) == 50
+    assert len(companies_as_sources()) == 62
 
 
 def test_sources_are_ats_configs_with_name() -> None:

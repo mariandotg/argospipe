@@ -1,0 +1,337 @@
+{
+ "data": [
+  {
+   "id": "desarrollador-semi-senior-vue-y-c-net-alluxi-remote-d2a3",
+   "type": "job",
+   "attributes": {
+    "title": "Desarrollador Semi Senior Vue y C# (.NET)",
+    "description_headline": "Requisitos y perfil deseado",
+    "description": "<ul><li>4+ años de experiencia como desarrollador full-stack.</li><li>Experiencia real en producción con Vue 3 (Composition API, Pinia, TypeScript).</li><li>Experiencia real en backend con C# y .NET (.NET 6+; .NET Framework es un plus).</li><li>SQL Server: consultas, stored procedures y Entity Framework.</li><li>Git con flujo de pull requests y code review.</li><li><strong>Inglés conversacional B2 o superior (indispensable)</strong>: participarás en reuniones diarias y demos en inglés. La entrevista final es en inglés.</li><li>Disponibilidad para una sesión técnica en vivo de pair programming.</li><li>Proactividad, buena comunicación y sentido de ownership.</li></ul>",
+    "functions_headline": "Funciones principales del rol",
+    "functions": "<ul><li>Desarrollar nuevas funcionalidades full-stack con Vue 3 (Composition API, TypeScript) y C#/.NET.</li><li>Construir y mantener APIs REST y lógica de negocio en .NET con SQL Server y Entity Framework.</li><li>Mantener y modernizar código existente (componentes Vue y .NET Framework).</li><li>Estimar historias de usuario y participar en refinamientos, sprint planning, dailies, reviews y demos en inglés.</li><li>Hacer code reviews, escribir pruebas unitarias y colaborar con QA para entregar releases sin bugs.</li><li>Trabajar con Azure DevOps (boards y pipelines) y GitHub.</li></ul>",
+    "benefits_headline": "Beneficios y entorno",
+    "benefits": "<ul><li>Prestaciones de ley y seguro de gastos médicos mayores.</li><li>Horario: lunes a viernes de 9:00 a 6:00 pm (CST).</li><li>Trabajo 100% remoto.</li><li>Beer Friday (salida 5:00 pm).</li><li>Excelente ambiente laboral.</li><li>Oportunidad de crecimiento.</li><li>Seguridad laboral.</li><li>Capacitación constante.</li><li>Apoyo para clases de inglés y certificaciones.</li></ul>",
+    "desirable_headline": "Requisitos deseables",
+    "desirable": "<ul><li>Azure (App Services, Azure AD, Functions, Logic Apps) y Azure DevOps Pipelines.</li><li>Pruebas automatizadas (xUnit, Vitest, Cypress o Playwright).</li><li>Experiencia modernizando sistemas legados.</li><li>Experiencia trabajando en equipos remotos e internacionales.</li></ul>",
+    "remote": true,
+    "remote_modality": "fully_remote",
+    "remote_zone": null,
+    "countries": [
+     "Remote"
+    ],
+    "lang": "lang_not_specified",
+    "category_name": "Programming",
+    "perks": [
+     "remote_full",
+     "health_coverage"
+    ],
+    "min_salary": 1500,
+    "max_salary": 2500,
+    "published_at": 1796053870,
+    "response_time_in_days": {
+     "min": 1,
+     "max": 9
+    },
+    "applications_count": 630,
+    "location_regions": {
+     "data": []
+    },
+    "location_tenants": {
+     "data": []
+    },
+    "location_cities": {
+     "data": []
+    },
+    "modality": {
+     "data": {
+      "id": 1,
+      "type": "modality"
+     }
+    },
+    "seniority": {
+     "data": {
+      "id": 3,
+      "type": "seniority"
+     }
+    },
+    "tags": {
+     "data": [
+      {
+       "id": 5,
+       "type": "tag"
+      },
+      {
+       "id": 91,
+       "type": "tag"
+      },
+      {
+       "id": 135,
+       "type": "tag"
+      },
+      {
+       "id": 259,
+       "type": "tag"
+      },
+      {
+       "id": 837,
+       "type": "tag"
+      },
+      {
+       "id": 5856,
+       "type": "tag"
+      },
+      {
+       "id": 1521,
+       "type": "tag"
+      },
+      {
+       "id": 53,
+       "type": "tag"
+      },
+      {
+       "id": 267,
+       "type": "tag"
+      }
+     ]
+    },
+    "company": {
+     "data": {
+      "id": "alluxi",
+      "type": "company",
+      "attributes": {
+       "name": "Alluxi",
+       "country": "MX",
+       "web": "https://alluxi.com"
+      }
+     }
+    }
+   },
+   "links": {
+    "public_url": "https://www.getonbrd.com/jobs/desarrollador-semi-senior-vue-y-c-net-alluxi-remote-d2a3"
+   }
+  },
+  {
+   "id": "semi-senior-developer-backend-golang-bilingue-23people-remote",
+   "type": "job",
+   "attributes": {
+    "title": "Semi Senior Developer Back-end Golang (Bilingüe)",
+    "description_headline": "Requerimientos del cargo",
+    "description": "<ul><li>Al menos 1 año de experiencia desarrollando con Golang en ambientes productivos.</li><li>Más de 2 años de experiencia construyendo APIs RESTful y/o gRPC, idealmente en arquitecturas de microservicios.</li><li>Más de 1 año de experiencia trabajando con AWS, utilizando al menos uno o dos de los siguientes servicios: IAM, Lambda, EKS, Neptune, DynamoDB o RDS.</li><li>Experiencia trabajando con Docker.</li><li>Formación en Ingeniería en Informática o carrera afín.</li><li>Nivel de inglés B2, para colaborar con equipos internacionales.</li></ul>",
+    "functions_headline": "Funciones del cargo",
+    "functions": "<ul><li>Trabajarás como desarrollador backend en la implementación de modelos de detección de fraude en tiempo real, utilizando principalmente Golang para construir soluciones de alto rendimiento y baja latencia en entornos AWS.</li><li>Te integrarás a una nueva iniciativa de Equifax LATAM, colaborando con un equipo internacional de Estados Unidos y contando con el acompañamiento técnico de profesionales senior.</li><li>Participarás en un entorno dinámico y ágil, donde los modelos de detección de fraude evolucionan constantemente. Por eso, será importante tu capacidad de adaptación, autonomía y rapidez para resolver problemas.</li><li>Buscamos una persona proactiva, colaborativa y con orientación al negocio, que disfrute trabajar en equipo, aportar soluciones y tenga interés en seguir desarrollándose profesionalmente.</li></ul>",
+    "benefits_headline": "Beneficios",
+    "benefits": "<ul><li><strong>Seguro complementario</strong>: Seguro de salud, vida y dental, para que estés protegido.</li><li><strong>Curso de inglés</strong>: En nuestro programa de formación en el idioma, ofrecemos dos modalidades para adaptarnos a tus necesidades y objetivos, con profesores nativos.</li><li><strong>Reembolso de certificaciones internacionales</strong>: Apoyamos el crecimiento profesional, por lo que te reembolsamos el costo de un examen de certificación internacional que quieras realizar.</li><li><strong>Bono de vacaciones</strong>: Recibe una compensación económica por cada semana de vacaciones que tomes. </li><li><strong>Aguinaldos en fiestas patrias y Navidad</strong>: Un bono en septiembre y en diciembre, para que la pases bien con tu familia. </li><li><strong>Día libre de cumpleaños</strong>: Puedes tomarlo el día previo, el mismo día, o el posterior a tu cumpleaños. </li><li><strong>Mejora tu espacio de trabajo:</strong> Te reembolsamos parte del costo de equipar tu home office para que trabajes cómodo y a gusto. </li><li><strong>Betterfly:</strong> App de bienestar que premia tus hábitos saludables con telemedicina, psicología y nutrición, sin costo. </li></ul>",
+    "desirable_headline": "Deseables",
+    "desirable": "<ul><li>Desarrollo con Python.</li><li>Manejo de bases de datos relacionales, grafos o NoSQL.</li><li>Infraestructura como código y despliegues con Terraform y/o Helm.</li><li>Métricas, monitoreo y herramientas de visualización, como DataDog.</li><li>Desarrollo de pipelines de datos y procesos ETL.</li><li>Despliegue de modelos de Machine Learning utilizando frameworks como Spark MLlib, TensorFlow o Scikit-learn.</li><li>Certificaciones de AWS.</li></ul>",
+    "remote": true,
+    "remote_modality": "remote_local",
+    "remote_zone": null,
+    "countries": [
+     "Remote"
+    ],
+    "lang": "en",
+    "category_name": "Programming",
+    "perks": [
+     "life_insurance",
+     "health_coverage",
+     "dental_insurance",
+     "computer_provided",
+     "vacation_on_birthday"
+    ],
+    "min_salary": 2300,
+    "max_salary": 2500,
+    "published_at": 1796818726,
+    "response_time_in_days": {
+     "min": null,
+     "max": null
+    },
+    "applications_count": 62,
+    "location_regions": {
+     "data": []
+    },
+    "location_tenants": {
+     "data": [
+      {
+       "id": 1,
+       "type": "location_tenant"
+      }
+     ]
+    },
+    "location_cities": {
+     "data": []
+    },
+    "modality": {
+     "data": {
+      "id": 1,
+      "type": "modality"
+     }
+    },
+    "seniority": {
+     "data": {
+      "id": 3,
+      "type": "seniority"
+     }
+    },
+    "tags": {
+     "data": [
+      {
+       "id": 100,
+       "type": "tag"
+      },
+      {
+       "id": 1306,
+       "type": "tag"
+      },
+      {
+       "id": 887,
+       "type": "tag"
+      },
+      {
+       "id": 156,
+       "type": "tag"
+      },
+      {
+       "id": 141,
+       "type": "tag"
+      },
+      {
+       "id": 267,
+       "type": "tag"
+      },
+      {
+       "id": 36947,
+       "type": "tag"
+      }
+     ]
+    },
+    "company": {
+     "data": {
+      "id": "23people-cl",
+      "type": "company",
+      "attributes": {
+       "name": "23people",
+       "country": "CL",
+       "web": "https://www.23people.io"
+      }
+     }
+    }
+   },
+   "links": {
+    "public_url": "https://www.getonbrd.com/jobs/semi-senior-developer-backend-golang-bilingue-23people-remote"
+   }
+  },
+  {
+   "id": "lider-tecnico-golang-3it-santiago-e901",
+   "type": "job",
+   "attributes": {
+    "title": "Líder Técnico Golang",
+    "description_headline": "Lo que necesitamos para este rol",
+    "description": "<ul><li>Formación en Ingeniería en Informática o carreras afines.</li><li>Manejo de Go y Node.js para desarrollar servicios backend, APIs e integraciones.</li><li>Conocimientos en MongoDB para trabajar con bases de datos NoSQL orientadas a documentos.</li><li>6 o más años de experiencia reciente con las tecnologías solicitadas en el sector bancario o financiero.</li><li>Uso de Microsoft Azure Application Insights para monitoreo del rendimiento, trazabilidad y diagnóstico de errores.</li><li>Experiencia con Microsoft Azure Functions para ejecutar funciones serverless y procesar eventos y tareas específicas.</li><li>Manejo de Microsoft Azure Service Bus para implementar mensajería asíncrona, comunicar servicios y desacoplar procesos.</li><li>Trabajo bajo metodología ágil, con participación en reuniones diarias (dailies) y sesiones de planificación (planning).</li><li>Experiencia guiando técnicamente equipos de desarrollo, orientando decisiones de diseño y realizando revisiones de código.</li><li>Capacidad para comunicar fundamentos técnicos, acompañar a los desarrolladores y resolver problemas y desacuerdos con autonomía bajo presión.</li><li>Uso de Swagger / OpenAPI para definir y documentar contratos de APIs, y de Microsoft Azure API Management para su publicación, administración y control de acceso.</li><li>Manejo de Azure DevOps para gestionar repositorios, ramas, pull requests y pipelines CI/CD, junto con Git / Gitflow para control de versiones y organización de funcionalidades, versiones y correcciones.</li></ul>",
+    "functions_headline": "¿Dónde y cómo trabajarás?",
+    "functions": "<ul><li><strong>Área: </strong>3IT</li><li><strong>Ubicación: </strong>Santiago, Región Metropolitana</li><li><strong>Modalidad: </strong>Híbrida, con asistencia presencial cuando se requiera la asistencia por necesidades del equipo</li></ul>",
+    "benefits_headline": "¿Por qué trabajar con nosotros?",
+    "benefits": "<p>Ser parte de 3IT significa tener la oportunidad de aportar desde tu experiencia, colaborar con equipos diversos y participar en iniciativas que contribuyen al crecimiento y evolución de la organización. Encontrarás un entorno donde podrás seguir desarrollando tus capacidades, compartir lo que sabes y crecer en una cultura basada en la confianza, la colaboración y el aprendizaje continuo.</p><p>Esta vacante está acogida a la Ley 21.015, como parte de nuestro compromiso con la inclusión y la igualdad de oportunidades.</p>",
+    "desirable_headline": "Beneficios tritianos",
+    "desirable": "<p>🏥 Cuidamos tu salud: seguro de vida y complementario de salud MetLife, con cobertura ampliada y dental para ti y tus cargas legales.<br>📚 Sigue aprendiendo: acceso a Udemy Business, formación continua y oportunidades para fortalecer tus competencias técnicas y profesionales.<br>🎂 Tiempo para ti: hasta 2 días administrativos al año, medio día libre por tu cumpleaños y beneficios adicionales asociados a parentalidad.<br>💰 Un extra que suma: bono anual de desempeño, tarjeta de alimentación PLUXEE y aguinaldos de Fiestas Patrias y fin de año.<br>✨ Convenios para tu día a día: Caja Los Andes, Mundo ACHS, Beneficios Buk y descuento en seguro para mascotas.</p>",
+    "remote": false,
+    "remote_modality": "hybrid",
+    "remote_zone": null,
+    "countries": [
+     "Chile"
+    ],
+    "lang": "lang_not_specified",
+    "category_name": "Programming",
+    "perks": [],
+    "min_salary": 2500,
+    "max_salary": 2800,
+    "published_at": 1796412935,
+    "response_time_in_days": {
+     "min": null,
+     "max": null
+    },
+    "applications_count": 7,
+    "location_regions": {
+     "data": []
+    },
+    "location_tenants": {
+     "data": []
+    },
+    "location_cities": {
+     "data": [
+      {
+       "id": 1,
+       "type": "location_city"
+      }
+     ]
+    },
+    "modality": {
+     "data": {
+      "id": 1,
+      "type": "modality"
+     }
+    },
+    "seniority": {
+     "data": {
+      "id": 4,
+      "type": "seniority"
+     }
+    },
+    "tags": {
+     "data": [
+      {
+       "id": 100,
+       "type": "tag"
+      },
+      {
+       "id": 58,
+       "type": "tag"
+      },
+      {
+       "id": 133,
+       "type": "tag"
+      },
+      {
+       "id": 155,
+       "type": "tag"
+      },
+      {
+       "id": 36844,
+       "type": "tag"
+      },
+      {
+       "id": 1255,
+       "type": "tag"
+      },
+      {
+       "id": 1810,
+       "type": "tag"
+      },
+      {
+       "id": 422,
+       "type": "tag"
+      }
+     ]
+    },
+    "company": {
+     "data": {
+      "id": "3it-cl",
+      "type": "company",
+      "attributes": {
+       "name": "3IT",
+       "country": "CL",
+       "web": "https://www.3it.cl/"
+      }
+     }
+    }
+   },
+   "links": {
+    "public_url": "https://www.getonbrd.com/jobs/lider-tecnico-golang-3it-santiago-e901"
+   }
+  }
+ ],
+ "meta": {
+  "page": 1,
+  "per_page": 3,
+  "total_pages": 2
+ }
+}

@@ -173,3 +173,13 @@ def test_seen_again_reopens_closed_job(conn: sqlite3.Connection) -> None:
 
     row = conn.execute("SELECT status, last_seen FROM jobs").fetchone()
     assert (row["status"], row["last_seen"]) == ("open", "2026-10-01")
+
+
+def test_posted_at_persists_and_is_not_erased_by_an_undated_update(
+    conn: sqlite3.Connection,
+) -> None:
+    upsert_job(conn, _job(posted_at="2026-12-08"), "2026-12-09")
+    upsert_job(conn, _job(), "2026-12-10")
+
+    [job] = open_jobs_without_match(conn, "profile", "prompt", "model", "anthropic")
+    assert job.posted_at == "2026-12-08"
