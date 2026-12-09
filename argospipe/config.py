@@ -120,13 +120,21 @@ class HimalayasSourceConfig(BaseModel):
     queries: list[str] = ["backend", "java", "node", "python", "tech lead"]
 
 
+class JobicySourceConfig(BaseModel):
+    type: Literal["jobicy"] = "jobicy"
+    geo: str = "argentina,latam"
+    industry: str = "engineering"
+    level: str = "senior"
+
+
 SourceConfig = Annotated[
     NotionSourceConfig
     | FileSourceConfig
     | AtsSourceConfig
     | GetOnBoardSourceConfig
     | EpamSourceConfig
-    | HimalayasSourceConfig,
+    | HimalayasSourceConfig
+    | JobicySourceConfig,
     Field(discriminator="type"),
 ]
 

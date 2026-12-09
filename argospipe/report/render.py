@@ -9,7 +9,7 @@ from jinja2 import Environment, PackageLoader, select_autoescape
 from argospipe.core.models import Discard, RunMatch, RunResult
 
 _TEMPLATE = "template.html.j2"
-_CREDITS = {"himalayas": "Himalayas"}
+_CREDITS = {"himalayas": "Himalayas", "jobicy": "Jobicy"}
 
 
 class _DiscardGroup(TypedDict):

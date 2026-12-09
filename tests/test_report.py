@@ -203,3 +203,16 @@ def test_credit_ignores_non_http_external_ids(tmp_path: Path) -> None:
     html = render(result, tmp_path / "r.html").read_text(encoding="utf-8")
 
     assert "via <a" not in html
+
+
+def test_jobicy_offers_credit_the_board_with_a_link(tmp_path: Path) -> None:
+    page = "https://jobicy.com/jobs/1-senior-engineer"
+    result = RunResult(
+        run_id=6,
+        started_at="2026-10-01",
+        matches=[_match("High", 90)],
+        links=[OfferLink(fingerprint="fp-High", source="jobicy", external_id=page)],
+    )
+    html = render(result, tmp_path / "r.html").read_text(encoding="utf-8")
+
+    assert f'via <a href="{page}">Jobicy</a>' in html
