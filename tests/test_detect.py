@@ -18,6 +18,10 @@ from argospipe.sources.detect import UnsupportedURLError, detect
         ("jobs.ashbyhq.com/acme", ("ashby", "acme")),
         ("https://www.jobs.ashbyhq.com/acme/jobs/123/", ("ashby", "acme")),
         ("jobs.ashbyhq.com/acme?department=engineering", ("ashby", "acme")),
+        ("parser.bamboohr.com/careers", ("bamboohr", "parser")),
+        ("https://Parser.BambooHR.com/careers/122?source=x", ("bamboohr", "parser")),
+        ("https://somniosoftware.recruitee.com", ("recruitee", "somniosoftware")),
+        ("somniosoftware.recruitee.com/o/senior-net-developer", ("recruitee", "somniosoftware")),
     ],
 )
 def test_detect_supported_urls(url: str, expected: tuple[str, str]) -> None:
@@ -33,6 +37,11 @@ def test_detect_supported_urls(url: str, expected: tuple[str, str]) -> None:
         "https://example.com/acme",
         "ftp://jobs.lever.co/acme",
         "https://jobs.ashbyhq.com",
+        "https://www.bamboohr.com/careers",
+        "https://api.recruitee.com/offers",
+        "https://a.b.recruitee.com",
+        "https://recruitee.com/acme",
+        "https://acme.recruitee.com.attacker.example",
     ],
 )
 def test_detect_rejects_unsupported_urls(url: str) -> None:

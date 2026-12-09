@@ -107,3 +107,15 @@ def test_json_object_without_required_key_is_skipped(tmp_path: Path) -> None:
     assert [job.title for job in jobs] == ["A"]
     assert len(source.errors) == 1
     assert "row 2" in source.errors[0]
+
+
+def test_blank_signal_columns_are_none_not_a_rejected_row() -> None:
+    source = FileSource(FileSourceConfig(path=FIXTURES / "blank_signals.csv"))
+
+    jobs = asyncio.run(source.fetch())
+
+    assert source.errors == []
+    assert len(jobs) == 1
+    assert jobs[0].applications_count is None
+    assert (jobs[0].salary_min, jobs[0].salary_max) == (None, None)
+    assert (jobs[0].salary_currency, jobs[0].salary_period) == (None, None)

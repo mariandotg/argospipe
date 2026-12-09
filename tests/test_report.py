@@ -3,12 +3,19 @@ from pathlib import Path
 
 import pytest
 
-from argospipe.core.models import Discard, JobRecord, RunMatch, RunResult, SourceStatus
-from argospipe.llm.schemas import FitReason, MatchResult
+from argospipe.core.models import (
+    Discard,
+    JobRecord,
+    OfferLink,
+    RunMatch,
+    RunResult,
+    SourceStatus,
+)
+from argospipe.llm.schemas import ApplicationKit, FitReason, MatchResult
 from argospipe.report.render import render
 
 
-def _job(title: str, url: str | None = None) -> JobRecord:
+def _job(title: str, url: str | None = None, lang: str | None = None) -> JobRecord:
     return JobRecord(
         title=title,
         fingerprint=f"fp-{title}",
@@ -16,6 +23,7 @@ def _job(title: str, url: str | None = None) -> JobRecord:
         first_seen="2026-10-01",
         last_seen="2026-10-01",
         url=url,
+        lang=lang,
     )
 
 
@@ -157,6 +165,216 @@ def test_ineligible_matches_leave_the_lists_and_get_counted(tmp_path: Path) -> N
     assert re.search(r"<strong>1</strong><span>Not eligible by location</span>", html)
 
 
+def test_ineligible_list_credits_himalayas_with_a_link(tmp_path: Path) -> None:
+    page = "https://himalayas.app/companies/acme/jobs/us-only"
+    us_only = _match("US Only", 95, url="https://example.com/us")
+    us_only.result.remote_eligible = "no"
+    result = RunResult(
+        run_id=6,
+        started_at="2026-10-01",
+        matches=[us_only],
+        links=[OfferLink(fingerprint="fp-US Only", source="himalayas", external_id=page)],
+    )
+
+    html = render(result, tmp_path / "r.html").read_text(encoding="utf-8")
+
+    ineligible = html.split('id="ineligible-heading"')[1].split("</section>")[0]
+    assert f'via <a href="{page}">Himalayas</a>' in ineligible
+
+
 def test_report_without_ineligible_matches_has_no_ineligible_section(tmp_path: Path) -> None:
     html = render(_sample_result(), tmp_path / "report.html").read_text(encoding="utf-8")
     assert 'id="ineligible-heading"' not in html
+
+
+def test_himalayas_offers_credit_the_board_with_a_link(tmp_path: Path) -> None:
+    page = "https://himalayas.app/companies/acme/jobs/high"
+    result = RunResult(
+        run_id=4,
+        started_at="2026-10-01",
+        matches=[
+            _match("High", 90, url="https://acme.example/apply"),
+            _match("Low", 10, url="https://example.com/low"),
+            _match("Greenhouse", 90, url="https://example.com/gh"),
+        ],
+        links=[
+            OfferLink(fingerprint="fp-High", source="himalayas", external_id=page),
+            OfferLink(fingerprint="fp-Low", source="himalayas", external_id=page + "-low"),
+            OfferLink(fingerprint="fp-Greenhouse", source="greenhouse", external_id="1"),
+        ],
+    )
+    html = render(result, tmp_path / "r.html").read_text(encoding="utf-8")
+
+    assert f'via <a href="{page}">Himalayas</a>' in html
+    assert f'via <a href="{page}-low">Himalayas</a>' in html
+    assert html.count("via <a") == 2
+    assert 'href="https://acme.example/apply"' in html
+
+
+def test_credit_ignores_non_http_external_ids(tmp_path: Path) -> None:
+    result = RunResult(
+        run_id=5,
+        started_at="2026-10-01",
+        matches=[_match("High", 90)],
+        links=[OfferLink(fingerprint="fp-High", source="himalayas", external_id="javascript:x")],
+    )
+    html = render(result, tmp_path / "r.html").read_text(encoding="utf-8")
+
+    assert "via <a" not in html
+
+
+def test_jobicy_offers_credit_the_board_with_a_link(tmp_path: Path) -> None:
+    page = "https://jobicy.com/jobs/1-senior-engineer"
+    result = RunResult(
+        run_id=6,
+        started_at="2026-10-01",
+        matches=[_match("High", 90)],
+        links=[OfferLink(fingerprint="fp-High", source="jobicy", external_id=page)],
+    )
+    html = render(result, tmp_path / "r.html").read_text(encoding="utf-8")
+
+    assert f'via <a href="{page}">Jobicy</a>' in html
+
+
+def test_offer_from_two_credited_boards_shows_both_credits_in_stable_order(
+    tmp_path: Path,
+) -> None:
+    himalayas = "https://himalayas.app/companies/acme/jobs/high"
+    jobicy = "https://jobicy.com/jobs/1-high"
+    result = RunResult(
+        run_id=7,
+        started_at="2026-10-01",
+        matches=[_match("High", 90)],
+        links=[
+            OfferLink(fingerprint="fp-High", source="jobicy", external_id=jobicy),
+            OfferLink(fingerprint="fp-High", source="himalayas", external_id=himalayas),
+        ],
+    )
+    html = render(result, tmp_path / "r.html").read_text(encoding="utf-8")
+
+    first = f'via <a href="{himalayas}">Himalayas</a>'
+    second = f'via <a href="{jobicy}">Jobicy</a>'
+    assert first in html and second in html
+    assert html.index(first) < html.index(second)
+
+
+def test_kit_renders_with_copy_buttons_and_escaped_text(tmp_path: Path) -> None:
+    match = _match("High", 90).model_copy(
+        update={
+            "kit": ApplicationKit(
+                cv_variant="java",
+                note="Tengo 8 años con <b>Spring</b>.",
+                recruiter_message="Hola, vi la búsqueda.",
+            )
+        }
+    )
+    result = RunResult(run_id=3, started_at="2026-10-01", matches=[match, _match("Mid", 75)])
+
+    html = render(result, tmp_path / "r.html").read_text(encoding="utf-8")
+
+    assert html.count('class="kit"') == 1
+    assert "java" in html
+    assert "Tengo 8 años con &lt;b&gt;Spring&lt;/b&gt;." in html
+    assert "Hola, vi la búsqueda." in html
+    assert html.count('class="copy"') == 2
+    assert "navigator.clipboard.writeText" in html
+
+
+def test_report_shows_short_job_id_on_cards(tmp_path: Path) -> None:
+    result = _sample_result()
+    result.matches[0].job.fingerprint = "0123456789abcdef"
+    html = render(result, tmp_path / "r.html").read_text(encoding="utf-8")
+    assert '<code class="job-id">01234567</code>' in html
+    assert "0123456789abcdef" not in html
+
+
+def test_report_hides_applied_and_discarded_unless_all(tmp_path: Path) -> None:
+    statuses = {
+        "fp-High": "applied",
+        "fp-Mid": "interview",
+        "fp-Low": "discarded",
+    }
+    default = render(_sample_result(), tmp_path / "a.html", statuses=statuses).read_text(
+        encoding="utf-8"
+    )
+    shown = render(
+        _sample_result(), tmp_path / "b.html", statuses=statuses, show_all=True
+    ).read_text(encoding="utf-8")
+
+    assert "Summary for High" not in default
+    assert "Summary for Low" not in default
+    assert "Summary for Mid" in default
+    assert "Summary for High" in shown
+    assert "Summary for Low" in shown
+
+
+def test_ineligible_list_shows_status_badge(tmp_path: Path) -> None:
+    result = _sample_result()
+    match = _match("Abroad", 90)
+    match.result.remote_eligible = "no"
+    result.matches.append(match)
+
+    html = render(
+        result, tmp_path / "r.html", statuses={"fp-Abroad": "applied"}, show_all=True
+    ).read_text(encoding="utf-8")
+
+    ineligible = html.split('id="ineligible-heading"')[1].split("</section>")[0]
+    assert '<span class="badge badge-warn">applied</span>' in ineligible
+
+
+def test_report_hides_marked_offers_from_discards_unless_all(tmp_path: Path) -> None:
+    result = _sample_result()
+    statuses = {"fp-a": "applied", "fp-b": "interview"}
+    default = render(result, tmp_path / "a.html", statuses=statuses).read_text(encoding="utf-8")
+    shown = render(result, tmp_path / "b.html", statuses=statuses, show_all=True).read_text(
+        encoding="utf-8"
+    )
+
+    assert "<li>fp-a</li>" not in default
+    assert "<li>fp-b</li>" in default
+    assert "<li>fp-a</li>" in shown
+
+
+def test_report_shows_job_id_in_ineligible_list(tmp_path: Path) -> None:
+    result = _sample_result()
+    match = _match("Abroad", 90)
+    match.result.remote_eligible = "no"
+    match.job.fingerprint = "fedcba9876543210"
+    result.matches.append(match)
+    html = render(result, tmp_path / "r.html").read_text(encoding="utf-8")
+    assert '<code class="job-id">fedcba98</code>' in html
+
+
+def test_card_shows_offer_language(tmp_path: Path) -> None:
+    match = _match("Good", 90)
+    match.job.lang = "pt"
+    result = RunResult(run_id=5, started_at="2026-10-01", matches=[match])
+    html = render(result, tmp_path / "r.html").read_text(encoding="utf-8")
+    assert "· pt</span>" in html
+
+
+def test_applications_and_salary_render_as_chips(tmp_path: Path) -> None:
+    match = _match("Crowded", 90)
+    match.job.applications_count = 630
+    match.job.salary_min, match.job.salary_max = 1500, 2500
+    match.job.salary_currency, match.job.salary_period = "USD", "month"
+    plain = _match("Plain", 80)
+    result = RunResult(run_id=4, started_at="2026-10-01", matches=[match, plain])
+
+    html = render(result, tmp_path / "r.html").read_text(encoding="utf-8")
+
+    assert html.count("630 applicants") == 1
+    assert html.count("USD 1500-2500 / month") == 1
+    assert html.count("applicants") == 1
+
+
+def test_salary_chip_omits_missing_currency_and_period(tmp_path: Path) -> None:
+    match = _match("Bare", 90)
+    match.job.salary_min, match.job.salary_max = 1500, 2500
+    result = RunResult(run_id=5, started_at="2026-10-01", matches=[match])
+
+    html = render(result, tmp_path / "r.html").read_text(encoding="utf-8")
+
+    assert '<span class="chip">1500-2500</span>' in html
+    assert "None 1500" not in html
+    assert "2500 / None" not in html

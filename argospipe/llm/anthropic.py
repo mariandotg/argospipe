@@ -8,13 +8,15 @@ from argospipe.config import CandidateProfile, Preferences
 from argospipe.core.models import JobRecord
 from argospipe.credentials import get_api_key
 from argospipe.llm.common import (
+    KIT_PROMPT_VERSION,
     PROMPT_VERSION,
     LLMOutputError,
+    build_kit_content,
     build_match_content,
     load_prompt,
 )
 from argospipe.llm.provider import Usage
-from argospipe.llm.schemas import MatchResult, ProfileExtraction
+from argospipe.llm.schemas import ApplicationKit, MatchResult, ProfileExtraction
 
 _Output = TypeVar("_Output", bound=BaseModel)
 
@@ -32,7 +34,11 @@ class AnthropicProvider:
         return self._client
 
     async def _structured(
-        self, prompt: str, content: str, schema: type[_Output]
+        self,
+        prompt: str,
+        content: str,
+        schema: type[_Output],
+        context: dict[str, object] | None = None,
     ) -> tuple[_Output, Usage]:
         tool_name = "submit_result"
         usage = Usage(tokens_in=0, tokens_out=0)
@@ -62,13 +68,13 @@ class AnthropicProvider:
                 None,
             )
             try:
-                return schema.model_validate(tool_output), usage
+                return schema.model_validate(tool_output, context=context), usage
             except ValidationError:
                 continue
         raise LLMOutputError(usage)
 
     async def extract_profile(self, cv_text: str) -> tuple[ProfileExtraction, Usage]:
-        return await self._structured(load_prompt("profile_v1"), cv_text, ProfileExtraction)
+        return await self._structured(load_prompt("profile_v2"), cv_text, ProfileExtraction)
 
     async def match(
         self,
@@ -78,3 +84,14 @@ class AnthropicProvider:
     ) -> tuple[MatchResult, Usage]:
         content = build_match_content(profile, preferences, job)
         return await self._structured(load_prompt(PROMPT_VERSION), content, MatchResult)
+
+    async def kit(
+        self, profile: CandidateProfile, cv_variants: dict[str, list[str]], job: JobRecord
+    ) -> tuple[ApplicationKit, Usage]:
+        content = build_kit_content(profile, cv_variants, job)
+        return await self._structured(
+            load_prompt(KIT_PROMPT_VERSION),
+            content,
+            ApplicationKit,
+            context={"cv_variants": set(cv_variants)},
+        )

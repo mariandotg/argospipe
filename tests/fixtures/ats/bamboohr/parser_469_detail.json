@@ -1,0 +1,1138 @@
+{
+  "meta": {},
+  "result": {
+    "jobOpening": {
+      "jobOpeningShareUrl": "https://parser.bamboohr.com/careers/469",
+      "jobOpeningName": "Senior Site Reliability Engineer (SRE) (Spain)",
+      "jobOpeningStatus": "Open",
+      "jobCategoryId": null,
+      "departmentId": null,
+      "departmentLabel": "",
+      "employmentStatusLabel": "Full-Time",
+      "employmentType": null,
+      "location": {
+        "city": null,
+        "state": null,
+        "postalCode": null,
+        "addressCountry": null
+      },
+      "atsLocation": {
+        "country": "Spain",
+        "countryId": "192",
+        "state": null,
+        "city": null
+      },
+      "description": "<p><span style=\"font-size: 10pt; font-weight: bold\">Senior Site Reliability Engineer (SRE)</span></p>\n<p><br></p>\n<p><span style=\"font-size: 10pt\">We are seeking a highly skilled and passionate Senior Site Reliability Engineer to join our </span><span style=\"font-size: 10pt\">Engineering Enablement team. This is a critical role within a large, complex, and high-impact </span><span style=\"font-size: 10pt\">initiative focused on deconstructing our monolithic architecture, revitalising our technology </span><span style=\"font-size: 10pt\">stack, and embedding quality and resilience into every stage of our development lifecycle.</span></p>\n<p><br><span style=\"font-size: 10pt\">You will play a pivotal role in shaping our future-state platform, driving operational </span><span style=\"font-size: 10pt\">excellence, and fostering a culture of continuous improvement.</span></p>\n<p><br></p>\n<p><span style=\"font-size: 10pt; font-weight: bold\">What You'll Do:</span></p>\n<p><br><span style=\"font-size: 10pt\">As a Senior SRE Engineer in our Engineering Enablement team, you will:</span></p>\n<p><br></p>\n<p><span style=\"font-size: 10pt\">• Architect and Implement Reliability: Design, build, and maintain highly scalable, </span><span style=\"font-size: 10pt\">resilient, and performant systems on Azure, focusing on our Java, Kafka, and </span><span style=\"font-size: 10pt\">Couchbase stack.</span></p>\n<p><br><span style=\"font-size: 10pt\">• Drive Modernisation: Work hands-on as part of the team spearheading the adoption </span><span style=\"font-size: 10pt\">of Micronaut, standardising application templates, and transitioning to managed cloud </span><span style=\"font-size: 10pt\">services.</span></p>\n<p><br><span style=\"font-size: 10pt\">• Enhance Operational Excellence: Develop and implement strategies for improving </span><span style=\"font-size: 10pt\">system observability (standardised logging, metrics, tracing), alerting, and on-call </span><span style=\"font-size: 10pt\">practices.</span></p>\n<p><br><span style=\"font-size: 10pt\">• Automate Everything: Champion automation across the software development </span><span style=\"font-size: 10pt\">lifecycle (SDLC), from CI/CD pipelines to infrastructure provisioning, focusing on </span><span style=\"font-size: 10pt\">accelerating delivery and de-risking deployments.</span></p>\n<p><br></p>\n<p><span style=\"font-size: 10pt\">• Incident Management &amp; Learning: Contribute to our mature, blameless post- i</span><span style=\"font-size: 10pt\">ncident review process, identifying root causes and implementing preventative </span><span style=\"font-size: 10pt\">measures to reduce incident hours.</span></p>\n<p><br><span style=\"font-size: 10pt\">• Tooling &amp; Standards: Develop, maintain, and drive the adoption of shared, </span><span style=\"font-size: 10pt\">standardised SRE tooling and best practices across engineering teams, including </span><span style=\"font-size: 10pt\">containerisation (e.g., Docker, Kubernetes on Azure), infrastructure as code (e.g.,</span><span style=\"font-size: 10pt\">Terraform), and configuration management.</span></p>\n<p><br><span style=\"font-size: 10pt\">• Mentorship &amp; Collaboration: Provide technical leadership and mentorship to junior </span><span style=\"font-size: 10pt\">engineers, fostering a culture of SRE principles and operational excellence across the </span><span style=\"font-size: 10pt\">wider engineering organisation.</span></p>\n<p><br><span style=\"font-size: 10pt\">• Strategic Input: Contribute to the overall technical strategy and roadmap for our </span><span style=\"font-size: 10pt\">SRE and platform initiatives, ensuring alignment with business objectives.</span></p>\n<p><br><span style=\"font-size: 10pt; font-weight: bold\">What You'll Bring:</span></p>\n<p><br><span style=\"font-size: 10pt\">• Deep SRE Expertise: Proven experience as a Senior Site Reliability Engineer or a </span><span style=\"font-size: 10pt\">similar role, with a strong understanding of SRE principles (error budgets, </span><span style=\"font-size: 10pt\">SLOs/SLIs, toil reduction).</span></p>\n<p><br><span style=\"font-size: 10pt\">• Azure Cloud Proficiency: Extensive hands-on experience designing, deploying, and </span><span style=\"font-size: 10pt\">operating highly available and scalable applications on Microsoft Azure.</span></p>\n<p><br><span style=\"font-size: 10pt\">• Azure Kubernetes Service (AKS) Expertise: Mandatory extensive hands-on </span><span style=\"font-size: 10pt\">experience with AKS for container orchestration, including deployment, scaling, </span><span style=\"font-size: 10pt\">monitoring, and troubleshooting.</span></p>\n<p><br><span style=\"font-size: 10pt\">• Java Ecosystem Mastery: Expert-level proficiency with Java, including experience </span><span style=\"font-size: 10pt\">with modern frameworks (ideally Micronaut, Spring Boot, or similar) and JVM </span><span style=\"font-size: 10pt\">performance tuning.</span></p>\n<p><br><span style=\"font-size: 10pt\">• Distributed Systems Knowledge: Solid understanding and practical experience with </span><span style=\"font-size: 10pt\">distributed systems, microservices architecture, and associated challenges (e.g., </span><span style=\"font-size: 10pt\">consistency, fault tolerance).</span></p>\n<p><br><span style=\"font-size: 10pt\">• Messaging &amp; Database Expertise: Hands-on experience with an event streaming </span><span style=\"font-size: 10pt\">platform (ideally Kafka) and NoSQL data storage (ideally Couchbase), including </span><span style=\"font-size: 10pt\">operational best practices.</span></p>\n<p><br><span style=\"font-size: 10pt\">• Automation First Mindset: Strong scripting skills (e.g., Python, Bash) and </span><span style=\"font-size: 10pt\">experience with Infrastructure as Code tools (e.g., Terraform, ARM templates) and </span><span style=\"font-size: 10pt\">CI/CD pipelines (e.g., Azure DevOps, Jenkins).</span></p>\n<p><br><span style=\"font-size: 10pt\">• Observability Tools: Experience with monitoring, logging, and alerting tools (e.g., </span><span style=\"font-size: 10pt\">Azure Monitor, Prometheus, Grafana, ELK Stack, Splunk).</span></p>\n<p><br></p>\n<p><span style=\"font-size: 10pt\">• Problem-Solving Acumen: Exceptional analytical and troubleshooting skills, with a </span><span style=\"font-size: 10pt\">methodical approach to diagnosing and resolving complex production issues.</span></p>\n<p><br><span style=\"font-size: 10pt\">• Communication &amp; Collaboration: Excellent communication skills, with the ability </span><span style=\"font-size: 10pt\">to articulate complex technical concepts to diverse audiences and collaborate </span><span style=\"font-size: 10pt\">effectively with cross-functional teams.</span></p>\n<p><br><span style=\"font-size: 10pt\">• Continuous Improvement: A proactive and innovative mindset, always seeking </span><span style=\"font-size: 10pt\">ways to improve systems, processes, and team efficiency.</span></p>\n<p><br></p>\n<p><span style=\"font-size: 10pt; font-weight: bold\">Some of the benefits you’ll enjoy working with us:</span></p>\n<p><br></p>\n<p><span style=\"color: rgb(34, 34, 34); font-size: 10pt\">• The chance to join an organization with triple-digit growth that is changing the paradigm on how software products are built.</span><br></p>\n<p><br></p>\n<p><span style=\"color: rgb(34, 34, 34); font-size: 10pt\">• The opportunity to form part of an amazing, multicultural community of tech expert</span><br></p>\n<p><br></p>\n<p><span style=\"color: rgb(34, 34, 34); font-size: 10pt\">• A highly competitive compensation package.</span><br></p>\n<p><br></p>\n<p><span style=\"color: rgb(34, 34, 34); font-size: 10pt\">• Medical insurance.</span><br></p>\n<p><br></p>\n<p><span style=\"color: rgb(34, 34, 34); font-size: 10pt\">• English lessons.</span><br></p>\n<p><br></p>\n<p><span style=\"font-size: 10pt\">Come and join our #ParserCommunity. </span></p>\n<p><span style=\"font-size: 10pt\">Follow us on <a href=\"https://www.linkedin.com/company/parser/\" target=\"_blank\" rel=\"noopener noreferrer\">Linkedin</a></span></p>",
+      "compensation": null,
+      "datePosted": "2026-03-11",
+      "minimumExperience": "Experienced",
+      "locationType": "1",
+      "seekPromoted": false,
+      "aiProcessingDisclosureEnabled": false
+    },
+    "formFields": {
+      "firstName": {
+        "isRequired": true,
+        "value": "",
+        "label": "First Name"
+      },
+      "lastName": {
+        "isRequired": true,
+        "value": "",
+        "label": "Last Name"
+      },
+      "email": {
+        "isRequired": true,
+        "value": "",
+        "label": "Email"
+      },
+      "phone": {
+        "isRequired": true,
+        "value": "",
+        "label": "Phone"
+      },
+      "streetAddress": {
+        "isRequired": true,
+        "value": "",
+        "label": "Address"
+      },
+      "city": {
+        "isRequired": true,
+        "value": "",
+        "label": "City"
+      },
+      "state": {
+        "isRequired": true,
+        "value": "",
+        "label": "State",
+        "options": []
+      },
+      "zip": {
+        "isRequired": true,
+        "value": "",
+        "label": "ZIP"
+      },
+      "countryId": {
+        "isRequired": true,
+        "value": "",
+        "label": "Country",
+        "options": [
+          {
+            "id": "1",
+            "text": "United States"
+          },
+          {
+            "id": "2",
+            "text": "Canada"
+          },
+          {
+            "id": "3",
+            "text": "Australia"
+          },
+          {
+            "id": "4",
+            "text": "Afghanistan"
+          },
+          {
+            "id": "5",
+            "text": "Albania"
+          },
+          {
+            "id": "6",
+            "text": "Algeria"
+          },
+          {
+            "id": "7",
+            "text": "American Samoa"
+          },
+          {
+            "id": "8",
+            "text": "Andorra"
+          },
+          {
+            "id": "9",
+            "text": "Anguilla"
+          },
+          {
+            "id": "10",
+            "text": "Angola"
+          },
+          {
+            "id": "11",
+            "text": "Antarctica"
+          },
+          {
+            "id": "12",
+            "text": "Antigua and Barbuda"
+          },
+          {
+            "id": "13",
+            "text": "Argentina"
+          },
+          {
+            "id": "14",
+            "text": "Armenia"
+          },
+          {
+            "id": "15",
+            "text": "Aruba"
+          },
+          {
+            "id": "16",
+            "text": "Austria"
+          },
+          {
+            "id": "17",
+            "text": "Azerbaijan"
+          },
+          {
+            "id": "18",
+            "text": "Bahamas"
+          },
+          {
+            "id": "19",
+            "text": "Bahrain"
+          },
+          {
+            "id": "20",
+            "text": "Bangladesh"
+          },
+          {
+            "id": "21",
+            "text": "Barbados"
+          },
+          {
+            "id": "22",
+            "text": "Belgium"
+          },
+          {
+            "id": "23",
+            "text": "Belize"
+          },
+          {
+            "id": "24",
+            "text": "Benin"
+          },
+          {
+            "id": "25",
+            "text": "Bermuda"
+          },
+          {
+            "id": "26",
+            "text": "Bhutan"
+          },
+          {
+            "id": "27",
+            "text": "Bolivia"
+          },
+          {
+            "id": "28",
+            "text": "Bosnia and Herzegovina"
+          },
+          {
+            "id": "29",
+            "text": "Botswana"
+          },
+          {
+            "id": "30",
+            "text": "Bouvet Island"
+          },
+          {
+            "id": "31",
+            "text": "Brazil"
+          },
+          {
+            "id": "32",
+            "text": "British Indian Ocean Territory"
+          },
+          {
+            "id": "33",
+            "text": "Brunei Darussalam"
+          },
+          {
+            "id": "34",
+            "text": "Bulgaria"
+          },
+          {
+            "id": "35",
+            "text": "Burkina Faso"
+          },
+          {
+            "id": "36",
+            "text": "Burundi"
+          },
+          {
+            "id": "37",
+            "text": "Cambodia"
+          },
+          {
+            "id": "38",
+            "text": "Cameroon"
+          },
+          {
+            "id": "39",
+            "text": "Cape Verde"
+          },
+          {
+            "id": "40",
+            "text": "Cayman Islands"
+          },
+          {
+            "id": "41",
+            "text": "Central African Republic"
+          },
+          {
+            "id": "42",
+            "text": "Chad"
+          },
+          {
+            "id": "43",
+            "text": "Chile"
+          },
+          {
+            "id": "44",
+            "text": "China"
+          },
+          {
+            "id": "45",
+            "text": "Christmas Island"
+          },
+          {
+            "id": "46",
+            "text": "Cocos (Keeling Islands)"
+          },
+          {
+            "id": "47",
+            "text": "Colombia"
+          },
+          {
+            "id": "48",
+            "text": "Comoros"
+          },
+          {
+            "id": "49",
+            "text": "Congo"
+          },
+          {
+            "id": "50",
+            "text": "Cook Islands"
+          },
+          {
+            "id": "51",
+            "text": "Costa Rica"
+          },
+          {
+            "id": "52",
+            "text": "Cote D'Ivoire (Ivory Coast)"
+          },
+          {
+            "id": "53",
+            "text": "Croatia (Hrvatska)"
+          },
+          {
+            "id": "54",
+            "text": "Cuba"
+          },
+          {
+            "id": "55",
+            "text": "Cyprus"
+          },
+          {
+            "id": "56",
+            "text": "Czech Republic"
+          },
+          {
+            "id": "57",
+            "text": "Denmark"
+          },
+          {
+            "id": "58",
+            "text": "Djibouti"
+          },
+          {
+            "id": "59",
+            "text": "Dominica"
+          },
+          {
+            "id": "60",
+            "text": "Dominican Republic"
+          },
+          {
+            "id": "61",
+            "text": "East Timor"
+          },
+          {
+            "id": "62",
+            "text": "Egypt"
+          },
+          {
+            "id": "63",
+            "text": "El Salvador"
+          },
+          {
+            "id": "64",
+            "text": "Ecuador"
+          },
+          {
+            "id": "65",
+            "text": "Equatorial Guinea"
+          },
+          {
+            "id": "66",
+            "text": "Eritrea"
+          },
+          {
+            "id": "67",
+            "text": "Estonia"
+          },
+          {
+            "id": "68",
+            "text": "Ethiopia"
+          },
+          {
+            "id": "69",
+            "text": "Falkland Islands (Malvinas)"
+          },
+          {
+            "id": "70",
+            "text": "Faroe Islands"
+          },
+          {
+            "id": "71",
+            "text": "Fiji"
+          },
+          {
+            "id": "72",
+            "text": "Finland"
+          },
+          {
+            "id": "73",
+            "text": "France"
+          },
+          {
+            "id": "74",
+            "text": "France, Metropolitan"
+          },
+          {
+            "id": "75",
+            "text": "French Guiana"
+          },
+          {
+            "id": "76",
+            "text": "French Polynesia"
+          },
+          {
+            "id": "77",
+            "text": "French Southern Territories"
+          },
+          {
+            "id": "78",
+            "text": "French West Indies"
+          },
+          {
+            "id": "79",
+            "text": "Gabon"
+          },
+          {
+            "id": "80",
+            "text": "Gambia"
+          },
+          {
+            "id": "81",
+            "text": "Georgia"
+          },
+          {
+            "id": "82",
+            "text": "Germany"
+          },
+          {
+            "id": "83",
+            "text": "Ghana"
+          },
+          {
+            "id": "84",
+            "text": "Gibraltar"
+          },
+          {
+            "id": "85",
+            "text": "Greece"
+          },
+          {
+            "id": "86",
+            "text": "Greenland"
+          },
+          {
+            "id": "87",
+            "text": "Grenada"
+          },
+          {
+            "id": "88",
+            "text": "Guadeloupe"
+          },
+          {
+            "id": "89",
+            "text": "Guam"
+          },
+          {
+            "id": "90",
+            "text": "Guatemala"
+          },
+          {
+            "id": "91",
+            "text": "Guinea"
+          },
+          {
+            "id": "92",
+            "text": "Guinea-Bissau"
+          },
+          {
+            "id": "93",
+            "text": "Guyana"
+          },
+          {
+            "id": "94",
+            "text": "Haiti"
+          },
+          {
+            "id": "95",
+            "text": "Heard and McDonald Islands"
+          },
+          {
+            "id": "96",
+            "text": "Honduras"
+          },
+          {
+            "id": "97",
+            "text": "Hong Kong"
+          },
+          {
+            "id": "98",
+            "text": "Hungary"
+          },
+          {
+            "id": "99",
+            "text": "Iceland"
+          },
+          {
+            "id": "100",
+            "text": "India"
+          },
+          {
+            "id": "101",
+            "text": "Indonesia"
+          },
+          {
+            "id": "102",
+            "text": "Iran"
+          },
+          {
+            "id": "103",
+            "text": "Iraq"
+          },
+          {
+            "id": "104",
+            "text": "Ireland"
+          },
+          {
+            "id": "105",
+            "text": "Israel"
+          },
+          {
+            "id": "106",
+            "text": "Italy"
+          },
+          {
+            "id": "107",
+            "text": "Jamaica"
+          },
+          {
+            "id": "108",
+            "text": "Japan"
+          },
+          {
+            "id": "109",
+            "text": "Jordan"
+          },
+          {
+            "id": "110",
+            "text": "Kazakhstan"
+          },
+          {
+            "id": "111",
+            "text": "Kenya"
+          },
+          {
+            "id": "112",
+            "text": "Kiribati"
+          },
+          {
+            "id": "113",
+            "text": "Korea (North)"
+          },
+          {
+            "id": "114",
+            "text": "Korea (South)"
+          },
+          {
+            "id": "115",
+            "text": "Kuwait"
+          },
+          {
+            "id": "116",
+            "text": "Kyrgyzstan"
+          },
+          {
+            "id": "117",
+            "text": "Laos"
+          },
+          {
+            "id": "118",
+            "text": "Latvia"
+          },
+          {
+            "id": "119",
+            "text": "Lebanon"
+          },
+          {
+            "id": "120",
+            "text": "Lesotho"
+          },
+          {
+            "id": "121",
+            "text": "Liberia"
+          },
+          {
+            "id": "122",
+            "text": "Libya"
+          },
+          {
+            "id": "123",
+            "text": "Liechtenstein"
+          },
+          {
+            "id": "124",
+            "text": "Lithuania"
+          },
+          {
+            "id": "125",
+            "text": "Luxembourg"
+          },
+          {
+            "id": "126",
+            "text": "Macao"
+          },
+          {
+            "id": "127",
+            "text": "Macedonia"
+          },
+          {
+            "id": "128",
+            "text": "Madagascar"
+          },
+          {
+            "id": "129",
+            "text": "Malawi"
+          },
+          {
+            "id": "130",
+            "text": "Malaysia"
+          },
+          {
+            "id": "131",
+            "text": "Maldives"
+          },
+          {
+            "id": "132",
+            "text": "Mali"
+          },
+          {
+            "id": "133",
+            "text": "Malta"
+          },
+          {
+            "id": "134",
+            "text": "Marshall Islands"
+          },
+          {
+            "id": "135",
+            "text": "Martinique"
+          },
+          {
+            "id": "136",
+            "text": "Mauritania"
+          },
+          {
+            "id": "137",
+            "text": "Mauritius"
+          },
+          {
+            "id": "138",
+            "text": "Mayotte"
+          },
+          {
+            "id": "139",
+            "text": "Mexico"
+          },
+          {
+            "id": "140",
+            "text": "Micronesia"
+          },
+          {
+            "id": "141",
+            "text": "Moldova"
+          },
+          {
+            "id": "142",
+            "text": "Monaco"
+          },
+          {
+            "id": "143",
+            "text": "Mongolia"
+          },
+          {
+            "id": "144",
+            "text": "Montenegro"
+          },
+          {
+            "id": "145",
+            "text": "Montserrat"
+          },
+          {
+            "id": "146",
+            "text": "Morocco"
+          },
+          {
+            "id": "147",
+            "text": "Mozambique"
+          },
+          {
+            "id": "148",
+            "text": "Namibia"
+          },
+          {
+            "id": "149",
+            "text": "Nauru"
+          },
+          {
+            "id": "150",
+            "text": "Nepal"
+          },
+          {
+            "id": "151",
+            "text": "Netherlands"
+          },
+          {
+            "id": "152",
+            "text": "Netherlands Antilles"
+          },
+          {
+            "id": "153",
+            "text": "New Caledonia"
+          },
+          {
+            "id": "154",
+            "text": "New Zealand"
+          },
+          {
+            "id": "155",
+            "text": "Nicaragua"
+          },
+          {
+            "id": "156",
+            "text": "Niger"
+          },
+          {
+            "id": "157",
+            "text": "Nigeria"
+          },
+          {
+            "id": "158",
+            "text": "Niue"
+          },
+          {
+            "id": "159",
+            "text": "Norfolk Island"
+          },
+          {
+            "id": "160",
+            "text": "Northern Mariana Islands"
+          },
+          {
+            "id": "161",
+            "text": "Norway"
+          },
+          {
+            "id": "162",
+            "text": "Oman"
+          },
+          {
+            "id": "163",
+            "text": "Pakistan"
+          },
+          {
+            "id": "164",
+            "text": "Palau"
+          },
+          {
+            "id": "165",
+            "text": "Panama"
+          },
+          {
+            "id": "166",
+            "text": "Papua New Guinea"
+          },
+          {
+            "id": "167",
+            "text": "Paraguay"
+          },
+          {
+            "id": "168",
+            "text": "Peru"
+          },
+          {
+            "id": "169",
+            "text": "Philippines"
+          },
+          {
+            "id": "170",
+            "text": "Pitcairn"
+          },
+          {
+            "id": "171",
+            "text": "Poland"
+          },
+          {
+            "id": "172",
+            "text": "Portugal"
+          },
+          {
+            "id": "173",
+            "text": "Puerto Rico"
+          },
+          {
+            "id": "174",
+            "text": "Qatar"
+          },
+          {
+            "id": "175",
+            "text": "Rwanda"
+          },
+          {
+            "id": "176",
+            "text": "Reunion"
+          },
+          {
+            "id": "177",
+            "text": "Romania"
+          },
+          {
+            "id": "178",
+            "text": "Russian Federation"
+          },
+          {
+            "id": "179",
+            "text": "Samoa"
+          },
+          {
+            "id": "180",
+            "text": "San Marino"
+          },
+          {
+            "id": "181",
+            "text": "Sao Tome and Principe"
+          },
+          {
+            "id": "182",
+            "text": "Saudi Arabia"
+          },
+          {
+            "id": "183",
+            "text": "Senegal"
+          },
+          {
+            "id": "184",
+            "text": "Serbia"
+          },
+          {
+            "id": "185",
+            "text": "Seychelles"
+          },
+          {
+            "id": "186",
+            "text": "Sierra Leone"
+          },
+          {
+            "id": "187",
+            "text": "Singapore"
+          },
+          {
+            "id": "188",
+            "text": "Slovakia"
+          },
+          {
+            "id": "189",
+            "text": "Slovenia"
+          },
+          {
+            "id": "190",
+            "text": "Solomon Islands"
+          },
+          {
+            "id": "191",
+            "text": "South Africa"
+          },
+          {
+            "id": "192",
+            "text": "Spain"
+          },
+          {
+            "id": "193",
+            "text": "Sri Lanka"
+          },
+          {
+            "id": "194",
+            "text": "St. Helena"
+          },
+          {
+            "id": "195",
+            "text": "Saint Kitts and Nevis"
+          },
+          {
+            "id": "196",
+            "text": "Saint Lucia"
+          },
+          {
+            "id": "197",
+            "text": "St. Pierre and Miquelon"
+          },
+          {
+            "id": "198",
+            "text": "Saint Vincent and the Grenadines"
+          },
+          {
+            "id": "199",
+            "text": "Sudan"
+          },
+          {
+            "id": "200",
+            "text": "Suriname"
+          },
+          {
+            "id": "201",
+            "text": "Svalbard"
+          },
+          {
+            "id": "202",
+            "text": "Swaziland"
+          },
+          {
+            "id": "203",
+            "text": "Sweden"
+          },
+          {
+            "id": "204",
+            "text": "Switzerland"
+          },
+          {
+            "id": "205",
+            "text": "Syria"
+          },
+          {
+            "id": "206",
+            "text": "Taiwan"
+          },
+          {
+            "id": "207",
+            "text": "Tajikistan"
+          },
+          {
+            "id": "208",
+            "text": "Tanzania"
+          },
+          {
+            "id": "209",
+            "text": "Thailand"
+          },
+          {
+            "id": "210",
+            "text": "Togo"
+          },
+          {
+            "id": "211",
+            "text": "Tokelau"
+          },
+          {
+            "id": "212",
+            "text": "Tonga"
+          },
+          {
+            "id": "213",
+            "text": "Trinidad and Tobago"
+          },
+          {
+            "id": "214",
+            "text": "Tunisia"
+          },
+          {
+            "id": "215",
+            "text": "Turkey"
+          },
+          {
+            "id": "216",
+            "text": "Turkmenistan"
+          },
+          {
+            "id": "217",
+            "text": "Turks and Caicos Islands"
+          },
+          {
+            "id": "218",
+            "text": "Tuvalu"
+          },
+          {
+            "id": "219",
+            "text": "Uganda"
+          },
+          {
+            "id": "220",
+            "text": "Ukraine"
+          },
+          {
+            "id": "221",
+            "text": "United Arab Emirates"
+          },
+          {
+            "id": "222",
+            "text": "United Kingdom"
+          },
+          {
+            "id": "223",
+            "text": "US Minor Outlying Islands"
+          },
+          {
+            "id": "224",
+            "text": "Uruguay"
+          },
+          {
+            "id": "225",
+            "text": "Uzbekistan"
+          },
+          {
+            "id": "226",
+            "text": "Vanuatu"
+          },
+          {
+            "id": "227",
+            "text": "Vatican City State"
+          },
+          {
+            "id": "228",
+            "text": "Venezuela"
+          },
+          {
+            "id": "229",
+            "text": "Viet Nam"
+          },
+          {
+            "id": "230",
+            "text": "Virgin Islands (British)"
+          },
+          {
+            "id": "231",
+            "text": "Virgin Islands, U.S."
+          },
+          {
+            "id": "232",
+            "text": "Wallis and Futuna Islands"
+          },
+          {
+            "id": "233",
+            "text": "Western Sahara"
+          },
+          {
+            "id": "234",
+            "text": "Yemen"
+          },
+          {
+            "id": "235",
+            "text": "Yugoslavia"
+          },
+          {
+            "id": "236",
+            "text": "Zaire"
+          },
+          {
+            "id": "237",
+            "text": "Zambia"
+          },
+          {
+            "id": "238",
+            "text": "Åland Islands"
+          },
+          {
+            "id": "239",
+            "text": "Saint Barthélemy"
+          },
+          {
+            "id": "240",
+            "text": "Bonaire, Sint Eustatius and Saba"
+          },
+          {
+            "id": "241",
+            "text": "Belarus"
+          },
+          {
+            "id": "242",
+            "text": "Congo, the Democratic Republic of the"
+          },
+          {
+            "id": "243",
+            "text": "Curaçao"
+          },
+          {
+            "id": "244",
+            "text": "Guernsey"
+          },
+          {
+            "id": "245",
+            "text": "South Georgia and the South Sandwich Islands"
+          },
+          {
+            "id": "246",
+            "text": "Isle of Man"
+          },
+          {
+            "id": "247",
+            "text": "Jersey"
+          },
+          {
+            "id": "248",
+            "text": "Myanmar"
+          },
+          {
+            "id": "249",
+            "text": "Palestinian Territories"
+          },
+          {
+            "id": "250",
+            "text": "Somalia"
+          },
+          {
+            "id": "251",
+            "text": "South Sudan"
+          },
+          {
+            "id": "252",
+            "text": "Sint Maarten (Dutch part)"
+          },
+          {
+            "id": "253",
+            "text": "Zimbabwe"
+          },
+          {
+            "id": "254",
+            "text": "Kosovo"
+          },
+          {
+            "id": "255",
+            "text": "Kurdistan"
+          },
+          {
+            "id": "256",
+            "text": "Saint Martin (French part)"
+          }
+        ]
+      },
+      "linkedinUrl": {
+        "isRequired": false,
+        "value": "",
+        "label": "LinkedIn URL"
+      },
+      "dateAvailable": {
+        "isRequired": false,
+        "value": "",
+        "label": "Date Available"
+      },
+      "desiredPay": {
+        "isRequired": false,
+        "value": "",
+        "label": "Desired Pay"
+      },
+      "websiteUrl": {
+        "isRequired": false,
+        "value": "",
+        "label": "Website, Blog or Portfolio"
+      },
+      "resumeFileId": {
+        "isRequired": true,
+        "value": "",
+        "label": "Resume"
+      },
+      "customQuestions": [],
+      "genderId": [],
+      "ethnicityId": [],
+      "veteranStatusId": [],
+      "disabilityId": []
+    }
+  }
+}

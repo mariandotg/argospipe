@@ -102,3 +102,29 @@ def test_explicit_provider_not_overridden_by_legacy_inference(tmp_path: Path) ->
     config = cfg.load_config(path)
     assert config.provider == "anthropic"
     assert config.model == "gpt-6-luna"
+
+
+def test_profile_accepts_cv_variants_by_stack(tmp_path: Path) -> None:
+    path = tmp_path / "profile.yaml"
+    path.write_text(
+        "cv_variants:\n  java: [java, spring, kotlin]\n  ts: [typescript, node, react]\n",
+        encoding="utf-8",
+    )
+
+    profile = cfg.load_profile(path)
+
+    assert profile.cv_variants == {
+        "java": ["java", "spring", "kotlin"],
+        "ts": ["typescript", "node", "react"],
+    }
+    assert cfg.Profile().cv_variants == {}
+
+
+def test_kit_threshold_lives_in_config_with_default_80() -> None:
+    assert cfg.Config().kit_threshold == 80
+    assert cfg.Config.model_validate({"kit_threshold": 90}).kit_threshold == 90
+
+
+def test_max_applications_lives_in_config_with_default_300() -> None:
+    assert cfg.Config().max_applications == 300
+    assert cfg.Config.model_validate({"max_applications": 100}).max_applications == 100

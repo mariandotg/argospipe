@@ -1,0 +1,130 @@
+{
+ "comments": "x",
+ "updatedAt": 1796816282,
+ "offset": 0,
+ "limit": 3,
+ "totalCount": 6,
+ "jobs": [
+  {
+   "title": "Senior React Full-stack Developer",
+   "excerpt": "helps companies in the US and Europe hire experienced engineers, from funded startups to teams like Klarna, Retool, and Pinterest.",
+   "companyName": "lemon.io",
+   "companySlug": "lemon-io",
+   "companyLogo": "https://cdn-images.himalayas.app/7q73pk07sy2xiwd47drvhwevk93r",
+   "employmentType": "Full Time",
+   "minSalary": null,
+   "maxSalary": null,
+   "salaryPeriod": "annual",
+   "seniority": [
+    "Senior"
+   ],
+   "currency": "USD",
+   "locationRestrictions": [
+    "Albania",
+    "Andorra",
+    "Argentina",
+    "Australia",
+    "Austria",
+    "Belgium"
+   ],
+   "timezoneRestrictions": [
+    -11,
+    -10,
+    -9.5
+   ],
+   "categories": [
+    "Senior-Full-Stack-Engineer-(React-Node.Js)",
+    "Senior-Full-Stack-Development",
+    "Full-Stack-Developer",
+    "Full-Stack-Developer-React-Node.Js",
+    "React-Developer"
+   ],
+   "parentCategories": [
+    "Developer"
+   ],
+   "description": "<p> helps companies in the US and Europe hire experienced engineers, from funded startups to teams like Klarna, Retool, and Pinterest. We’ve been doing this since 2015, and more than 1,500 companies have hired engineers through us.</p><p>New roles for Senior React Full-stack Engineers come in all the time, and several are open right now.</p><p><strong>Two ways to work with clients</strong></p><ul class=\"list-disc list-outside leading-3 -mt-2\">\n<li class=\"leading-normal -mb-2\"><p><strong>Contract:</strong> most roles are contract-based. You join the client’s team and work as part of it.</p></li>\n<li class=\"leading-normal -mb-2\"><p><strong>Direct hire:</strong> some clients hire engineers full-time, and we support you through the process.</p></li>\n</ul><p>Because companies trust our vetting, applying through  is often a shortcut. You get to the client faster than going through their full hiring process on your own.</p><p><strong>What you get</strong></p><ul class=\"list-disc list-outside leading-3 -mt-2\">\n<li class=\"leading-normal -mb-2\"><p>Competitive rate, based on your seniority and skills</p></li>\n<li class=\"leading-normal -mb-2\"><p>We find the projects. No client hunting or rate negotiations. We match you manually based on your skills and preferences.</p></li>\n<li class=\"leading-normal -mb-2\"><p>Flexible schedule. Work async or with a small overlap with the team’s hours.</p></li>\n<li class=\"leading-normal -mb-2\"><p>No micromanagement, no screen trackers</p>",
+   "pubDate": 1794317072,
+   "expiryDate": 1796908875,
+   "applicationLink": "https://himalayas.app/companies/lemon-io/jobs/senior-react-full-stack-developer?utm_source=api",
+   "guid": "https://himalayas.app/companies/lemon-io/jobs/senior-react-full-stack-developer"
+  },
+  {
+   "title": "Guidewire Developer /Remote LATAM",
+   "excerpt": "At Switch Software, we're looking for a Guidewire Developer to join our team.",
+   "companyName": "Switch Software",
+   "companySlug": "switch-software",
+   "companyLogo": "https://cdn-images.himalayas.app/xor52d36hwsktdepcprj9r7puu30",
+   "employmentType": "Full Time",
+   "minSalary": null,
+   "maxSalary": null,
+   "salaryPeriod": "annual",
+   "seniority": [
+    "Mid-level"
+   ],
+   "currency": null,
+   "locationRestrictions": [
+    "Anguilla",
+    "Antigua and Barbuda",
+    "Argentina",
+    "Aruba",
+    "Bahamas",
+    "Barbados"
+   ],
+   "timezoneRestrictions": [
+    -11,
+    -10,
+    -9
+   ],
+   "categories": [
+    "Guidewire-Developer",
+    "Software-Developer",
+    "Java-Developer",
+    "Insurance-Software-Developer"
+   ],
+   "parentCategories": [
+    "Developer"
+   ],
+   "description": "<p>At <a href=\"https://himalayas.app/companies/switch-software\">Switch Software</a>, we're looking for a Guidewire Developer to join our team. You'll work on core insurance platforms, building and customizing solutions that support key processes like policy management, billing and claims.</p><h3><strong>What you'll do</strong></h3><p>You'll configure and develop features on the Guidewire InsuranceSuite (PolicyCenter, BillingCenter and/or ClaimCenter), translate business requirements into technical solutions, and build integrations with internal and third-party systems. You'll also take part in upgrades and cloud migrations, troubleshoot and fix production issues, and work closely with business analysts, QA and other developers throughout the delivery cycle.</p><p><em>We do not discriminate based on race, religion, national origin, gender identity or expression, sexual orientation, age, marital, or disability status. All candidates will be valued according to law 19691 art. 8.</em></p><h3><strong>What we're looking for</strong></h3><ul>\n<li><p>4+ years of experience developing on Guidewire (PolicyCenter, BillingCenter or ClaimCenter)</p></li>\n<li><h3>Strong knowledge of Gosu and Java</h3></li>\n<li><p>Experience with Guidewire configuration (PCF, data model, rules, workflows)</p></li>\n<li><p>Experience building integrations (web services, REST/SOAP APIs, messaging)</p></li>\n<li><p>Understanding of the insurance domain (P&amp;C preferred)</p>",
+   "pubDate": 1796816282,
+   "expiryDate": 1802000281,
+   "applicationLink": "https://himalayas.app/companies/switch-software/jobs/guidewire-developer-remote-latam?utm_source=api",
+   "guid": "https://himalayas.app/companies/switch-software/jobs/guidewire-developer-remote-latam"
+  },
+  {
+   "title": "Senior Software Engineer, Remote - Contract",
+   "excerpt": "Job Title: Senior Software Engineer Job Type: Contractor (~15 hrs a week) Location: Remote (Globally) Job Summary: In this role, you'll apply your expertise to help train next-generation AI systems.",
+   "companyName": "Xperteez Technology",
+   "companySlug": "xperteez-technology",
+   "companyLogo": "https://cdn-images.himalayas.app/m68vtboghdo71fvod2gepzj5tyf1",
+   "employmentType": "Contractor",
+   "minSalary": 80,
+   "maxSalary": 120,
+   "salaryPeriod": "hourly",
+   "seniority": [
+    "Senior"
+   ],
+   "currency": "USD",
+   "locationRestrictions": [],
+   "timezoneRestrictions": [
+    -11,
+    -10,
+    -9.5
+   ],
+   "categories": [
+    "Software-Engineer",
+    "Backend-Engineer",
+    "DevOps-Engineer",
+    "Machine-Learning-Engineer"
+   ],
+   "parentCategories": [
+    "Developer",
+    "Data Science"
+   ],
+   "description": "<p><strong>Job Title:</strong> Senior Software Engineer</p><p><strong>Job Type:</strong> Contractor (~15 hrs a week)</p><p><strong>Location:</strong> Remote (Globally)</p><p><strong>Job Summary:</strong> In this role, you'll apply your expertise to help train next-generation AI systems. Your work will shape how models learn, reason, and perform through high-quality, real-world input. <strong>No prior experience in AI is required, your domain knowledge is what matters.</strong></p><p>As an expert you will be creating Reinforcement Learning Environments which test an AI model's ability to solve complex software engineering workflows. These workflows are similar in scope to common DevOps | CI/CD | Debugging workflows using common cli tools such as git, docker, gdb, asan, ffmpeg and many more. Your task will be to create reproducible RL environments that test a model's ability to solve these workflows along with a golden reference solution.</p><h3>Required Skills and Qualifications:</h3><ul>\n<li><p>Proficiency in C++, Python, JAVA, GoLang, Typescript, or Rust.</p></li>\n<li><p>Deep understanding of algorithms, data structures, and performance tuning.</p></li>\n<li><p>Demonstrated experience in debugging complex software issues and delivering maintainable solutions.</p></li>\n<li><p>Strong background in feature development and codebase refactoring.</p></li>\n<li><p>Proven ability to optimize software for performance and scalability.</p>",
+   "pubDate": 1796485583,
+   "expiryDate": 1801669583,
+   "applicationLink": "https://himalayas.app/companies/xperteez-technology/jobs/senior-software-engineer-remote-contract-5064773955?utm_source=api",
+   "guid": "https://himalayas.app/companies/xperteez-technology/jobs/senior-software-engineer-remote-contract-5064773955"
+  }
+ ]
+}

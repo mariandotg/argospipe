@@ -52,11 +52,13 @@ class Preferences(BaseModel):
     excluded_companies: list[str] = []
     threshold: int = 70
     max_age_days: int | None = Field(default=None, gt=0)
+    preferred_languages: list[str] = []
 
 
 class Profile(BaseModel):
     profile: CandidateProfile = CandidateProfile()
     preferences: Preferences = Preferences()
+    cv_variants: dict[str, list[str]] = {}
 
 
 class NotionFields(BaseModel):
@@ -92,7 +94,7 @@ class FileSourceConfig(BaseModel):
 
 class AtsSourceConfig(BaseModel):
     type: Literal["ats"] = "ats"
-    ats: Literal["greenhouse", "lever", "ashby"]
+    ats: Literal["greenhouse", "lever", "ashby", "bamboohr", "recruitee"]
     slug: str
     name: str | None = None
 
@@ -109,8 +111,32 @@ class GetOnBoardSourceConfig(BaseModel):
     remote_modalities: list[RemoteModality] = ["fully_remote"]
 
 
+class EpamSourceConfig(BaseModel):
+    type: Literal["epam"] = "epam"
+    country: str = "Argentina"
+
+
+class HimalayasSourceConfig(BaseModel):
+    type: Literal["himalayas"] = "himalayas"
+    country: str = "AR"
+    queries: list[str] = ["backend", "java", "node", "python", "tech lead"]
+
+
+class JobicySourceConfig(BaseModel):
+    type: Literal["jobicy"] = "jobicy"
+    geo: str = "argentina,latam"
+    industry: str = "engineering"
+    level: str = "senior"
+
+
 SourceConfig = Annotated[
-    NotionSourceConfig | FileSourceConfig | AtsSourceConfig | GetOnBoardSourceConfig,
+    NotionSourceConfig
+    | FileSourceConfig
+    | AtsSourceConfig
+    | GetOnBoardSourceConfig
+    | EpamSourceConfig
+    | HimalayasSourceConfig
+    | JobicySourceConfig,
     Field(discriminator="type"),
 ]
 
@@ -125,6 +151,8 @@ class Config(BaseModel):
     model: str = "gpt-6-luna"
     max_matches_per_run: int = 15
     max_cost_per_run_usd: float = 1.0
+    kit_threshold: int = Field(default=80, ge=0, le=100)
+    max_applications: int = Field(default=300, gt=0)
     match_concurrency: int = 4
     close_after_days: int = 14
     source_timeout_s: float = Field(default=120.0, gt=0)

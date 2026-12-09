@@ -3,6 +3,7 @@ import re
 import sqlite3
 import webbrowser
 from datetime import UTC, datetime
+from enum import StrEnum
 from importlib.metadata import version as package_version
 from pathlib import Path
 from typing import Annotated
@@ -22,8 +23,11 @@ from argospipe import schedule as scheduler
 from argospipe.config import (
     AtsSourceConfig,
     Config,
+    EpamSourceConfig,
     FileSourceConfig,
     GetOnBoardSourceConfig,
+    HimalayasSourceConfig,
+    JobicySourceConfig,
     NotionSourceConfig,
     config_path,
     data_dir,
@@ -36,7 +40,15 @@ from argospipe.config import (
 )
 from argospipe.core.models import RunResult
 from argospipe.credentials import PROVIDER_ENV, get_api_key
-from argospipe.db import connect
+from argospipe.db import connect, migrate
+from argospipe.db.repo import (
+    JobIdError,
+    job_statuses,
+    resolve_job_id,
+    run_cost_totals,
+    set_job_status,
+    status_counts,
+)
 from argospipe.eval import EvalResult, load_pairs, run_eval
 from argospipe.eval_sample import eval_threshold_from_profile, sample_pairs_to_file
 from argospipe.init_wizard import init_command
@@ -52,6 +64,13 @@ from argospipe.sources.notion_setup import (
     NotionDatabaseIdError,
     add_notion_source,
 )
+
+
+class JobStatus(StrEnum):
+    applied = "applied"
+    interview = "interview"
+    discarded = "discarded"
+
 
 app = typer.Typer(help="Find job offers, filter them, and match them against your CV.")
 profile_app = typer.Typer(help="Manage your profile.")
@@ -115,8 +134,16 @@ def profile_import(
             nonlocal usage
             usage = value
 
+        warnings: list[str] = []
         profile = asyncio.run(
-            import_profile(cv, make_provider(provider_config), out_path, force, record_usage)
+            import_profile(
+                cv,
+                make_provider(provider_config),
+                out_path,
+                force,
+                record_usage,
+                on_warning=warnings.append,
+            )
         )
     except (
         OSError,
@@ -147,6 +174,8 @@ def profile_import(
             else "unavailable (no price for model)"
         )
         console.print(f"Tokens: {usage.tokens_in} input, {usage.tokens_out} output. Cost: {cost}")
+    for warning in warnings:
+        typer.echo(f"Warning: {warning}", err=True)
     console.print("Edit profile.yaml to fill in preferences by hand.")
 
 
@@ -156,6 +185,7 @@ def execute_run(
     max_matches: int | None = None,
     no_open: bool = False,
     notion_writeback: bool = False,
+    show_all: bool = False,
 ) -> None:
     if not profile_path().exists():
         typer.echo(
@@ -200,7 +230,19 @@ def execute_run(
     _print_run_summary(result, threshold, dry_run)
 
     report_stem = _report_filename_stem(result.started_at)
-    report_path = render(result, reports_dir() / f"{report_stem}.html", threshold=threshold)
+    conn = connect(db_path())
+    try:
+        migrate(conn)
+        statuses = job_statuses(conn)
+    finally:
+        conn.close()
+    report_path = render(
+        result,
+        reports_dir() / f"{report_stem}.html",
+        threshold=threshold,
+        statuses=statuses,
+        show_all=show_all,
+    )
     typer.echo(f"Report: {report_path}")
     if not no_open:
         webbrowser.open(report_path.as_uri())
@@ -258,6 +300,9 @@ def run(
     notion_writeback: Annotated[
         bool, typer.Option("--notion-writeback", help="Write score and reasons back to Notion.")
     ] = False,
+    show_all: Annotated[
+        bool, typer.Option("--all", help="Show applied and discarded offers in the report.")
+    ] = False,
 ) -> None:
     """Read your sources, match new offers, and open the report."""
     execute_run(
@@ -266,7 +311,49 @@ def run(
         max_matches=max_matches,
         no_open=no_open,
         notion_writeback=notion_writeback,
+        show_all=show_all,
     )
+
+
+@app.command()
+def mark(
+    job_id: Annotated[str, typer.Argument(help="Job id shown in the report (prefix is enough).")],
+    status: Annotated[
+        JobStatus, typer.Argument(help="applied, interview or discarded.", case_sensitive=False)
+    ],
+    note: Annotated[str | None, typer.Option("--note", help="Free-text note.")] = None,
+) -> None:
+    """Mark an offer as applied, interview or discarded."""
+    conn = connect(db_path())
+    try:
+        migrate(conn)
+        try:
+            fingerprint = resolve_job_id(conn, job_id)
+        except JobIdError as exc:
+            typer.echo(str(exc), err=True)
+            raise typer.Exit(1) from exc
+        set_job_status(conn, fingerprint, status.value, note, datetime.now(UTC).isoformat())
+        conn.commit()
+    finally:
+        conn.close()
+    typer.echo(f"Marked {fingerprint[:8]} as {status.value}.")
+
+
+@app.command()
+def stats() -> None:
+    """Show run count and LLM cost, split into matching and application kits."""
+    conn = connect(db_path())
+    try:
+        migrate(conn)
+        runs, matching_cost, kit_cost = run_cost_totals(conn)
+        counts = status_counts(conn)
+    finally:
+        conn.close()
+    typer.echo(f"Runs: {runs}")
+    typer.echo(f"Matching cost: ${matching_cost:.4f}")
+    typer.echo(f"Kit cost: ${kit_cost:.4f}")
+    typer.echo(f"Applied: {counts.get('applied', 0)}")
+    typer.echo(f"Interviews: {counts.get('interview', 0)}")
 
 
 @app.command()
@@ -317,7 +404,7 @@ def sources_add(
     url: Annotated[str, typer.Argument(help="Careers URL for a supported ATS.")],
     name: Annotated[str | None, typer.Option("--name", help="Company name.")] = None,
 ) -> None:
-    """Add a Greenhouse, Lever, or Ashby job board."""
+    """Add a Greenhouse, Lever, Ashby, BambooHR, or Recruitee job board."""
     try:
         ats, slug = detect(url)
     except UnsupportedURLError as exc:
@@ -377,6 +464,12 @@ def sources_list() -> None:
             table.add_row("notion", source.database_id, "—")
         elif isinstance(source, GetOnBoardSourceConfig):
             table.add_row("getonboard", ", ".join(source.categories), "Get on Board")
+        elif isinstance(source, EpamSourceConfig):
+            table.add_row("epam", source.country, "EPAM Anywhere")
+        elif isinstance(source, HimalayasSourceConfig):
+            table.add_row("himalayas", ", ".join(source.queries), "Himalayas")
+        elif isinstance(source, JobicySourceConfig):
+            table.add_row("jobicy", source.geo, "Jobicy")
 
     Console().print(table)
 

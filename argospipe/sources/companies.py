@@ -11,7 +11,7 @@ Region = Literal["latam", "es", "eu-remote"]
 
 class Company(BaseModel):
     name: str
-    ats: Literal["greenhouse", "lever", "ashby"]
+    ats: Literal["greenhouse", "lever", "ashby", "bamboohr", "recruitee"]
     slug: str
     regions: list[Region]
 

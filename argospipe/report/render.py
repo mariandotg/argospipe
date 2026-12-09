@@ -9,6 +9,9 @@ from jinja2 import Environment, PackageLoader, select_autoescape
 from argospipe.core.models import Discard, RunMatch, RunResult
 
 _TEMPLATE = "template.html.j2"
+_CREDITS = {"himalayas": "Himalayas", "jobicy": "Jobicy"}
+JOB_ID_LENGTH = 8
+HIDDEN_STATUSES = frozenset({"applied", "discarded"})
 
 
 class _DiscardGroup(TypedDict):
@@ -61,28 +64,58 @@ def _safe_url(url: str | None) -> str | None:
     return None
 
 
+def _credits(result: RunResult) -> dict[str, list[tuple[str, str]]]:
+    """Boards whose terms require a credit link; their external_id is the offer page URL."""
+    found: dict[str, dict[str, tuple[str, str]]] = {}
+    for link in result.links:
+        label = _CREDITS.get(link.source)
+        url = _safe_url(link.external_id)
+        if label and url:
+            found.setdefault(link.fingerprint, {}).setdefault(link.source, (label, url))
+    return {
+        fingerprint: [by_source[source] for source in _CREDITS if source in by_source]
+        for fingerprint, by_source in found.items()
+    }
+
+
 def _environment() -> Environment:
     environment = Environment(
         loader=PackageLoader("argospipe.report", ""),
         autoescape=select_autoescape(enabled_extensions=("html", "j2")),
     )
     environment.filters["safe_url"] = _safe_url
+    environment.filters["short_id"] = lambda fingerprint: fingerprint[:JOB_ID_LENGTH]
     return environment
 
 
-def render(result: RunResult, path: Path, *, threshold: int = 70) -> Path:
-    recommended, below_threshold, ineligible = _split_matches(result.matches, threshold)
+def render(
+    result: RunResult,
+    path: Path,
+    *,
+    threshold: int = 70,
+    statuses: dict[str, str] | None = None,
+    show_all: bool = False,
+) -> Path:
+    statuses = statuses or {}
+    matches = result.matches
+    discards = result.discards
+    if not show_all:
+        matches = [m for m in matches if statuses.get(m.job.fingerprint) not in HIDDEN_STATUSES]
+        discards = [d for d in discards if statuses.get(d.fingerprint) not in HIDDEN_STATUSES]
+    recommended, below_threshold, ineligible = _split_matches(matches, threshold)
     html = (
         _environment()
         .get_template(_TEMPLATE)
         .render(
             result=result,
             threshold=threshold,
+            credits=_credits(result),
+            statuses=statuses,
             recommended=recommended,
             below_threshold=below_threshold,
             ineligible=ineligible,
-            prefiltered_groups=_group_discards_by_reason(result.discards, "prefiltered_out"),
-            ranked_groups=_group_discards_by_reason(result.discards, "ranked_out"),
+            prefiltered_groups=_group_discards_by_reason(discards, "prefiltered_out"),
+            ranked_groups=_group_discards_by_reason(discards, "ranked_out"),
         )
     )
     path.parent.mkdir(parents=True, exist_ok=True)

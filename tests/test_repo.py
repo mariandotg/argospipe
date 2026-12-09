@@ -8,14 +8,19 @@ import pytest
 from argospipe.core.models import JobRecord
 from argospipe.db import connect, migrate
 from argospipe.db.repo import (
+    JobIdError,
     add_job_source,
     close_stale_jobs,
     finish_run,
     get_cached_match,
+    job_statuses,
     open_jobs_without_match,
     record_run_job,
+    resolve_job_id,
     save_match,
+    set_job_status,
     start_run,
+    strong_matches_without_kit,
     upsert_job,
 )
 from argospipe.llm.schemas import MatchResult
@@ -74,7 +79,7 @@ def test_source_run_and_stale_job_persistence(conn: sqlite3.Connection) -> None:
 
     run_id = start_run(conn, "2026-10-02")
     record_run_job(conn, run_id, "job-1", "prefiltered_out", ["wrong location"])
-    finish_run(conn, run_id, "2026-10-03", "completed", {"discarded": 1}, 10, 2, 0.01)
+    finish_run(conn, run_id, "2026-10-03", "completed", {"discarded": 1}, 10, 2, 0.01, 0.0)
     run = conn.execute("SELECT * FROM runs WHERE id = ?", (run_id,)).fetchone()
     assert run["status"] == "completed"
     assert json.loads(run["stats"]) == {"discarded": 1}
@@ -185,3 +190,92 @@ def test_posted_at_persists_and_is_not_erased_by_an_undated_update(
 
     [job] = open_jobs_without_match(conn, "profile", "prompt", "model", "anthropic")
     assert job.posted_at == "2026-12-08"
+
+
+def test_strong_matches_without_kit_filters_by_eligibility(conn: sqlite3.Connection) -> None:
+    for verdict in ("yes", "unclear", "no"):
+        upsert_job(conn, _job(f"job-{verdict}"), "2026-10-01")
+        result = _result().model_copy(update={"remote_eligible": verdict})
+        save_match(
+            conn, f"job-{verdict}", "hash-1", "pv1", "match_v2", "m", "p", result, 1, 1, "now"
+        )
+    upsert_job(conn, _job("job-missing"), "2026-10-01")
+    legacy = _result().model_dump(exclude={"remote_eligible"})
+    conn.execute(
+        """
+        INSERT INTO matches (fingerprint, text_hash, profile_version, prompt_version, model,
+            provider, score, result, created_at)
+        VALUES ('job-missing', 'hash-1', 'pv1', 'match_v2', 'm', 'p', 85, ?, 'now')
+        """,
+        (json.dumps(legacy),),
+    )
+
+    found = strong_matches_without_kit(conn, "pv1", "match_v2", "m", "p", "kit_v1", 80)
+
+    assert [(job.fingerprint, match.remote_eligible) for job, match in found] == [
+        ("job-unclear", "unclear"),
+        ("job-yes", "yes"),
+    ]
+
+
+def test_strong_matches_without_kit_skips_applied_and_discarded(conn: sqlite3.Connection) -> None:
+    for name in ("job-applied", "job-discarded", "job-interview", "job-none"):
+        upsert_job(conn, _job(name), "2026-10-01")
+        save_match(conn, name, "hash-1", "pv1", "match_v2", "m", "p", _result(), 1, 1, "now")
+    for name, status in (
+        ("job-applied", "applied"),
+        ("job-discarded", "discarded"),
+        ("job-interview", "interview"),
+    ):
+        set_job_status(conn, name, status, None, "2026-10-02")
+
+    found = strong_matches_without_kit(conn, "pv1", "match_v2", "m", "p", "kit_v1", 80)
+
+    assert [job.fingerprint for job, _ in found] == ["job-interview", "job-none"]
+
+
+def test_resolve_job_id_accepts_unique_prefix(conn: sqlite3.Connection) -> None:
+    upsert_job(conn, _job("abcd1234ef"), "2026-10-01")
+    upsert_job(conn, _job("abff5678ef"), "2026-10-01")
+    assert resolve_job_id(conn, "abcd") == "abcd1234ef"
+
+
+def test_resolve_job_id_rejects_ambiguous_and_unknown(conn: sqlite3.Connection) -> None:
+    upsert_job(conn, _job("abcd1234ef"), "2026-10-01")
+    upsert_job(conn, _job("abff5678ef"), "2026-10-01")
+    with pytest.raises(JobIdError, match="ambiguous"):
+        resolve_job_id(conn, "ab")
+    with pytest.raises(JobIdError, match="No job"):
+        resolve_job_id(conn, "zz")
+    with pytest.raises(JobIdError):
+        resolve_job_id(conn, "%")
+
+
+def test_set_job_status_overwrites_previous_status(conn: sqlite3.Connection) -> None:
+    upsert_job(conn, _job("abcd1234ef"), "2026-10-01")
+    set_job_status(conn, "abcd1234ef", "applied", None, "2026-10-02")
+    set_job_status(conn, "abcd1234ef", "interview", "call Tue", "2026-10-03")
+    assert job_statuses(conn) == {"abcd1234ef": "interview"}
+
+
+def test_saturation_and_salary_fields_persist_and_are_not_erased(
+    conn: sqlite3.Connection,
+) -> None:
+    upsert_job(
+        conn,
+        _job(
+            applications_count=630,
+            salary_min=1500,
+            salary_max=2500,
+            salary_currency="USD",
+            salary_period="month",
+        ),
+        "2026-12-09",
+    )
+    upsert_job(conn, _job(), "2026-12-10")
+    upsert_job(conn, _job(applications_count=700), "2026-12-11")
+
+    [job] = open_jobs_without_match(conn, "profile", "prompt", "model", "anthropic")
+    assert job.applications_count == 700
+    assert (job.salary_min, job.salary_max) == (1500, 2500)
+    assert (job.salary_currency, job.salary_period) == ("USD", "month")

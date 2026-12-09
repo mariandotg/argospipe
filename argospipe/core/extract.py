@@ -69,6 +69,75 @@ _ES_WORDS = {
     "trabajo",
     "equipo",
 }
+_PT_WORDS = {
+    "o",
+    "a",
+    "os",
+    "as",
+    "de",
+    "do",
+    "da",
+    "dos",
+    "das",
+    "em",
+    "no",
+    "na",
+    "para",
+    "por",
+    "com",
+    "uma",
+    "um",
+    "que",
+    "se",
+    "seu",
+    "sua",
+    "e",
+    "nao",
+    "voce",
+    "ser",
+    "nossa",
+    "nosso",
+    "experiencia",
+    "conhecimentos",
+    "trabalho",
+    "equipe",
+    "vaga",
+    "empresa",
+}
+_FR_WORDS = {
+    "le",
+    "la",
+    "les",
+    "de",
+    "du",
+    "des",
+    "en",
+    "pour",
+    "avec",
+    "une",
+    "un",
+    "que",
+    "qui",
+    "et",
+    "est",
+    "dans",
+    "sur",
+    "au",
+    "aux",
+    "vous",
+    "nous",
+    "notre",
+    "nos",
+    "votre",
+    "ce",
+    "cette",
+    "experience",
+    "equipe",
+    "travail",
+    "poste",
+    "entreprise",
+    "connaissances",
+}
 _EN_WORDS = {
     "the",
     "and",
@@ -209,14 +278,21 @@ def _stack(title: str, description: str, company: str = "") -> list[str]:
 
 
 def _language(description: str) -> str | None:
-    words = re.findall(r"\b[a-záéíóúñ]+\b", _plain(description))
+    words = re.findall(r"\b[a-z]+\b", _plain(description))
     if len(words) < 20:
         return None
-    es = sum(word in _ES_WORDS for word in words)
-    en = sum(word in _EN_WORDS for word in words)
-    if max(es, en) < 5 or abs(es - en) < 3:
+    vocabularies = {"es": _ES_WORDS, "pt": _PT_WORDS, "fr": _FR_WORDS, "en": _EN_WORDS}
+    counts = sorted(
+        (
+            (sum(word in vocabulary for word in words), lang)
+            for lang, vocabulary in vocabularies.items()
+        ),
+        reverse=True,
+    )
+    (best, lang), (second, _) = counts[0], counts[1]
+    if best < 5 or best - second < 3:
         return None
-    return "es" if es > en else "en"
+    return lang
 
 
 def extract(job: JobRecord) -> JobRecord:

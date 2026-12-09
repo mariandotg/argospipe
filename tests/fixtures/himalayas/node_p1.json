@@ -1,0 +1,129 @@
+{
+ "comments": "x",
+ "updatedAt": 1796816282,
+ "offset": 0,
+ "limit": 3,
+ "totalCount": 3,
+ "jobs": [
+  {
+   "title": "Senior React Full-stack Developer",
+   "excerpt": "helps companies in the US and Europe hire experienced engineers, from funded startups to teams like Klarna, Retool, and Pinterest.",
+   "companyName": "lemon.io",
+   "companySlug": "lemon-io",
+   "companyLogo": "https://cdn-images.himalayas.app/7q73pk07sy2xiwd47drvhwevk93r",
+   "employmentType": "Full Time",
+   "minSalary": null,
+   "maxSalary": null,
+   "salaryPeriod": "annual",
+   "seniority": [
+    "Senior"
+   ],
+   "currency": "USD",
+   "locationRestrictions": [
+    "Albania",
+    "Andorra",
+    "Argentina",
+    "Australia",
+    "Austria",
+    "Belgium"
+   ],
+   "timezoneRestrictions": [
+    -11,
+    -10,
+    -9.5
+   ],
+   "categories": [
+    "Senior-Full-Stack-Engineer-(React-Node.Js)",
+    "Senior-Full-Stack-Development",
+    "Full-Stack-Developer",
+    "Full-Stack-Developer-React-Node.Js",
+    "React-Developer"
+   ],
+   "parentCategories": [
+    "Developer"
+   ],
+   "description": "<p> helps companies in the US and Europe hire experienced engineers, from funded startups to teams like Klarna, Retool, and Pinterest. We’ve been doing this since 2015, and more than 1,500 companies have hired engineers through us.</p><p>New roles for Senior React Full-stack Engineers come in all the time, and several are open right now.</p><p><strong>Two ways to work with clients</strong></p><ul class=\"list-disc list-outside leading-3 -mt-2\">\n<li class=\"leading-normal -mb-2\"><p><strong>Contract:</strong> most roles are contract-based. You join the client’s team and work as part of it.</p></li>\n<li class=\"leading-normal -mb-2\"><p><strong>Direct hire:</strong> some clients hire engineers full-time, and we support you through the process.</p></li>\n</ul><p>Because companies trust our vetting, applying through  is often a shortcut. You get to the client faster than going through their full hiring process on your own.</p><p><strong>What you get</strong></p><ul class=\"list-disc list-outside leading-3 -mt-2\">\n<li class=\"leading-normal -mb-2\"><p>Competitive rate, based on your seniority and skills</p></li>\n<li class=\"leading-normal -mb-2\"><p>We find the projects. No client hunting or rate negotiations. We match you manually based on your skills and preferences.</p></li>\n<li class=\"leading-normal -mb-2\"><p>Flexible schedule. Work async or with a small overlap with the team’s hours.</p></li>\n<li class=\"leading-normal -mb-2\"><p>No micromanagement, no screen trackers</p>",
+   "pubDate": 1794317072,
+   "expiryDate": 1796908875,
+   "applicationLink": "https://himalayas.app/companies/lemon-io/jobs/senior-react-full-stack-developer?utm_source=api",
+   "guid": "https://himalayas.app/companies/lemon-io/jobs/senior-react-full-stack-developer"
+  },
+  {
+   "title": "Technical Product Manager, P2P Core (100% Remote)",
+   "excerpt": "Join Tether and Shape the Future of Digital Finance At Tether, we’re not just building products, we’re pioneering a global financial revolution.",
+   "companyName": "Tether Operations Limited",
+   "companySlug": "tether-operations-limited",
+   "companyLogo": "https://cdn-images.himalayas.app/zel05qtfpctrwz9bbjs7cx799p6j",
+   "employmentType": "Full Time",
+   "minSalary": null,
+   "maxSalary": null,
+   "salaryPeriod": "annual",
+   "seniority": [
+    "Senior"
+   ],
+   "currency": null,
+   "locationRestrictions": [
+    "Argentina"
+   ],
+   "timezoneRestrictions": [
+    -3
+   ],
+   "categories": [
+    "Technical-Product-Manager",
+    "Platform-Product-Manager",
+    "Product-Manager"
+   ],
+   "parentCategories": [
+    "Product"
+   ],
+   "description": "<p><strong><em>Join Tether and Shape the Future of Digital Finance</em></strong></p><p>At Tether, we’re not just building products, we’re pioneering a global financial revolution. Our cutting-edge solutions empower businesses—from exchanges and wallets to payment processors and ATMs—to seamlessly integrate reserve-backed tokens across blockchains. By harnessing the power of blockchain technology, Tether enables you to store, send, and receive digital tokens instantly, securely, and globally, all at a fraction of the cost. Transparency is the bedrock of everything we do, ensuring trust in every transaction.</p><h3><em>Innovate with Tether</em></h3><p><strong>Tether Finance: </strong>Our innovative product suite features the world’s most trusted stablecoin, <strong>USDT</strong>, relied upon by hundreds of millions worldwide, alongside pioneering digital asset tokenization services.</p><h3>But that’s just the beginning:</h3><p><strong>Tether Power: </strong>Driving sustainable growth, our energy solutions optimize excess power for Bitcoin mining using eco-friendly practices in state-of-the-art, geo-diverse facilities.</p><p><strong>Tether Data: </strong>Fueling breakthroughs in AI and peer-to-peer technology, we reduce infrastructure costs and enhance global communications with cutting-edge solutions like <strong>KEET</strong>, our flagship app that redefines secure and private data sharing.</p>",
+   "pubDate": 1796511547,
+   "expiryDate": 1801695547,
+   "applicationLink": "https://himalayas.app/companies/tether-operations-limited/jobs/technical-product-manager-p2p-core-100-remote-4115499834?utm_source=api",
+   "guid": "https://himalayas.app/companies/tether-operations-limited/jobs/technical-product-manager-p2p-core-100-remote-4115499834"
+  },
+  {
+   "title": "Full Stack and Backend NodeJS TypeScript/JavaScript Engineer (Senior) - Remote, ",
+   "excerpt": "Bluelight is a leading software consultancy dedicated to designing and developing innovative technology that enhances users' lives.",
+   "companyName": "Bluelight Consulting",
+   "companySlug": "bluelight-consulting",
+   "companyLogo": "https://cdn-images.himalayas.app/mv5u9hj2zi5ez6zg2cnsq2bg8yy4",
+   "employmentType": "Full Time",
+   "minSalary": null,
+   "maxSalary": null,
+   "salaryPeriod": "annual",
+   "seniority": [
+    "Senior"
+   ],
+   "currency": null,
+   "locationRestrictions": [
+    "Anguilla",
+    "Antigua and Barbuda",
+    "Argentina",
+    "Aruba",
+    "Bahamas",
+    "Barbados"
+   ],
+   "timezoneRestrictions": [
+    -11,
+    -10,
+    -9
+   ],
+   "categories": [
+    "Backend-Engineering",
+    "Fullstack-Development",
+    "Frontend-Development",
+    "Software-Engineer",
+    "Node.Js-Development"
+   ],
+   "parentCategories": [
+    "Developer"
+   ],
+   "description": "<div>Bluelight is a leading software consultancy dedicated to designing and developing innovative technology that enhances users' lives. With a steadfast commitment to delivering exceptional service to our clients, Bluelight excels in its focus on quality and customer satisfaction. Our mission is not only to create cutting-edge applications but also to foster a collaborative and enriching work environment where each team member can grow and thrive. With a presence across the United States and Central/South America, Bluelight is in an exciting phase of expansion, continually seeking exceptional talent to join its dynamic and diverse community.</div><div>We are looking for a skilled individual to join our rapidly growing team at Bluelight. This position is ideal for someone who thrives in a fast-paced, dynamic environment where everyone's opinions and efforts are valued and appreciated. You will have the opportunity to contribute to challenging and meaningful projects, developing high-quality applications that stand out in the market. We value continuous learning, personal growth, and hard work, offering a collaborative environment that promotes professional development. If you are passionate about software development and eager to be part of a growing software consultancy, we invite you to apply and join us on this exciting journey.</div><h3>Requirements</h3><ul>\n<li>5+ years professional software development experience (backend-focused)</li>\n<li>",
+   "pubDate": 1796489295,
+   "expiryDate": 1801652844,
+   "applicationLink": "https://himalayas.app/companies/bluelight-consulting/jobs/full-stack-and-backend-nodejs-typescript-javascript-engineer-senior-remote?utm_source=api",
+   "guid": "https://himalayas.app/companies/bluelight-consulting/jobs/full-stack-and-backend-nodejs-typescript-javascript-engineer-senior-remote"
+  }
+ ]
+}
