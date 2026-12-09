@@ -54,3 +54,28 @@ Empty slugs are found by probing, not by design. They can start to hold postings
 | Ashby | `{"jobs":[],"apiVersion":"1"}` | `Not Found` (plain text, **not JSON**) |
 
 Greenhouse and Ashby also return 404 for some slugs that exist elsewhere (`demo` on Greenhouse and Ashby). Lever returns 200 `[]` for `demo`. An adapter must treat 404 as "bad slug", and 200 with an empty list as "no jobs".
+
+## BambooHR and Recruitee (captured 2026-12-09)
+
+Captured with `curl -m 30 -A "argospipe-fixtures/0.1"`. Public career endpoints only. `robots.txt` of both sites allows these paths.
+
+| ATS | Fixture | URL |
+|---|---|---|
+| BambooHR | `bamboohr/parser.json` | `https://parser.bamboohr.com/careers/list` |
+| BambooHR | `bamboohr/parser_171_detail.json`, `parser_469_detail.json` | `https://parser.bamboohr.com/careers/{id}/detail` |
+| BambooHR | `bamboohr/bitso.json` | `https://bitso.bamboohr.com/careers/list` |
+| BambooHR | `bamboohr/bitso_1005_detail.json` | `https://bitso.bamboohr.com/careers/1005/detail` |
+| BambooHR | `bamboohr/empty.json` | `https://muttdata.bamboohr.com/careers/list` (200, no jobs; raw bytes) |
+| Recruitee | `recruitee/somniosoftware.json` | `https://somniosoftware.recruitee.com/api/offers/` |
+| Recruitee | `recruitee/not_found.json` | slug `nope-argospipe-xyz` (404; raw bytes) |
+
+How trimmed:
+
+- `bamboohr/parser.json` keeps 4 of 33 listed jobs (ids 86, 133, 171, 469): two hybrid and two remote. `meta.totalCount` keeps the real value.
+- `recruitee/somniosoftware.json` keeps 3 of 10 offers (two remote, one on-site), every field unchanged.
+- Other files are complete. All are pretty-printed with 2 spaces, except the raw ones.
+
+Behavior:
+
+- **BambooHR.** `/careers/list` returns `result[]` in one response, with no pagination. `locationType`: `"1"` remote, `"2"` hybrid, `"0"` on-site. Remote jobs have empty `location` and use `atsLocation.country`, or have no location at all (Bitso). The description exists only in `/careers/{id}/detail` (`result.jobOpening.description`, HTML, plus `datePosted`). Unknown slugs often return 302 to `www.bamboohr.com`, or 200 with an empty list.
+- **Recruitee.** `/api/offers/` returns `offers[]` in one response, with no pagination. `remote`, `hybrid`, `on_site` are booleans. `location` is `Remote job` for remote offers. Real countries are in `locations[]`. Unknown slug: 404 `{"error":"Not Found"}`.

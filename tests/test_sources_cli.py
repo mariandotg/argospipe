@@ -27,6 +27,26 @@ def test_sources_add_creates_config_with_defaults(
     assert stored.sources == [config.AtsSourceConfig(ats="greenhouse", slug="acme", name="Acme")]
 
 
+@pytest.mark.parametrize(
+    ("url", "ats", "slug"),
+    [
+        ("https://parser.bamboohr.com/careers", "bamboohr", "parser"),
+        ("https://somniosoftware.recruitee.com/", "recruitee", "somniosoftware"),
+    ],
+)
+def test_sources_add_accepts_bamboohr_and_recruitee(
+    tmp_path: Path, monkeypatch: pytest.MonkeyPatch, url: str, ats: str, slug: str
+) -> None:
+    monkeypatch.setenv(config.HOME_ENV, str(tmp_path))
+    result = runner.invoke(app, ["sources", "add", url])
+
+    assert result.exit_code == 0
+    stored = config.load_config()
+    assert [(s.ats, s.slug) for s in stored.sources if isinstance(s, config.AtsSourceConfig)] == [
+        (ats, slug)
+    ]
+
+
 def test_sources_add_preserves_existing_config(
     tmp_path: Path, monkeypatch: pytest.MonkeyPatch
 ) -> None:
