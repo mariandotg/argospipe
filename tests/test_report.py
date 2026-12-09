@@ -15,7 +15,7 @@ from argospipe.llm.schemas import ApplicationKit, FitReason, MatchResult
 from argospipe.report.render import render
 
 
-def _job(title: str, url: str | None = None) -> JobRecord:
+def _job(title: str, url: str | None = None, lang: str | None = None) -> JobRecord:
     return JobRecord(
         title=title,
         fingerprint=f"fp-{title}",
@@ -23,6 +23,7 @@ def _job(title: str, url: str | None = None) -> JobRecord:
         first_seen="2026-10-01",
         last_seen="2026-10-01",
         url=url,
+        lang=lang,
     )
 
 
@@ -311,3 +312,11 @@ def test_report_shows_job_id_in_ineligible_list(tmp_path: Path) -> None:
     result.matches.append(match)
     html = render(result, tmp_path / "r.html").read_text(encoding="utf-8")
     assert '<code class="job-id">fedcba98</code>' in html
+
+
+def test_card_shows_offer_language(tmp_path: Path) -> None:
+    match = _match("Good", 90)
+    match.job.lang = "pt"
+    result = RunResult(run_id=5, started_at="2026-10-01", matches=[match])
+    html = render(result, tmp_path / "r.html").read_text(encoding="utf-8")
+    assert "· pt</span>" in html

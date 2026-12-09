@@ -73,3 +73,19 @@ def test_seniority_closeness_breaks_otherwise_equal_jobs() -> None:
     top, _ = rank([far, close], profile, limit=1)
 
     assert [j.fingerprint for j in top] == ["close"]
+
+
+def test_preferred_language_bonus_lifts_matching_jobs() -> None:
+    from argospipe.config import Preferences
+
+    profile = CandidateProfile(stack=["Python"])
+    english = job("en", stack=["Python"], lang="en")
+    spanish = job("es", stack=["Python"], lang="es")
+
+    without, _ = rank([english, spanish], profile, 1)
+    with_bonus, _ = rank([english, spanish], profile, 1, Preferences(preferred_languages=["es"]))
+    other, _ = rank([english, spanish], profile, 1, Preferences(preferred_languages=["fr"]))
+
+    assert [j.fingerprint for j in without] == ["en"]
+    assert [j.fingerprint for j in with_bonus] == ["es"]
+    assert [j.fingerprint for j in other] == ["en"]
