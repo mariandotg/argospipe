@@ -1,4 +1,5 @@
 import asyncio
+import logging
 from typing import Any
 
 from argospipe.config import EpamSourceConfig
@@ -6,25 +7,29 @@ from argospipe.sources.base import RawJob
 from argospipe.sources.greenhouse import _description
 from argospipe.sources.http import SourceHTTPClient
 
+logger = logging.getLogger(__name__)
+
 SITE = "https://careers.epam.com"
 API = f"{SITE}/api/jobs/v2/search/careers"
 PAGE_SIZE = 50
-MAX_PAGES = 20
+MAX_PAGES = 100
 PAGE_PAUSE = 1.0
 SECTIONS = (
     ("responsibilities", "Responsibilities"),
     ("requirements", "Requirements"),
     ("nice_to_have", "Nice to have"),
     ("technologies", "Technologies"),
+    ("about_the_project", "About the project"),
+    ("about_the_customer", "About the customer"),
 )
 
 
 def _items(value: object) -> list[str]:
-    return (
-        [i.strip() for i in value if isinstance(i, str) and i.strip()]
-        if isinstance(value, list)
-        else []
-    )
+    if isinstance(value, str):
+        value = [value]
+    if not isinstance(value, list):
+        return []
+    return [i.strip() for i in value if isinstance(i, str) and i.strip()]
 
 
 def _description_text(item: dict[str, Any]) -> str:
@@ -76,6 +81,8 @@ class EpamSource:
             offset += PAGE_SIZE
             if not items or offset >= int(block.get("total") or 0):
                 break
+        else:
+            logger.warning("EPAM: stopped after %d pages; some offers were not fetched", MAX_PAGES)
         return list(jobs.values())
 
     def _job(self, item: object) -> RawJob | None:

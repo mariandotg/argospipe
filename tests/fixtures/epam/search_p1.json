@@ -57,7 +57,9 @@
      ],
      "nice_to_have": null,
      "technologies": null,
-     "about_the_project": null,
+     "about_the_project": [
+      "Retail platform modernisation for a global consumer goods client"
+     ],
      "about_the_customer": null
     },
     "seo": {
