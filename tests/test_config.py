@@ -53,12 +53,17 @@ def test_config_roundtrip(tmp_path: Path) -> None:
     assert cfg.load_config(path) == config
 
 
-def test_profile_version_changes_on_edit(tmp_path: Path) -> None:
-    path = tmp_path / "profile.yaml"
-    cfg.save_profile(cfg.Profile(), path)
-    before = cfg.profile_version(path)
-    cfg.save_profile(cfg.Profile(preferences=cfg.Preferences(threshold=80)), path)
-    assert cfg.profile_version(path) != before
+def test_profile_version_changes_on_profile_edit() -> None:
+    before = cfg.profile_version(cfg.Profile())
+    assert cfg.profile_version(cfg.Profile(preferences=cfg.Preferences(threshold=80))) != before
+
+
+def test_profile_version_ignores_cv_variants_but_kit_version_does_not() -> None:
+    base = cfg.Profile()
+    edited = cfg.Profile(cv_variants={"java": ["Kafka"]})
+    assert cfg.profile_version(edited) == cfg.profile_version(base)
+    version = cfg.profile_version(base)
+    assert cfg.kit_version(version, edited.cv_variants) != cfg.kit_version(version, {})
 
 
 def test_data_dir_override(tmp_path: Path, monkeypatch: pytest.MonkeyPatch) -> None:

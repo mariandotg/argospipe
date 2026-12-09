@@ -1,4 +1,5 @@
 import hashlib
+import json
 import os
 from pathlib import Path
 from typing import Annotated, Any, Literal
@@ -201,5 +202,13 @@ def save_config(config: Config, path: Path | None = None) -> None:
     _save_yaml(path or config_path(), config)
 
 
-def profile_version(path: Path | None = None) -> str:
-    return hashlib.sha256((path or profile_path()).read_bytes()).hexdigest()[:16]
+def _short_hash(data: object) -> str:
+    return hashlib.sha256(json.dumps(data, sort_keys=True).encode()).hexdigest()[:16]
+
+
+def profile_version(profile: Profile) -> str:
+    return _short_hash(profile.model_dump(mode="json", include={"profile", "preferences"}))
+
+
+def kit_version(profile_version: str, cv_variants: dict[str, list[str]]) -> str:
+    return _short_hash([profile_version, cv_variants])

@@ -20,6 +20,7 @@ from argospipe.config import (
     Profile,
     SourceConfig,
     db_path,
+    kit_version,
 )
 from argospipe.config import profile_version as read_profile_version
 from argospipe.core.extract import extract
@@ -414,6 +415,7 @@ async def _execute(
 
     if dry_run:
         return
+    kit_profile_version = kit_version(profile_version, profile.cv_variants)
     pending = (
         [
             RunMatch(job=job, result=match)
@@ -425,6 +427,7 @@ async def _execute(
                 config.provider,
                 KIT_PROMPT_VERSION,
                 config.kit_threshold,
+                kit_profile_version,
             )
         ]
         if profile.cv_variants
@@ -436,7 +439,7 @@ async def _execute(
         provider = make_provider(config)
     if top:
         await _match_all(conn, top, config, profile, provider, profile_version, result, now)
-    await _kit_all(conn, config, profile, provider, profile_version, result, pending, now)
+    await _kit_all(conn, config, profile, provider, kit_profile_version, result, pending, now)
     known = {(link.source, link.external_id) for link in result.links}
     result.links.extend(
         link
@@ -491,7 +494,7 @@ async def run(
                 result,
                 provider=provider,
                 sources=sources if sources is not None else _build_sources(config.sources),
-                profile_version=profile_version or read_profile_version(),
+                profile_version=profile_version or read_profile_version(profile),
                 dry_run=dry_run,
                 max_matches=config.max_matches_per_run if max_matches is None else max_matches,
                 now=started_at,

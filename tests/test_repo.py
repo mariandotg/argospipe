@@ -210,7 +210,7 @@ def test_strong_matches_without_kit_filters_by_eligibility(conn: sqlite3.Connect
         (json.dumps(legacy),),
     )
 
-    found = strong_matches_without_kit(conn, "pv1", "match_v2", "m", "p", "kit_v1", 80)
+    found = strong_matches_without_kit(conn, "pv1", "match_v2", "m", "p", "kit_v1", 80, "kv1")
 
     assert [(job.fingerprint, match.remote_eligible) for job, match in found] == [
         ("job-unclear", "unclear"),
@@ -229,7 +229,7 @@ def test_strong_matches_without_kit_skips_applied_and_discarded(conn: sqlite3.Co
     ):
         set_job_status(conn, name, status, None, "2026-10-02")
 
-    found = strong_matches_without_kit(conn, "pv1", "match_v2", "m", "p", "kit_v1", 80)
+    found = strong_matches_without_kit(conn, "pv1", "match_v2", "m", "p", "kit_v1", 80, "kv1")
 
     assert [job.fingerprint for job, _ in found] == ["job-interview", "job-none"]
 

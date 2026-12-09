@@ -666,6 +666,17 @@ def test_kit_retry_skips_ineligible_matches(conn: sqlite3.Connection) -> None:
     assert [match.job.company for match in result.matches] == ["Acme"]
 
 
+def test_cv_variants_edit_regenerates_kits_without_rematching(conn: sqlite3.Connection) -> None:
+    run(conn, FakeProvider(scores=KIT_SCORES), [FakeSource(KIT_JOBS)], profile=KIT_PROFILE)
+    edited = KIT_PROFILE.model_copy(update={"cv_variants": {"java": ["java", "kafka"]}})
+
+    second = FakeProvider(scores=KIT_SCORES)
+    run(conn, second, [FakeSource(KIT_JOBS)], profile=edited)
+
+    assert second.calls == []
+    assert sorted(job.company for job in second.kit_calls) == ["Acme", "Globex", "Umbrella"]
+
+
 def test_max_applications_from_config_decides_who_is_ranked_out(
     conn: sqlite3.Connection,
 ) -> None:
