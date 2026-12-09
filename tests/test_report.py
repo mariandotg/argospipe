@@ -210,3 +210,26 @@ def test_report_hides_applied_and_discarded_unless_all(tmp_path: Path) -> None:
     assert "Summary for Mid" in default
     assert "Summary for High" in shown
     assert "Summary for Low" in shown
+
+
+def test_report_hides_marked_offers_from_discards_unless_all(tmp_path: Path) -> None:
+    result = _sample_result()
+    statuses = {"fp-a": "applied", "fp-b": "interview"}
+    default = render(result, tmp_path / "a.html", statuses=statuses).read_text(encoding="utf-8")
+    shown = render(result, tmp_path / "b.html", statuses=statuses, show_all=True).read_text(
+        encoding="utf-8"
+    )
+
+    assert "<li>fp-a</li>" not in default
+    assert "<li>fp-b</li>" in default
+    assert "<li>fp-a</li>" in shown
+
+
+def test_report_shows_job_id_in_ineligible_list(tmp_path: Path) -> None:
+    result = _sample_result()
+    match = _match("Abroad", 90)
+    match.result.remote_eligible = "no"
+    match.job.fingerprint = "fedcba9876543210"
+    result.matches.append(match)
+    html = render(result, tmp_path / "r.html").read_text(encoding="utf-8")
+    assert '<code class="job-id">fedcba98</code>' in html

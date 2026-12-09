@@ -83,8 +83,10 @@ def render(
 ) -> Path:
     statuses = statuses or {}
     matches = result.matches
+    discards = result.discards
     if not show_all:
         matches = [m for m in matches if statuses.get(m.job.fingerprint) not in HIDDEN_STATUSES]
+        discards = [d for d in discards if statuses.get(d.fingerprint) not in HIDDEN_STATUSES]
     recommended, below_threshold, ineligible = _split_matches(matches, threshold)
     html = (
         _environment()
@@ -96,8 +98,8 @@ def render(
             recommended=recommended,
             below_threshold=below_threshold,
             ineligible=ineligible,
-            prefiltered_groups=_group_discards_by_reason(result.discards, "prefiltered_out"),
-            ranked_groups=_group_discards_by_reason(result.discards, "ranked_out"),
+            prefiltered_groups=_group_discards_by_reason(discards, "prefiltered_out"),
+            ranked_groups=_group_discards_by_reason(discards, "ranked_out"),
         )
     )
     path.parent.mkdir(parents=True, exist_ok=True)

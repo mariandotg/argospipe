@@ -241,6 +241,7 @@
           <li>
             {% set link = match.job.url | safe_url %}{% if link %}<a href="{{ link }}">{{ match.job.title }}</a>{% else %}{{ match.job.title }}{% endif %}
             — {{ match.job.company }}{% if match.result.location_restriction %} · {{ match.result.location_restriction }}{% endif %}
+            <code class="job-id">{{ match.job.fingerprint | short_id }}</code>
           </li>
         {% endfor %}
       </ul>
