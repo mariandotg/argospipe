@@ -79,6 +79,8 @@ def test_maps_fields_and_full_description() -> None:
     assert "We are building a Senior SRE" in job.description
     assert "Responsibilities\n- Lead multi-cloud integration" in job.description
     assert "Requirements\n- Proven track record" in job.description
+    assert "About the project\n- Retail platform modernisation" in job.description
+    assert "About the customer" not in job.description
     assert "<" not in job.description and "&#x" not in job.description
 
 
@@ -87,3 +89,28 @@ def test_build_source_and_config_parse_epam() -> None:
 
     assert config.sources == [EpamSourceConfig()]
     assert isinstance(build_source(config.sources[0]), EpamSource)
+
+
+def test_paginates_until_total_and_warns_when_the_safety_cap_is_hit(
+    monkeypatch: pytest.MonkeyPatch, caplog: pytest.LogCaptureFixture
+) -> None:
+    monkeypatch.setattr(epam, "PAGE_SIZE", 1)
+    offsets: list[str] = []
+
+    def respond(request: httpx.Request) -> httpx.Response:
+        offsets.append(request.url.params["from"])
+        return httpx.Response(200, json={"data": {"total": 5, "jobs": [{"uid": "x"}]}})
+
+    async def run() -> None:
+        async with SourceHTTPClient(transport=httpx.MockTransport(respond)) as client:
+            await EpamSource(EpamSourceConfig(), client=client).fetch()
+
+    asyncio.run(run())
+    assert offsets == ["0", "1", "2", "3", "4"]
+    assert "stopped after" not in caplog.text
+
+    offsets.clear()
+    monkeypatch.setattr(epam, "MAX_PAGES", 3)
+    asyncio.run(run())
+    assert offsets == ["0", "1", "2"]
+    assert "stopped after 3 pages" in caplog.text
