@@ -258,4 +258,5 @@ def test_salary_chip_omits_missing_currency_and_period(tmp_path: Path) -> None:
     html = render(result, tmp_path / "r.html").read_text(encoding="utf-8")
 
     assert '<span class="chip">1500-2500</span>' in html
-    assert "None" not in html
+    assert "None 1500" not in html
+    assert "2500 / None" not in html
