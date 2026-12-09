@@ -68,9 +68,13 @@ def prefilter(
             reasons.append(f"Location {job.location} is outside preferred countries")
 
         age = _age_days(job.posted_at, today)
+        label = "Posted"
+        if age is None:
+            age = _age_days(job.first_seen, today)
+            label = "First seen"
         max_age = preferences.max_age_days
         if max_age is not None and age is not None and age > max_age:
-            reasons.append(f"Posted {age} days ago, older than {max_age}")
+            reasons.append(f"{label} {age} days ago, older than {max_age}")
 
         company = normalize_company(job.company)
         if company and company in excluded_companies:

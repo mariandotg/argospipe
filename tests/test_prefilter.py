@@ -151,7 +151,7 @@ def test_max_age_discards_old_posts_and_keeps_fresh_or_undated() -> None:
 
     old = job(fingerprint="old", posted_at="2026-11-20")
     fresh = job(fingerprint="fresh", posted_at="2026-12-08")
-    undated = job(fingerprint="undated")
+    undated = job(fingerprint="undated", first_seen="2026-12-08T10:00:00+00:00")
 
     kept, discards = prefilter(
         [old, fresh, undated], Preferences(max_age_days=3), today=date(2026, 12, 9)
@@ -160,6 +160,17 @@ def test_max_age_discards_old_posts_and_keeps_fresh_or_undated() -> None:
     assert [j.fingerprint for j in kept] == ["fresh", "undated"]
     assert discards[0].fingerprint == "old"
     assert discards[0].reasons == ["Posted 19 days ago, older than 3"]
+
+
+def test_max_age_uses_first_seen_when_the_post_has_no_date() -> None:
+    from datetime import date
+
+    undated = job(fingerprint="undated", first_seen="2026-11-01T10:00:00+00:00")
+
+    kept, discards = prefilter([undated], Preferences(max_age_days=7), today=date(2026, 12, 9))
+
+    assert kept == []
+    assert discards[0].reasons == ["First seen 38 days ago, older than 7"]
 
 
 def test_without_max_age_old_posts_pass() -> None:
