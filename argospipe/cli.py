@@ -29,12 +29,15 @@ from argospipe.config import (
     HimalayasSourceConfig,
     JobicySourceConfig,
     NotionSourceConfig,
+    Profile,
     config_path,
     data_dir,
     db_path,
+    kit_version,
     load_config,
     load_profile,
     profile_path,
+    profile_version,
     reports_dir,
     save_config,
 )
@@ -43,16 +46,26 @@ from argospipe.credentials import PROVIDER_ENV, get_api_key
 from argospipe.db import connect, migrate
 from argospipe.db.repo import (
     JobIdError,
+    inbox_matches,
+    job_source_links,
     job_statuses,
+    latest_open_matches,
+    latest_run,
     resolve_job_id,
     run_cost_totals,
+    run_matched_fingerprints,
     set_job_status,
     status_counts,
 )
 from argospipe.eval import EvalResult, load_pairs, run_eval
 from argospipe.eval_sample import eval_threshold_from_profile, sample_pairs_to_file
 from argospipe.init_wizard import init_command
-from argospipe.llm.common import LLMOutputError, require_model_pricing
+from argospipe.llm.common import (
+    KIT_PROMPT_VERSION,
+    PROMPT_VERSION,
+    LLMOutputError,
+    require_model_pricing,
+)
 from argospipe.llm.factory import make_provider
 from argospipe.llm.provider import LLMProvider, Usage, cost_usd
 from argospipe.output.notion import NotionWritebackError, writeback
@@ -179,14 +192,7 @@ def profile_import(
     console.print("Edit profile.yaml to fill in preferences by hand.")
 
 
-def execute_run(
-    dry_run: bool = False,
-    json_output: bool = False,
-    max_matches: int | None = None,
-    no_open: bool = False,
-    notion_writeback: bool = False,
-    show_all: bool = False,
-) -> None:
+def _require_setup() -> None:
     if not profile_path().exists():
         typer.echo(
             f"No profile found at {profile_path()}. Run `argospipe profile import <cv>` first.",
@@ -199,6 +205,17 @@ def execute_run(
             err=True,
         )
         raise typer.Exit(1)
+
+
+def execute_run(
+    dry_run: bool = False,
+    json_output: bool = False,
+    max_matches: int | None = None,
+    no_open: bool = False,
+    notion_writeback: bool = False,
+    show_all: bool = False,
+) -> None:
+    _require_setup()
     try:
         config = load_config()
         profile = load_profile()
@@ -222,30 +239,17 @@ def execute_run(
         typer.echo(f"Run failed: {exc}", err=True)
         raise typer.Exit(1) from exc
 
+    threshold = profile.preferences.threshold
+    if not json_output:
+        _print_run_summary(result, threshold, dry_run)
+
+    report_path = _write_report(
+        config, profile, result, _report_filename_stem(result.started_at), show_all
+    )
     if json_output:
         typer.echo(result.model_dump_json(indent=2))
         return
-
-    threshold = profile.preferences.threshold
-    _print_run_summary(result, threshold, dry_run)
-
-    report_stem = _report_filename_stem(result.started_at)
-    conn = connect(db_path())
-    try:
-        migrate(conn)
-        statuses = job_statuses(conn)
-    finally:
-        conn.close()
-    report_path = render(
-        result,
-        reports_dir() / f"{report_stem}.html",
-        threshold=threshold,
-        statuses=statuses,
-        show_all=show_all,
-    )
-    typer.echo(f"Report: {report_path}")
-    if not no_open:
-        webbrowser.open(report_path.as_uri())
+    _announce_report(report_path, no_open)
 
     if notion_writeback and dry_run:
         typer.echo("Notion writeback is skipped on dry runs.")
@@ -282,6 +286,72 @@ def execute_run(
                 typer.echo(error, err=True)
 
 
+def _write_report(
+    config: Config, profile: Profile, run_result: RunResult | None, stem: str, show_all: bool
+) -> Path:
+    """Render the inbox plus the run's own below-threshold and ineligible matches.
+
+    Without a run result (the `report` command) the latest stored run provides them.
+    """
+    threshold = profile.preferences.threshold
+    version = profile_version(profile)
+    now = datetime.now(UTC)
+    conn = connect(db_path())
+    try:
+        migrate(conn)
+        latest = latest_open_matches(
+            conn,
+            version,
+            PROMPT_VERSION,
+            config.model,
+            config.provider,
+            kit_version(version, profile.cv_variants),
+            KIT_PROMPT_VERSION,
+        )
+        inbox = inbox_matches(
+            conn,
+            latest,
+            threshold=threshold,
+            max_age_days=profile.preferences.max_age_days,
+            today=now.date(),
+            show_all=show_all,
+        )
+        result = (
+            run_result
+            or latest_run(conn)
+            or RunResult(run_id=0, started_at=now.isoformat(timespec="seconds"))
+        )
+        new = run_matched_fingerprints(conn, result.run_id)
+        run_matches = (
+            run_result.matches
+            if run_result
+            else [match for match in latest if match.job.fingerprint in new]
+        )
+        matches = inbox + [
+            match
+            for match in run_matches
+            if match.result.score < threshold or match.result.remote_eligible == "no"
+        ]
+        links = job_source_links(conn, [match.job.fingerprint for match in matches])
+        statuses = job_statuses(conn)
+    finally:
+        conn.close()
+    return render(
+        result.model_copy(update={"matches": matches, "links": result.links + links}),
+        reports_dir() / f"{stem}.html",
+        threshold=threshold,
+        statuses=statuses,
+        show_all=show_all,
+        new=new,
+    )
+
+
+def _announce_report(path: Path, no_open: bool) -> None:
+    typer.echo(f"Report: {path}")
+    if not no_open:
+        webbrowser.open(path.as_uri())
+
+
 def _report_filename_stem(started_at: str) -> str:
     dt = datetime.fromisoformat(started_at)
     if dt.tzinfo is not None:
@@ -313,6 +383,29 @@ def run(
         notion_writeback=notion_writeback,
         show_all=show_all,
     )
+
+
+@app.command()
+def report(
+    show_all: Annotated[
+        bool, typer.Option("--all", help="Show applied and discarded offers.")
+    ] = False,
+    no_open: Annotated[bool, typer.Option("--no-open", help="Do not open the report.")] = False,
+) -> None:
+    """Open the inbox of open matches. No sources, no LLM."""
+    _require_setup()
+    try:
+        path = _write_report(
+            load_config(),
+            load_profile(),
+            None,
+            _report_filename_stem(datetime.now(UTC).isoformat()),
+            show_all,
+        )
+    except (OSError, ValueError, sqlite3.Error) as exc:
+        typer.echo(f"Report failed: {exc}", err=True)
+        raise typer.Exit(1) from exc
+    _announce_report(path, no_open)
 
 
 @app.command()

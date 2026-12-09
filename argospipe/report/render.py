@@ -95,6 +95,7 @@ def render(
     threshold: int = 70,
     statuses: dict[str, str] | None = None,
     show_all: bool = False,
+    new: set[str] | None = None,
 ) -> Path:
     statuses = statuses or {}
     matches = result.matches
@@ -111,6 +112,7 @@ def render(
             threshold=threshold,
             credits=_credits(result),
             statuses=statuses,
+            new=new or set(),
             recommended=recommended,
             below_threshold=below_threshold,
             ineligible=ineligible,
