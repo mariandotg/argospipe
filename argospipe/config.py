@@ -109,8 +109,17 @@ class GetOnBoardSourceConfig(BaseModel):
     remote_modalities: list[RemoteModality] = ["fully_remote"]
 
 
+class EpamSourceConfig(BaseModel):
+    type: Literal["epam"] = "epam"
+    country: str = "Argentina"
+
+
 SourceConfig = Annotated[
-    NotionSourceConfig | FileSourceConfig | AtsSourceConfig | GetOnBoardSourceConfig,
+    NotionSourceConfig
+    | FileSourceConfig
+    | AtsSourceConfig
+    | GetOnBoardSourceConfig
+    | EpamSourceConfig,
     Field(discriminator="type"),
 ]
 

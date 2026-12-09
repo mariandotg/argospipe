@@ -22,6 +22,7 @@ from argospipe import schedule as scheduler
 from argospipe.config import (
     AtsSourceConfig,
     Config,
+    EpamSourceConfig,
     FileSourceConfig,
     GetOnBoardSourceConfig,
     NotionSourceConfig,
@@ -377,6 +378,8 @@ def sources_list() -> None:
             table.add_row("notion", source.database_id, "—")
         elif isinstance(source, GetOnBoardSourceConfig):
             table.add_row("getonboard", ", ".join(source.categories), "Get on Board")
+        elif isinstance(source, EpamSourceConfig):
+            table.add_row("epam", source.country, "EPAM Anywhere")
 
     Console().print(table)
 

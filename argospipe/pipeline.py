@@ -11,6 +11,7 @@ import openai
 from argospipe.config import (
     AtsSourceConfig,
     Config,
+    EpamSourceConfig,
     FileSourceConfig,
     GetOnBoardSourceConfig,
     NotionSourceConfig,
@@ -43,6 +44,7 @@ from argospipe.llm.factory import make_provider
 from argospipe.llm.provider import LLMProvider, Usage, cost_usd
 from argospipe.sources.ashby import AshbySource
 from argospipe.sources.base import RawJob, Source
+from argospipe.sources.epam import EpamSource
 from argospipe.sources.file_import import FileSource
 from argospipe.sources.getonboard import GetOnBoardSource
 from argospipe.sources.greenhouse import GreenhouseSource
@@ -76,6 +78,8 @@ def build_source(source: SourceConfig) -> Source:
         assert_never(source.ats)
     if isinstance(source, GetOnBoardSourceConfig):
         return GetOnBoardSource(source)
+    if isinstance(source, EpamSourceConfig):
+        return EpamSource(source)
     if isinstance(source, NotionSourceConfig):
         try:
             return NotionSource(source)

@@ -1,0 +1,268 @@
+{
+ "data": {
+  "total": 51,
+  "jobs": [
+   {
+    "uid": "blt01n0gaenralvmffs",
+    "name": "Senior SRE / AI Ops Engineer",
+    "country": [
+     {
+      "name": "Brazil"
+     },
+     {
+      "name": "Argentina"
+     },
+     {
+      "name": "Chile"
+     },
+     {
+      "name": "Colombia"
+     },
+     {
+      "name": "Mexico"
+     }
+    ],
+    "vacancy_type": "Remote",
+    "seniority": "Senior",
+    "skills": [
+     "Generative AI Operations",
+     "AIOps",
+     "Azure DevOps",
+     "Google Cloud Platform",
+     "Infrastructure as Code development and maintenance",
+     "Microsoft Azure",
+     "Terraform",
+     "Communication",
+     "Google Cloud BigQuery",
+     "Problem-solving"
+    ],
+    "description": "<p>We are building a Senior SRE / AI Ops Engineer role to deliver cloud transformation expertise across parallel workstreams and strengthen cloud operations. You will help evolve AI-driven autonomous operations in the consumer goods domain, partnering with clients and engineering teams to improve reliability and scalability&#x2014;apply now</p>",
+    "category": {
+     "responsibilities": [
+      "Lead multi-cloud integration work to enable smooth infrastructure rollout across environments",
+      "Implement automated provisioning and configuration using Infrastructure as Code approaches",
+      "Optimize platform scalability and reliability through proactive AI Ops practices",
+      "Enhance autonomous operations by deploying AI-driven monitoring and incident response",
+      "Provide technical direction and mentor engineers within the team",
+      "Collaborate with clients and internal stakeholders to resolve complex operational issues",
+      "Drive continuous improvements in AI Ops processes and tools to stay aligned with project objectives"
+     ],
+     "requirements": [
+      "Proven track record in AI Ops with 3+ years of professional experience and a strong foundation in cloud platform integration and automation",
+      "Hands-on experience with Infrastructure as Code, including Terraform implementation and ongoing management",
+      "Solid background in optimizing AI operations workflows for scalable, autonomous system environments",
+      "Demonstrated experience working in medium-sized, multi-disciplinary cloud engineering teams",
+      "Excellent communication skills for client-facing technical guidance and effective team collaboration",
+      "English proficiency at B2 (Upper-Intermediate) level or higher"
+     ],
+     "nice_to_have": null,
+     "technologies": null,
+     "about_the_project": null,
+     "about_the_customer": null
+    },
+    "seo": {
+     "url": "/en/vacancy/senior-sre-ai-ops-engineer-blt01n0gaenralvmffs_en",
+     "title": "Vacancy in Retail & Distribution for Senior SRE / AI Ops Engineer | EPAM",
+     "description": "Senior SRE / AI Ops Engineer position. Join the EPAM team to build enterprise-level solutions for global brands."
+    },
+    "created_at": "2026-12-09T09:27:45.563Z"
+   },
+   {
+    "uid": "blt061l8dlwt546jp8v",
+    "name": "Senior Cloud Engineer (AWS)",
+    "country": [
+     {
+      "name": "Argentina"
+     }
+    ],
+    "vacancy_type": "Remote",
+    "seniority": "Senior",
+    "skills": [
+     "Amazon Web Services",
+     "AWS.Containers",
+     "Docker",
+     "Kubernetes",
+     "Apache Mesos",
+     "Helm",
+     "Bash",
+     "Python",
+     "Linux Administration",
+     "Gitlab CI",
+     "Atlassian Bamboo",
+     "Jenkins",
+     "Oracle RDBMS",
+     "MySQL",
+     "Windows Administration",
+     "AWS CloudFormation",
+     "Terraform",
+     "Ansible",
+     "Chef",
+     "Saltstack",
+     "Puppet"
+    ],
+    "description": "<p>We are delivering secure, scalable AWS infrastructure that enables automated delivery and dependable operations across multiple business initiatives. In the Senior Cloud Engineer (AWS) position, you will own IaC with Terraform and AWS CloudFormation, support Docker and Kubernetes ecosystems, and keep CI/CD running smoothly&#x2014;apply today.</p>",
+    "category": {
+     "responsibilities": [
+      "Architect cloud infrastructure and implement it using best practices",
+      "Automate and manage deployment pipelines for cloud-based applications",
+      "Observe system performance and troubleshoot problems to sustain reliability",
+      "Collaborate with development and operations teams to support the application lifecycle",
+      "Maintain container orchestration platforms and optimize them for day-to-day operations",
+      "Apply security measures and ensure compliance across cloud environments",
+      "Develop and maintain infrastructure as code to drive consistent deployments",
+      "Provide mentorship and technical direction to team members",
+      "Create documentation for procedures, configurations, and processes to support knowledge sharing"
+     ],
+     "requirements": [
+      "Minimum 3 years of practical experience working with Amazon Web Services (AWS)",
+      "Proficiency with Docker and container-based application packaging",
+      "Experience administering container orchestration platforms, including Kubernetes, Helm, or Apache Mesos",
+      "Strong Python and Bash scripting skills for automation, tooling, and operational tasks",
+      "Solid background in Linux system administration",
+      "Familiarity with CI/CD tooling such as Jenkins, Atlassian Bamboo, or GitLab CI for automated workflows",
+      "Experience with Oracle RDBMS and MySQL relational databases",
+      "Knowledge of Windows system administration concepts and practices",
+      "Expertise with Terraform and AWS CloudFormation for infrastructure as code",
+      "Experience with configuration management tools including Ansible, Chef, Puppet, or SaltStack",
+      "Excellent English communication skills (B2+ Upper-Intermediate or higher), written and spoken"
+     ],
+     "nice_to_have": [
+      "AWS certifications that confirm advanced cloud expertise"
+     ],
+     "technologies": null,
+     "about_the_project": null,
+     "about_the_customer": null
+    },
+    "seo": {
+     "url": "/en/vacancy/senior-cloud-engineer-aws-blt061l8dlwt546jp8v_en",
+     "title": "Vacancy in Tech for Senior Cloud Engineer (AWS) | EPAM",
+     "description": "Senior Cloud Engineer (AWS) position. Join the EPAM team to build enterprise-level solutions for global brands."
+    },
+    "created_at": "2026-12-09T09:27:55.798Z"
+   },
+   {
+    "uid": "blt02x33fih5b6l08bb",
+    "name": "Chief AI Solution Engineer",
+    "country": [
+     {
+      "name": "Colombia"
+     },
+     {
+      "name": "Mexico"
+     }
+    ],
+    "vacancy_type": "Remote",
+    "seniority": "Chief",
+    "skills": [
+     "AI Solution Engineering",
+     "API & Integration Standards",
+     "Applied AI (Agentic Business Transformation)",
+     "Cybersecurity & Trust",
+     "Model Context Protocol",
+     "Anthropic Claude",
+     "Microsoft Copilot"
+    ],
+    "description": "<p>Our organization is seeking a Chief AI Solution Engineer to come on board. This position centers on helping automate risk-based controls and connector design frameworks, in addition to performing direct, manual review of the standing backlog. Whoever takes on this role will be called upon to guide decisions around triaging the review process, selecting appropriate tooling, and addressing software supply chain considerations, all while informing architectural direction as new functionality is introduced. In time, this role will also be tasked with developing a harness rubric that determines which trusted tools are appropriate for internal use and ready for wider rollout</p>",
+    "category": {
+     "responsibilities": [
+      "Assess and grant approval for AI skills, agents, connectors, and MCP integrations by evaluating them against defined risk and security thresholds",
+      "Plan out and build custom-tailored MCP servers, connectors, and integrations that align with sanctioned business applications",
+      "Perform thorough security evaluations spanning Claude Enterprise, Microsoft 365 Copilot, and similar AI platform functionalities",
+      "Examine connectors and integrations to identify risks involving data exposure, access permissions, identity and security measures, audit trails, and broader rollout concerns",
+      "Play a part in establishing and maintaining AI governance policies, structured review procedures, and risk evaluation approaches",
+      "Deliver architectural guidance and practical implementation support to enable secure AI deployment throughout the organization",
+      "Guide cost-management approaches specifically related to consumption-based AI product spending"
+     ],
+     "requirements": [
+      "A minimum of 7 years of relevant hands-on professional background",
+      "At least 2 years spent in roles leading and overseeing development teams",
+      "Strong foundation in API and integration standards supporting secure, scalable connections between systems",
+      "Practical background applying AI solutions, with particular emphasis on agentic business transformation work",
+      "Deep familiarity with cybersecurity and trust principles as they apply to AI systems and related integration efforts",
+      "Solid working knowledge of the Model Context Protocol (MCP) and how it supports building secure integrations",
+      "Upper-intermediate English language skills or higher (B2)"
+     ],
+     "nice_to_have": [
+      "Experience using Anthropic Claude to support the development of AI-driven solutions",
+      "Familiarity with Microsoft Copilot for enabling AI-assisted productivity and automation applications"
+     ],
+     "technologies": null,
+     "about_the_project": null,
+     "about_the_customer": null
+    },
+    "seo": {
+     "url": "/en/vacancy/chief-ai-solution-engineer-blt02x33fih5b6l08bb_en",
+     "title": "Vacancy in Retail & Distribution for Chief AI Solution Engineer | EPAM",
+     "description": "Chief AI Solution Engineer position. Join the EPAM team to build enterprise-level solutions for global brands."
+    },
+    "created_at": "2026-12-09T09:27:49.146Z"
+   },
+   {
+    "uid": "blt08auc2v8oc2agy2p",
+    "name": "Python Engineering Manager",
+    "country": [
+     {
+      "name": "Mexico"
+     },
+     {
+      "name": "Argentina"
+     }
+    ],
+    "vacancy_type": "Hybrid",
+    "seniority": "Associate Management",
+    "skills": [
+     "Advanced Software Engineering",
+     "Amazon Web Services",
+     "Architecture on Practice",
+     "Java",
+     "SDLC Implementation",
+     "Software Design",
+     "Software Engineering Practices",
+     "AI Risk Management",
+     "AI Strategy",
+     "Customer Communications",
+     "Customer relationship",
+     "DevOps",
+     "Go Development in AWS",
+     "Microsoft Azure",
+     "People Management",
+     "Python"
+    ],
+    "description": "<p>EPAM Mexico is looking for a thought leader in <strong>Python Development</strong>, someone who is committed to driving innovation and business transformation for our company and our customers.</p><p>We\u2019re looking for an experienced engineer with the ability to deliver impactful solutions that will strengthen our reputation as a trusted partner and leader in the global technology landscape.</p><p>Additionally, to succeed in this role, you need to have leadership skills to motivate a team of engineers to elevate their skills, always deliver the best possible solutions while elevating our engineering practice in Mexico, as well as build a sustainable pipeline of talent and new ideas for years to come.</p>",
+    "category": {
+     "responsibilities": [
+      "Lead and support your team by hiring, mentoring, and fostering their professional growth. You'll provide feedback, resolve conflicts, and ensure strong team dynamics while aligning their efforts with organizational goals. Your leadership will promote a collaborative, high-performing, and inclusive environment for success and continuous improvement",
+      "Drive AI adoption by aligning strategic goals, fostering innovation, and upskilling teams while ensuring scalable infrastructure and ethical practices",
+      "Set up the software development process from scratch, ensuring a strong technical foundation and alignment with industry\u2019s best practices and project requirements",
+      "Stay updated on new technological trends, tools, and accelerators within the Python ecosystem and introduce relevant innovations into the project to improve efficiency or performance",
+      "Actively participates in SWAT activities for resolving critical challenges, stepping in as needed to ensure minimal downtime and efficient resolution",
+      "Maintains up-to-date knowledge in the Python technology stack and evolving frameworks/tools",
+      "Engage in continuous learning by participating in courses, certifications, and technical training",
+      "Present and justify technical solutions to customers and stakeholders while being confident in proposing alternative technical approaches to achieve project goals"
+     ],
+     "requirements": [
+      "At least 1 year of experience as a Software Architect",
+      "Hands-on development experience with Python (at least one Expert-level or several Advanced-level skills related to the Python technology stack), with the ability to perform Code Reviews, implement technological optimizations, and troubleshoot effectively",
+      "Experience in developing Cloud environments and designing infrastructure, mainly in the AWS platform, while being able to assist a team in ensuring reliability and scalability of all solutions",
+      "Able to understand business goals and foster effective interactions with stakeholders. Analyze and address architecture-significant requirements (FRs/NFRs/Constraints) and leverage the Python technology stack to address all project needs in small to mid-sized projects by defining, negotiating, and documenting architecture",
+      "Capable of integrating Engineering Excellence (EngX) practices into the development process to maintain high-quality standards. Enforce and promote a high-level engineering culture across the team",
+      "Able to define, measure, present, and control development progress while ensuring alignment with business objectives and delivery needs",
+      "Demonstrated ability to manage distributed teams and ensure smooth cross-region collaboration",
+      "Leadership skills to inspire and mentor teams while achieving challenging objectives",
+      "Strong communication capabilities with a history of building trust with stakeholders"
+     ],
+     "nice_to_have": null,
+     "technologies": null,
+     "about_the_project": null,
+     "about_the_customer": null
+    },
+    "seo": {
+     "url": "/en/vacancy/python-engineering-manager-blt08auc2v8oc2agy2p_en",
+     "title": "Vacancy in Tech for Python Engineering Manager | EPAM",
+     "description": "Python Engineering Manager position. Join the EPAM team to build enterprise-level solutions for global brands."
+    },
+    "created_at": "2026-12-09T09:28:03.841Z"
+   }
+  ]
+ }
+}
