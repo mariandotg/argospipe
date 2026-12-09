@@ -15,6 +15,7 @@ from argospipe.llm.common import (
     MAX_JOB_CHARS,
     PROMPT_VERSION,
     LLMOutputError,
+    build_kit_content,
     build_match_content,
     load_prompt,
 )
@@ -338,3 +339,39 @@ def test_kit_rejects_blank_text_then_retries(field: str) -> None:
     assert kit.cv_variant == "ts"
     assert len(client.messages.calls) == 2
     assert "minLength" not in json.dumps(client.messages.calls[0]["tools"][0]["input_schema"])
+
+
+def test_kit_input_states_job_language_for_both_providers() -> None:
+    job = KIT_JOB.model_copy(update={"lang": "en"})
+    anthropic_client = FakeClient([_kit("java")])
+    asyncio.run(
+        AnthropicProvider("test-model", client=anthropic_client).kit(  # type: ignore[arg-type]
+            CandidateProfile(), CV_VARIANTS, job
+        )
+    )
+    pricing = {"test-model": ModelPrice(input_per_mtok=1.0, output_per_mtok=5.0)}
+    openai_client = FakeOpenAIClient([_kit("java")])
+    asyncio.run(
+        OpenAIProvider("test-model", pricing=pricing, client=openai_client).kit(  # type: ignore[arg-type]
+            CandidateProfile(), CV_VARIANTS, job
+        )
+    )
+
+    anthropic_content = anthropic_client.messages.calls[0]["messages"][0]["content"]
+    openai_content = openai_client.chat.completions.calls[0]["messages"][1]["content"]
+    assert "<job_language>\nen\n</job_language>" in anthropic_content
+    assert "<job_language>\nen\n</job_language>" in openai_content
+
+
+def test_kit_input_omits_job_language_when_unknown() -> None:
+    content = build_kit_content(CandidateProfile(), CV_VARIANTS, KIT_JOB)
+
+    assert "<job_language>" not in content
+
+
+def test_kit_prompt_requires_one_language_and_profile_only_facts() -> None:
+    prompt = load_prompt(KIT_PROMPT_VERSION)
+
+    assert "<job_language>" in prompt
+    assert "both note and recruiter_message" in prompt
+    assert "only technologies, platforms and achievements present in the profile" in prompt

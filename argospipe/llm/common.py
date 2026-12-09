@@ -41,9 +41,11 @@ def build_match_content(profile: CandidateProfile, preferences: Preferences, job
 def build_kit_content(
     profile: CandidateProfile, cv_variants: dict[str, list[str]], job: JobRecord
 ) -> str:
+    language = f"<job_language>\n{job.lang}\n</job_language>\n" if job.lang else ""
     return (
         f"<profile>\n{profile.model_dump_json()}\n</profile>\n"
         f"<cv_variants>\n{json.dumps(cv_variants, ensure_ascii=False)}\n</cv_variants>\n"
+        f"{language}"
         f"<job_posting>\n{_posting_text(job)}\n</job_posting>"
     )
 
