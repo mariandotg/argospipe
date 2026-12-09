@@ -685,3 +685,16 @@ def test_max_applications_from_config_decides_who_is_ranked_out(
         max_matches=1,
     )
     assert [job.company for job in strict.calls] == ["Quiet"]
+
+
+def test_pending_kit_matches_keep_their_board_credit(conn: sqlite3.Connection) -> None:
+    page = "https://jobicy.com/jobs/acme-backend"
+    offer = raw("Senior Backend Engineer", "Acme", external_id=page).model_copy(
+        update={"source": "jobicy"}
+    )
+    run(conn, FakeProvider(scores=KIT_SCORES), [FakeSource([offer])])
+
+    result = run(conn, FakeProvider(scores=KIT_SCORES), [FailingSource()], profile=KIT_PROFILE)
+
+    assert [(m.job.company, m.kit is not None) for m in result.matches] == [("Acme", True)]
+    assert [(link.source, link.external_id) for link in result.links] == [("jobicy", page)]

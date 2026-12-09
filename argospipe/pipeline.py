@@ -278,12 +278,6 @@ async def _match_all(
     if errors:
         raise errors[0]
     result.matched_count = len(result.matches)
-    known = {(link.source, link.external_id) for link in result.links}
-    result.links.extend(
-        link
-        for link in job_source_links(conn, [m.job.fingerprint for m in result.matches])
-        if (link.source, link.external_id) not in known
-    )
     for run_match in result.matches:
         record_run_job(conn, result.run_id, run_match.job.fingerprint, "matched", [])
     conn.commit()
@@ -443,6 +437,12 @@ async def _execute(
     if top:
         await _match_all(conn, top, config, profile, provider, profile_version, result, now)
     await _kit_all(conn, config, profile, provider, profile_version, result, pending, now)
+    known = {(link.source, link.external_id) for link in result.links}
+    result.links.extend(
+        link
+        for link in job_source_links(conn, [m.job.fingerprint for m in result.matches])
+        if (link.source, link.external_id) not in known
+    )
 
 
 def _stats(result: RunResult, dry_run: bool) -> dict[str, object]:
