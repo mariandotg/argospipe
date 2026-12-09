@@ -47,6 +47,7 @@ class CandidateProfile(BaseModel):
 class Preferences(BaseModel):
     modalities: list[Modality] = []
     countries: list[str] = []
+    residence_country: str | None = None
     min_seniority: Seniority | None = None
     excluded_companies: list[str] = []
     threshold: int = 70

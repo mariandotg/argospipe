@@ -38,7 +38,7 @@ def _job(fingerprint: str, title: str = "Engineer") -> JobRecord:
 
 
 def _match(score: int) -> MatchResult:
-    return MatchResult(score=score, seniority_match="match", summary="ok")
+    return MatchResult(score=score, seniority_match="match", remote_eligible="yes", summary="ok")
 
 
 def _seed_match(

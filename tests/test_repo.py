@@ -45,7 +45,7 @@ def _job(fingerprint: str = "job-1", **changes: object) -> JobRecord:
 
 
 def _result() -> MatchResult:
-    return MatchResult(score=85, seniority_match="match", summary="Good fit")
+    return MatchResult(score=85, seniority_match="match", remote_eligible="yes", summary="Good fit")
 
 
 def test_upsert_keeps_first_seen_and_updates_mutable_fields(conn: sqlite3.Connection) -> None:
@@ -111,7 +111,9 @@ def test_match_cache_distinguishes_provider_with_same_model(conn: sqlite3.Connec
     save_match(
         conn,
         *openai_key,
-        MatchResult(score=42, seniority_match="below", summary="Other provider"),
+        MatchResult(
+            score=42, seniority_match="below", remote_eligible="yes", summary="Other provider"
+        ),
         2,
         2,
         "2026-10-01",

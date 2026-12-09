@@ -59,7 +59,9 @@ def test_raw_job_requires_shared_notion_fields() -> None:
 
 @pytest.mark.parametrize("score", [0, 100])
 def test_match_result_accepts_score_bounds(score: int) -> None:
-    result = MatchResult(score=score, seniority_match="match", summary="Strong fit.")
+    result = MatchResult(
+        score=score, seniority_match="match", remote_eligible="yes", summary="Strong fit."
+    )
 
     assert result.score == score
 
@@ -67,12 +69,19 @@ def test_match_result_accepts_score_bounds(score: int) -> None:
 @pytest.mark.parametrize("score", [-1, 101])
 def test_match_result_rejects_scores_outside_bounds(score: int) -> None:
     with pytest.raises(ValidationError):
-        MatchResult(score=score, seniority_match="match", summary="Strong fit.")
+        MatchResult(
+            score=score, seniority_match="match", remote_eligible="yes", summary="Strong fit."
+        )
 
 
 def test_match_result_rejects_invalid_seniority_match() -> None:
     with pytest.raises(ValidationError):
-        MatchResult(score=80, seniority_match="equal", summary="Strong fit.")  # type: ignore[arg-type]
+        MatchResult(
+            score=80,
+            seniority_match="equal",  # type: ignore[arg-type]
+            remote_eligible="yes",
+            summary="Strong fit.",
+        )
 
 
 def test_profile_extraction_validates_spec_shape() -> None:
@@ -136,6 +145,7 @@ def test_run_result_round_trips_to_json() -> None:
                     gaps=["No Kubernetes experience"],
                     red_flags=[],
                     seniority_match="match",
+                    remote_eligible="yes",
                     summary="Strong fit.",
                 ),
             )
@@ -153,3 +163,18 @@ def test_run_result_round_trips_to_json() -> None:
     )
 
     assert RunResult.model_validate_json(result.model_dump_json()) == result
+
+
+def test_match_result_requires_remote_eligible() -> None:
+    with pytest.raises(ValidationError):
+        MatchResult(score=80, seniority_match="match", summary="Strong fit.")  # type: ignore[call-arg]
+
+
+def test_match_result_rejects_unknown_remote_eligible() -> None:
+    with pytest.raises(ValidationError):
+        MatchResult(
+            score=80,
+            seniority_match="match",
+            remote_eligible="maybe",  # type: ignore[arg-type]
+            summary="Strong fit.",
+        )

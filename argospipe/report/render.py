@@ -19,14 +19,20 @@ class _DiscardGroup(TypedDict):
 
 def _split_matches(
     matches: list[RunMatch], threshold: int
-) -> tuple[list[RunMatch], list[RunMatch]]:
-    recommended = [m for m in matches if m.result.score >= threshold]
-    below = [m for m in matches if m.result.score < threshold]
+) -> tuple[list[RunMatch], list[RunMatch], list[RunMatch]]:
+    eligible = [m for m in matches if m.result.remote_eligible != "no"]
+    recommended = [m for m in eligible if m.result.score >= threshold]
+    below = [m for m in eligible if m.result.score < threshold]
+    ineligible = [m for m in matches if m.result.remote_eligible == "no"]
 
     def key(m: RunMatch) -> int:
         return m.result.score
 
-    return sorted(recommended, key=key, reverse=True), sorted(below, key=key, reverse=True)
+    return (
+        sorted(recommended, key=key, reverse=True),
+        sorted(below, key=key, reverse=True),
+        sorted(ineligible, key=key, reverse=True),
+    )
 
 
 def _group_discards_by_reason(
@@ -65,7 +71,7 @@ def _environment() -> Environment:
 
 
 def render(result: RunResult, path: Path, *, threshold: int = 70) -> Path:
-    recommended, below_threshold = _split_matches(result.matches, threshold)
+    recommended, below_threshold, ineligible = _split_matches(result.matches, threshold)
     html = (
         _environment()
         .get_template(_TEMPLATE)
@@ -74,6 +80,7 @@ def render(result: RunResult, path: Path, *, threshold: int = 70) -> Path:
             threshold=threshold,
             recommended=recommended,
             below_threshold=below_threshold,
+            ineligible=ineligible,
             prefiltered_groups=_group_discards_by_reason(result.discards, "prefiltered_out"),
             ranked_groups=_group_discards_by_reason(result.discards, "ranked_out"),
         )

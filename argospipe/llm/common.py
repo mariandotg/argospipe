@@ -5,7 +5,7 @@ from argospipe.config import CandidateProfile, ModelPrice, Preferences
 from argospipe.core.models import JobRecord
 from argospipe.llm.provider import Usage
 
-PROMPT_VERSION = "match_v1"
+PROMPT_VERSION = "match_v2"
 MAX_JOB_CHARS = 6000
 
 

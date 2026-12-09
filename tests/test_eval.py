@@ -36,7 +36,12 @@ class FakeProvider:
         self.calls += 1
         if job.title in self.fail:
             raise RuntimeError("boom")
-        result = MatchResult(score=self.scores[job.title], seniority_match="match", summary="s")
+        result = MatchResult(
+            score=self.scores[job.title],
+            seniority_match="match",
+            remote_eligible="yes",
+            summary="s",
+        )
         return result, Usage(tokens_in=1000, tokens_out=100)
 
     async def extract_profile(self, cv_text: str) -> tuple[ProfileExtraction, Usage]:
