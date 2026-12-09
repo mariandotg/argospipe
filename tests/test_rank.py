@@ -89,3 +89,26 @@ def test_preferred_language_bonus_lifts_matching_jobs() -> None:
     assert [j.fingerprint for j in without] == ["en"]
     assert [j.fingerprint for j in with_bonus] == ["es"]
     assert [j.fingerprint for j in other] == ["en"]
+
+
+def test_job_over_application_threshold_is_penalized() -> None:
+    profile = CandidateProfile(stack=["Python"])
+    crowded = job("crowded", stack=["Python"], applications_count=1200)
+    quiet = job("quiet", stack=["Python"], applications_count=40)
+    unknown = job("unknown", stack=["Python"])
+
+    top, _ = rank([crowded, quiet, unknown], profile, limit=2)
+
+    assert [j.fingerprint for j in top] == ["quiet", "unknown"]
+
+
+def test_application_threshold_is_configurable_and_inclusive() -> None:
+    profile = CandidateProfile(stack=["Python"])
+    at_limit = job("at_limit", stack=["Python"], applications_count=300)
+    over = job("over", stack=["Python"], applications_count=301)
+
+    top, _ = rank([over, at_limit], profile, limit=1)
+    assert [j.fingerprint for j in top] == ["at_limit"]
+
+    top, _ = rank([over, at_limit], profile, limit=1, max_applications=1000)
+    assert [j.fingerprint for j in top] == ["over"]

@@ -94,6 +94,7 @@
     li { margin: 0.25rem 0; }
     .evidence { color: var(--muted); font-size: 0.88rem; }
     .flags { color: var(--fail); }
+    .chip { font-size: 0.8rem; padding: 0.15rem 0.5rem; border-radius: 999px; border: 1px solid var(--muted); color: var(--muted); }
     .badge-warn { background: #fef3c7; color: #92400e; }
     details { margin: 1rem 0; }
     details > summary {
@@ -156,6 +157,8 @@
             {% if match.job.location %}<span class="location">{{ match.job.location }}</span>{% endif %}{% if match.job.posted_at %} <span class="location">· {{ match.job.posted_at }}</span>{% endif %}
             {% if match.job.lang %}<span class="location">· {{ match.job.lang }}</span>{% endif %}
             {% for credit in credits.get(match.job.fingerprint, []) %}<span class="location">· via <a href="{{ credit[1] }}">{{ credit[0] }}</a></span>{% endfor %}
+            {% if match.job.applications_count is not none %}<span class="chip">{{ match.job.applications_count }} applicants</span>{% endif %}
+            {% if match.job.salary_min is not none and match.job.salary_max is not none %}<span class="chip">{% if match.job.salary_currency %}{{ match.job.salary_currency }} {% endif %}{{ match.job.salary_min }}-{{ match.job.salary_max }}{% if match.job.salary_period %} / {{ match.job.salary_period }}{% endif %}</span>{% endif %}
             {% if match.result.remote_eligible == "unclear" %}<span class="badge badge-warn">Location unclear</span>{% endif %}
             {% if statuses.get(match.job.fingerprint) %}<span class="badge badge-warn">{{ statuses[match.job.fingerprint] }}</span>{% endif %}
             <code class="job-id">{{ match.job.fingerprint | short_id }}</code>
@@ -206,6 +209,8 @@
             {% if match.job.location %}<span class="location">{{ match.job.location }}</span>{% endif %}{% if match.job.posted_at %} <span class="location">· {{ match.job.posted_at }}</span>{% endif %}
             {% if match.job.lang %}<span class="location">· {{ match.job.lang }}</span>{% endif %}
             {% for credit in credits.get(match.job.fingerprint, []) %}<span class="location">· via <a href="{{ credit[1] }}">{{ credit[0] }}</a></span>{% endfor %}
+            {% if match.job.applications_count is not none %}<span class="chip">{{ match.job.applications_count }} applicants</span>{% endif %}
+            {% if match.job.salary_min is not none and match.job.salary_max is not none %}<span class="chip">{% if match.job.salary_currency %}{{ match.job.salary_currency }} {% endif %}{{ match.job.salary_min }}-{{ match.job.salary_max }}{% if match.job.salary_period %} / {{ match.job.salary_period }}{% endif %}</span>{% endif %}
             {% if match.result.remote_eligible == "unclear" %}<span class="badge badge-warn">Location unclear</span>{% endif %}
             {% if statuses.get(match.job.fingerprint) %}<span class="badge badge-warn">{{ statuses[match.job.fingerprint] }}</span>{% endif %}
             <code class="job-id">{{ match.job.fingerprint | short_id }}</code>

@@ -3,10 +3,11 @@ from argospipe.core.models import Discard, JobRecord
 from argospipe.core.normalize import normalize_stack, normalize_title
 
 LANGUAGE_BONUS = 0.1
+CROWDED_PENALTY = 0.2
 SENIORITY_ORDER = ("intern", "junior", "semi-senior", "senior", "lead", "principal")
 
 
-def _score(job: JobRecord, profile: CandidateProfile) -> float:
+def _score(job: JobRecord, profile: CandidateProfile, max_applications: int) -> float:
     job_stack = normalize_stack(job.stack)
     profile_stack = normalize_stack(profile.stack)
     stack_overlap = (
@@ -30,7 +31,10 @@ def _score(job: JobRecord, profile: CandidateProfile) -> float:
         if job.seniority is not None and profile.seniority is not None
         else 0.0
     )
-    return 0.5 * stack_overlap + 0.3 * role_overlap + 0.2 * seniority_closeness
+    score = 0.5 * stack_overlap + 0.3 * role_overlap + 0.2 * seniority_closeness
+    if job.applications_count is not None and job.applications_count > max_applications:
+        score -= CROWDED_PENALTY
+    return score
 
 
 def rank(
@@ -38,12 +42,13 @@ def rank(
     profile: CandidateProfile,
     limit: int,
     preferences: Preferences | None = None,
+    max_applications: int = 300,
 ) -> tuple[list[JobRecord], list[Discard]]:
     preferred = set(preferences.preferred_languages) if preferences else set()
 
     def total(job: JobRecord) -> float:
         bonus = LANGUAGE_BONUS if job.lang in preferred else 0.0
-        return _score(job, profile) + bonus
+        return _score(job, profile, max_applications) + bonus
 
     scored = sorted(((job, total(job)) for job in jobs), key=lambda item: -item[1])
     cutoff = max(limit, 0)

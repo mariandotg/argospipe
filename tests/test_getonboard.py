@@ -46,6 +46,9 @@ def test_default_keeps_only_fully_remote_jobs_across_pages() -> None:
     assert "Salary: USD 1500-2500 per month" in job.description
     assert "Applications so far: 630" in job.description
     assert "<" not in job.description
+    assert job.applications_count == 630
+    assert (job.salary_min, job.salary_max) == (1500, 2500)
+    assert (job.salary_currency, job.salary_period) == ("USD", "month")
 
 
 def test_remote_local_is_opt_in_and_names_the_residency_country() -> None:

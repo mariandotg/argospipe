@@ -63,6 +63,19 @@ def _description_text(attributes: dict[str, Any]) -> str:
     return "\n".join([*facts, *parts])
 
 
+def _signals(attributes: dict[str, Any]) -> dict[str, Any]:
+    low, high = attributes.get("min_salary"), attributes.get("max_salary")
+    has_salary = isinstance(low, int) and isinstance(high, int)
+    applications = attributes.get("applications_count")
+    return {
+        "applications_count": applications if isinstance(applications, int) else None,
+        "salary_min": low if has_salary else None,
+        "salary_max": high if has_salary else None,
+        "salary_currency": "USD" if has_salary else None,
+        "salary_period": "month" if has_salary else None,
+    }
+
+
 def _posted_at(published_at: object) -> str | None:
     if not isinstance(published_at, int | float):
         return None
@@ -119,6 +132,7 @@ class GetOnBoardSource:
             location=_location(remote_modality, company.get("country")),
             modality=modality_from_remote_modality(remote_modality),
             description=_description_text(attributes),
+            **_signals(attributes),
             posted_at=_posted_at(attributes.get("published_at")),
             source_name="Get on Board",
             source="getonboard",

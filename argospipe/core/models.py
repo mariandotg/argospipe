@@ -19,6 +19,11 @@ class JobRecord(BaseModel):
     text_hash: str | None = None
     url: str | None = None
     posted_at: str | None = None
+    applications_count: int | None = None
+    salary_min: int | None = None
+    salary_max: int | None = None
+    salary_currency: str | None = None
+    salary_period: str | None = None
     first_seen: str
     last_seen: str
     status: Literal["open", "closed"] = "open"
