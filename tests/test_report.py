@@ -308,6 +308,20 @@ def test_report_hides_applied_and_discarded_unless_all(tmp_path: Path) -> None:
     assert "Summary for Low" in shown
 
 
+def test_ineligible_list_shows_status_badge(tmp_path: Path) -> None:
+    result = _sample_result()
+    match = _match("Abroad", 90)
+    match.result.remote_eligible = "no"
+    result.matches.append(match)
+
+    html = render(
+        result, tmp_path / "r.html", statuses={"fp-Abroad": "applied"}, show_all=True
+    ).read_text(encoding="utf-8")
+
+    ineligible = html.split('id="ineligible-heading"')[1].split("</section>")[0]
+    assert '<span class="badge badge-warn">applied</span>' in ineligible
+
+
 def test_report_hides_marked_offers_from_discards_unless_all(tmp_path: Path) -> None:
     result = _sample_result()
     statuses = {"fp-a": "applied", "fp-b": "interview"}
