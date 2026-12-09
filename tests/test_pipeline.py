@@ -94,7 +94,9 @@ class FakeProvider:
         self.calls.append(job)
         if job.company == self.fail_for:
             raise LLMOutputError(self.usage)
-        result = MatchResult(score=80, seniority_match="match", summary=f"{job.company} fits.")
+        result = MatchResult(
+            score=80, seniority_match="match", remote_eligible="yes", summary=f"{job.company} fits."
+        )
         return result, self.usage
 
 

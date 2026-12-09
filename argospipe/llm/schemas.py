@@ -25,4 +25,6 @@ class MatchResult(BaseModel):
     gaps: list[str] = Field(default_factory=list)
     red_flags: list[str] = Field(default_factory=list)
     seniority_match: Literal["below", "match", "above"]
+    remote_eligible: Literal["yes", "no", "unclear"]
+    location_restriction: str | None = None
     summary: str

@@ -63,6 +63,7 @@ def _result() -> RunResult:
                 score=score,
                 gaps=["no Go", "no k8s"],
                 seniority_match="match",
+                remote_eligible="yes",
                 summary="Good fit " + "x" * 2500,
             ),
         )
@@ -247,3 +248,17 @@ def test_retries_on_429() -> None:
     )
     assert report.updated == ["page-hi"]
     assert fake.patch_count == 1
+
+
+def test_high_score_not_eligible_by_location_is_discarded() -> None:
+    result = _result()
+    hi = next(m for m in result.matches if m.job.fingerprint == "hi")
+    hi.result.remote_eligible = "no"
+    hi.result.location_restriction = "US only"
+    fake = Fake()
+    _run(fake, result)
+
+    patch = fake.patches["page-hi"]
+    assert patch["Argos score"] == {"number": 85}
+    assert patch["Argos estado"] == {"select": {"name": "descartada"}}
+    assert _text(patch["Argos motivo"]) == "not eligible by location: US only"

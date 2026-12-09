@@ -55,11 +55,18 @@ def _rows(result: RunResult, threshold: int) -> dict[str, _Row]:
         )
     for match in result.matches:
         score = match.result.score
-        recommended = score >= threshold
+        if match.result.remote_eligible == "no":
+            reason = (
+                f"not eligible by location: {match.result.location_restriction or 'restricted'}"
+            )
+        elif score < threshold:
+            reason = f"score {score} below threshold {threshold}"
+        else:
+            reason = ""
         rows[match.job.fingerprint] = _Row(
             score=score,
-            status=_RECOMMENDED if recommended else _DISCARDED,
-            reason="" if recommended else f"score {score} below threshold {threshold}",
+            status=_DISCARDED if reason else _RECOMMENDED,
+            reason=reason,
             summary=match.result.summary,
             gaps="; ".join(match.result.gaps),
         )

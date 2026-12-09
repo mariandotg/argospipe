@@ -94,6 +94,7 @@
     li { margin: 0.25rem 0; }
     .evidence { color: var(--muted); font-size: 0.88rem; }
     .flags { color: var(--fail); }
+    .badge-warn { background: #fef3c7; color: #92400e; }
     details { margin: 1rem 0; }
     details > summary {
       cursor: pointer;
@@ -116,6 +117,7 @@
       <div class="stat"><strong>{{ result.discarded_count }}</strong><span>Discarded</span></div>
       <div class="stat"><strong>{{ result.missing_description_count }}</strong><span>Missing description</span></div>
       <div class="stat"><strong>{{ result.matched_count }}</strong><span>Matched</span></div>
+      <div class="stat"><strong>{{ ineligible|length }}</strong><span>Not eligible by location</span></div>
       <div class="stat"><strong>${{ "%.4f"|format(result.cost_usd) }}</strong><span>Cost (USD)</span></div>
       <div class="stat"><strong>{{ result.tokens_in + result.tokens_out }}</strong><span>Tokens ({{ result.tokens_in }} in / {{ result.tokens_out }} out)</span></div>
     </div>
@@ -137,7 +139,9 @@
             <span class="badge">{{ match.result.score }}</span>
             <span class="company">{{ match.job.company }}</span>
             {% if match.job.location %}<span class="location">{{ match.job.location }}</span>{% endif %}{% if match.job.posted_at %} <span class="location">· {{ match.job.posted_at }}</span>{% endif %}
+            {% if match.result.remote_eligible == "unclear" %}<span class="badge badge-warn">Location unclear</span>{% endif %}
           </header>
+          {% if match.result.location_restriction %}<p><strong>Location:</strong> {{ match.result.location_restriction }}</p>{% endif %}
           <p class="summary">{{ match.result.summary }}</p>
           {% if match.result.fit_reasons %}
             <p><strong>Fit</strong></p>
@@ -180,7 +184,9 @@
             <span class="badge">{{ match.result.score }}</span>
             <span class="company">{{ match.job.company }}</span>
             {% if match.job.location %}<span class="location">{{ match.job.location }}</span>{% endif %}{% if match.job.posted_at %} <span class="location">· {{ match.job.posted_at }}</span>{% endif %}
+            {% if match.result.remote_eligible == "unclear" %}<span class="badge badge-warn">Location unclear</span>{% endif %}
           </header>
+          {% if match.result.location_restriction %}<p><strong>Location:</strong> {{ match.result.location_restriction }}</p>{% endif %}
           <p class="summary">{{ match.result.summary }}</p>
           {% if match.result.fit_reasons %}
             <p><strong>Fit</strong></p>
@@ -201,6 +207,22 @@
           <p><strong>Seniority:</strong> {{ match.result.seniority_match }}</p>
         </article>
       {% endfor %}
+    </details>
+  </section>
+  {% endif %}
+
+  {% if ineligible %}
+  <section aria-labelledby="ineligible-heading">
+    <details>
+      <summary id="ineligible-heading">Not eligible by location ({{ ineligible|length }})</summary>
+      <ul>
+        {% for match in ineligible %}
+          <li>
+            {% set link = match.job.url | safe_url %}{% if link %}<a href="{{ link }}">{{ match.job.title }}</a>{% else %}{{ match.job.title }}{% endif %}
+            — {{ match.job.company }}{% if match.result.location_restriction %} · {{ match.result.location_restriction }}{% endif %}
+          </li>
+        {% endfor %}
+      </ul>
     </details>
   </section>
   {% endif %}

@@ -1,0 +1,7 @@
+[
+  {"case": "us_only", "location": "Remote", "text": "This is a fully remote role. Candidates must be based in the United States; US only.", "expected": "no"},
+  {"case": "latam", "location": "Remote - LATAM", "text": "We hire fully remote engineers across Latin America.", "expected": "yes"},
+  {"case": "chile_only", "location": "Remote", "text": "Remote position. You must reside in Chile to apply.", "expected": "no"},
+  {"case": "americas", "location": "Remote (Americas)", "text": "Work from anywhere in North, Central or South America.", "expected": "yes"},
+  {"case": "hybrid", "location": "Remote", "text": "Hybrid role: 2 days per week at our Madrid office.", "expected": "no"}
+]

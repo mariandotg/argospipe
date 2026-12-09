@@ -1,5 +1,6 @@
 import asyncio
 import json
+from pathlib import Path
 from types import SimpleNamespace
 from typing import Any
 
@@ -9,7 +10,13 @@ from anthropic.types import ToolUseBlock
 from argospipe.config import CandidateProfile, Config, ModelPrice, Preferences
 from argospipe.core.models import JobRecord
 from argospipe.llm.anthropic import AnthropicProvider
-from argospipe.llm.common import MAX_JOB_CHARS, LLMOutputError
+from argospipe.llm.common import (
+    MAX_JOB_CHARS,
+    PROMPT_VERSION,
+    LLMOutputError,
+    build_match_content,
+    load_prompt,
+)
 from argospipe.llm.factory import make_provider
 from argospipe.llm.openai import OpenAIProvider
 from argospipe.llm.provider import Usage, cost_usd
@@ -73,7 +80,9 @@ def test_invalid_output_twice_raises_with_total_usage() -> None:
 
 
 def test_match_trims_job_and_delimits_untrusted_posting() -> None:
-    client = FakeClient([{"score": 75, "seniority_match": "match", "summary": "Good fit"}])
+    client = FakeClient(
+        [{"score": 75, "seniority_match": "match", "remote_eligible": "yes", "summary": "Good fit"}]
+    )
     provider = AnthropicProvider("test-model", client=client)  # type: ignore[arg-type]
     job = JobRecord(
         fingerprint="job-1",
@@ -186,7 +195,9 @@ def test_openai_missing_pricing_raises_before_call() -> None:
 
 def test_openai_match_uses_structured_output_and_cost() -> None:
     pricing = {"test-model": ModelPrice(input_per_mtok=1.0, output_per_mtok=5.0)}
-    client = FakeOpenAIClient([{"score": 75, "seniority_match": "match", "summary": "Good fit"}])
+    client = FakeOpenAIClient(
+        [{"score": 75, "seniority_match": "match", "remote_eligible": "yes", "summary": "Good fit"}]
+    )
     provider = OpenAIProvider("test-model", pricing=pricing, client=client)  # type: ignore[arg-type]
     job = JobRecord(
         fingerprint="job-1",
@@ -223,3 +234,39 @@ def test_openai_malformed_json_twice_raises_with_total_usage() -> None:
 
     assert exc_info.value.usage == Usage(tokens_in=200, tokens_out=40)
     assert len(client.chat.completions.calls) == 2
+
+
+ELIGIBILITY_FIXTURES = Path(__file__).parent / "fixtures" / "eligibility" / "postings.json"
+
+
+@pytest.mark.parametrize(
+    "case",
+    json.loads(ELIGIBILITY_FIXTURES.read_text(encoding="utf-8")),
+    ids=lambda case: case["case"],
+)
+def test_match_content_carries_residence_and_location_text(case: dict[str, str]) -> None:
+    job = JobRecord(
+        fingerprint="fp",
+        title="Backend Engineer",
+        company="Acme",
+        location=case["location"],
+        description=case["text"],
+        first_seen="2026-12-09",
+        last_seen="2026-12-09",
+    )
+    content = build_match_content(
+        CandidateProfile(), Preferences(residence_country="Argentina"), job
+    )
+    preferences = content.split("<preferences>\n")[1].split("\n</preferences>")[0]
+    posting = content.split("<job_posting>\n")[1].split("\n</job_posting>")[0]
+    assert json.loads(preferences)["residence_country"] == "Argentina"
+    assert json.loads(posting)["location"] == case["location"]
+    assert case["text"] in json.loads(posting)["description"]
+
+
+def test_match_prompt_defines_every_eligibility_verdict() -> None:
+    prompt = load_prompt(PROMPT_VERSION)
+    for term in ("remote_eligible", "residence_country", "location_restriction", "hybrid"):
+        assert term in prompt
+    for verdict in ("- yes:", "- no:", "- unclear:"):
+        assert verdict in prompt

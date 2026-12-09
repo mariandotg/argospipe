@@ -25,6 +25,7 @@ def _match(title: str, score: int, url: str | None = None) -> RunMatch:
         result=MatchResult(
             score=score,
             seniority_match="match",
+            remote_eligible="yes",
             summary=f"Summary for {title}",
             fit_reasons=[FitReason(reason="Stack", evidence="Python")],
         ),
@@ -131,3 +132,31 @@ def test_http_offer_urls_are_linked(tmp_path: Path) -> None:
     )
     html = render(result, tmp_path / "r.html").read_text(encoding="utf-8")
     assert '<a href="https://jobs.example/1">Good</a>' in html
+
+
+def test_ineligible_matches_leave_the_lists_and_get_counted(tmp_path: Path) -> None:
+    result = _sample_result()
+    us_only = _match("US Only", 95, url="https://example.com/us")
+    us_only.result.remote_eligible = "no"
+    us_only.result.location_restriction = "US residents only"
+    unclear = _match("Unclear", 80)
+    unclear.result.remote_eligible = "unclear"
+    result.matches += [us_only, unclear]
+
+    html = render(result, tmp_path / "report.html", threshold=70).read_text(encoding="utf-8")
+
+    recommended = html.split('id="recommended-heading"')[1].split("</section>")[0]
+    ineligible = html.split('id="ineligible-heading"')[1].split("</section>")[0]
+    assert "US Only" not in recommended
+    assert "Not eligible by location (1)" in ineligible
+    assert "US Only" in ineligible
+    assert "US residents only" in ineligible
+    assert "95" not in ineligible
+    assert "Unclear" in recommended
+    assert recommended.count("Location unclear") == 1
+    assert re.search(r"<strong>1</strong><span>Not eligible by location</span>", html)
+
+
+def test_report_without_ineligible_matches_has_no_ineligible_section(tmp_path: Path) -> None:
+    html = render(_sample_result(), tmp_path / "report.html").read_text(encoding="utf-8")
+    assert 'id="ineligible-heading"' not in html
