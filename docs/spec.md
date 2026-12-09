@@ -188,7 +188,7 @@ La tabla `matches` es también el **cache**: si existe una fila con la misma cla
 
 1. **Cargar** perfil y config. Si falta algo, sugerir `argospipe init`.
 2. **Ingesta:** para cada fuente, en paralelo con semáforo por fuente, pedir las ofertas y convertirlas a `RawJob`.
-3. **Normalizar y deduplicar:** normalizar empresa, título y ubicación; calcular `fingerprint = sha256(empresa|título|ubicación normalizados)`; `text_hash` de la descripción; upsert en `jobs` y `job_sources`.
+3. **Normalizar y deduplicar:** normalizar empresa, título y ubicación; calcular `fingerprint = sha256(empresa|título normalizados)` (la ubicación se guarda pero no cuenta); `text_hash` de la descripción; upsert en `jobs` y `job_sources`.
 4. **Extraer campos sin LLM:** seniority, modalidad, país, stack (diccionario de tecnologías), idioma.
 5. **Seleccionar nuevas:** ofertas abiertas que no tienen match para la versión actual de perfil y prompt.
 6. **Prefiltro:** reglas duras contra preferencias. Cada descarte guarda su motivo en `run_jobs`.
