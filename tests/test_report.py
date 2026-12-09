@@ -151,6 +151,7 @@ def test_ineligible_matches_leave_the_lists_and_get_counted(tmp_path: Path) -> N
     assert "Not eligible by location (1)" in ineligible
     assert "US Only" in ineligible
     assert "US residents only" in ineligible
+    assert "95" not in ineligible
     assert "Unclear" in recommended
     assert recommended.count("Location unclear") == 1
     assert re.search(r"<strong>1</strong><span>Not eligible by location</span>", html)

@@ -219,7 +219,7 @@
         {% for match in ineligible %}
           <li>
             {% set link = match.job.url | safe_url %}{% if link %}<a href="{{ link }}">{{ match.job.title }}</a>{% else %}{{ match.job.title }}{% endif %}
-            — {{ match.job.company }} · {{ match.result.score }}{% if match.result.location_restriction %} · {{ match.result.location_restriction }}{% endif %}
+            — {{ match.job.company }}{% if match.result.location_restriction %} · {{ match.result.location_restriction }}{% endif %}
           </li>
         {% endfor %}
       </ul>
