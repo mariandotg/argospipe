@@ -8,7 +8,7 @@ from argospipe.core.normalize import normalize_company, normalize_location, norm
 SENIORITY_ORDER = ("intern", "junior", "semi-senior", "senior", "lead", "principal")
 
 
-def _age_days(posted_at: str | None, today: date) -> int | None:
+def age_days(posted_at: str | None, today: date) -> int | None:
     if not posted_at:
         return None
     try:
@@ -67,10 +67,10 @@ def prefilter(
         ):
             reasons.append(f"Location {job.location} is outside preferred countries")
 
-        age = _age_days(job.posted_at, today)
+        age = age_days(job.posted_at, today)
         label = "Posted"
         if age is None:
-            age = _age_days(job.first_seen, today)
+            age = age_days(job.first_seen, today)
             label = "First seen"
         max_age = preferences.max_age_days
         if max_age is not None and age is not None and age > max_age:

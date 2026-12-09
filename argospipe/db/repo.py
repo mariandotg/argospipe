@@ -1,8 +1,10 @@
 import json
 import sqlite3
 from dataclasses import dataclass
+from datetime import date
 
-from argospipe.core.models import JobRecord, OfferLink
+from argospipe.core.models import Discard, JobRecord, OfferLink, RunMatch, RunResult
+from argospipe.core.prefilter import age_days
 from argospipe.llm.schemas import ApplicationKit, MatchResult
 
 
@@ -484,3 +486,118 @@ def job_statuses(conn: sqlite3.Connection) -> dict[str, str]:
 def status_counts(conn: sqlite3.Connection) -> dict[str, int]:
     rows = conn.execute("SELECT status, COUNT(*) AS n FROM job_status GROUP BY status").fetchall()
     return {str(row["status"]): int(row["n"]) for row in rows}
+
+
+def latest_open_matches(
+    conn: sqlite3.Connection,
+    profile_version: str,
+    prompt_version: str,
+    model: str,
+    provider: str,
+    kit_profile_version: str,
+    kit_prompt_version: str,
+) -> list[RunMatch]:
+    rows = conn.execute(
+        """
+        SELECT jobs.*, latest.result AS match_result
+        FROM (
+            SELECT fingerprint, result, ROW_NUMBER() OVER (
+                PARTITION BY fingerprint ORDER BY created_at DESC, rowid DESC
+            ) AS rn
+            FROM matches
+            WHERE profile_version = ? AND prompt_version = ? AND model = ? AND provider = ?
+        ) AS latest
+        JOIN jobs ON jobs.fingerprint = latest.fingerprint
+        WHERE latest.rn = 1 AND jobs.status = 'open'
+        ORDER BY jobs.fingerprint
+        """,
+        (profile_version, prompt_version, model, provider),
+    ).fetchall()
+    found = []
+    for row in rows:
+        data = dict(row)
+        result = MatchResult.model_validate_json(data.pop("match_result"))
+        job = JobRecord.model_validate({**data, "stack": json.loads(data["stack"])})
+        kit = (
+            get_cached_kit(
+                conn, job.fingerprint, job.text_hash, kit_profile_version, kit_prompt_version
+            )
+            if job.text_hash
+            else None
+        )
+        found.append(RunMatch(job=job, result=result, kit=kit))
+    return found
+
+
+def inbox_matches(
+    conn: sqlite3.Connection,
+    latest: list[RunMatch],
+    *,
+    threshold: int,
+    max_age_days: int | None,
+    today: date,
+    show_all: bool = False,
+) -> list[RunMatch]:
+    hidden = set()
+    if not show_all:
+        hidden = {
+            fingerprint
+            for fingerprint, status in job_statuses(conn).items()
+            if status in ("applied", "discarded")
+        }
+
+    def dated(job: JobRecord) -> str:
+        if job.posted_at and age_days(job.posted_at, today) is not None:
+            return job.posted_at
+        return job.first_seen
+
+    def fresh(job: JobRecord) -> bool:
+        age = age_days(dated(job), today)
+        return max_age_days is None or age is None or age <= max_age_days
+
+    inbox = [
+        match
+        for match in latest
+        if match.result.score >= threshold
+        and match.result.remote_eligible != "no"
+        and match.job.fingerprint not in hidden
+        and fresh(match.job)
+    ]
+    return sorted(inbox, key=lambda m: (m.result.score, dated(m.job)), reverse=True)
+
+
+def latest_run(conn: sqlite3.Connection) -> RunResult | None:
+    row = conn.execute("SELECT * FROM runs ORDER BY id DESC LIMIT 1").fetchone()
+    if row is None:
+        return None
+    stats = json.loads(row["stats"])
+    discards = [
+        Discard(fingerprint=r["fingerprint"], stage=r["stage"], reasons=json.loads(r["reasons"]))
+        for r in conn.execute(
+            "SELECT * FROM run_jobs WHERE run_id = ? AND stage != 'matched'", (row["id"],)
+        )
+    ]
+    return RunResult(
+        run_id=row["id"],
+        started_at=row["started_at"],
+        finished_at=row["finished_at"],
+        new_count=stats.get("new", 0),
+        closed_count=stats.get("closed", 0),
+        discarded_count=len(discards),
+        missing_description_count=stats.get("missing_description", 0),
+        matched_count=stats.get("matched", 0),
+        failed_count=stats.get("failed", 0),
+        cost_cap_reached=stats.get("cost_cap_reached", False),
+        discards=discards,
+        tokens_in=row["tokens_in"],
+        tokens_out=row["tokens_out"],
+        cost_usd=row["cost_usd"],
+        kit_cost_usd=row["kit_cost_usd"],
+    )
+
+
+def run_matched_fingerprints(conn: sqlite3.Connection, run_id: int) -> set[str]:
+    rows = conn.execute(
+        "SELECT fingerprint FROM run_jobs WHERE run_id = ? AND stage = 'matched'", (run_id,)
+    ).fetchall()
+    return {str(row["fingerprint"]) for row in rows}
