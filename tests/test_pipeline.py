@@ -409,6 +409,23 @@ def test_source_timeout_must_be_positive() -> None:
         Config(source_timeout_s=0)
 
 
+def test_run_collapses_country_variants_of_one_posting(conn: sqlite3.Connection) -> None:
+    variants = [
+        raw("Senior Backend Engineer", "Acme", external_id=key).model_copy(
+            update={"location": location}
+        )
+        for key, location in (("ar", "Argentina"), ("co", "Colombia"), ("mx", "Argentina"))
+    ]
+
+    result = run(conn, None, [FakeSource(variants)], dry_run=True)
+
+    assert result.new_count == 1
+    assert {link.external_id for link in result.links} == {"ar", "co", "mx"}
+    assert len({link.fingerprint for link in result.links}) == 1
+    [location] = conn.execute("SELECT location FROM jobs").fetchone()
+    assert location == "Argentina; Colombia"
+
+
 def test_run_fills_links_for_ingested_jobs(conn: sqlite3.Connection) -> None:
     result = run(conn, FakeProvider(), [FakeSource(JOBS)])
 

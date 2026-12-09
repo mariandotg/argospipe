@@ -12,6 +12,7 @@ from argospipe.config import (
     AtsSourceConfig,
     Config,
     FileSourceConfig,
+    GetOnBoardSourceConfig,
     NotionSourceConfig,
     Profile,
     SourceConfig,
@@ -21,6 +22,7 @@ from argospipe.config import profile_version as read_profile_version
 from argospipe.core.extract import extract
 from argospipe.core.fingerprint import fingerprint, text_hash
 from argospipe.core.models import JobRecord, OfferLink, RunMatch, RunResult, SourceStatus, Unscored
+from argospipe.core.normalize import normalize_company, normalize_title
 from argospipe.core.prefilter import prefilter
 from argospipe.core.rank import rank
 from argospipe.db import connect, migrate
@@ -42,6 +44,7 @@ from argospipe.llm.provider import LLMProvider, Usage, cost_usd
 from argospipe.sources.ashby import AshbySource
 from argospipe.sources.base import RawJob, Source
 from argospipe.sources.file_import import FileSource
+from argospipe.sources.getonboard import GetOnBoardSource
 from argospipe.sources.greenhouse import GreenhouseSource
 from argospipe.sources.lever import LeverSource
 from argospipe.sources.notion import NotionSource
@@ -71,6 +74,8 @@ def build_source(source: SourceConfig) -> Source:
         if source.ats == "ashby":
             return AshbySource(source.slug, source.name)
         assert_never(source.ats)
+    if isinstance(source, GetOnBoardSourceConfig):
+        return GetOnBoardSource(source)
     if isinstance(source, NotionSourceConfig):
         try:
             return NotionSource(source)
@@ -119,24 +124,39 @@ def _record(raw: RawJob, now: str) -> JobRecord:
         description=description,
         text_hash=text_hash(description) if description else None,
         url=raw.url,
+        posted_at=raw.posted_at,
         first_seen=now,
         last_seen=now,
     )
+
+
+def _collapse_country_variants(raw_jobs: list[RawJob]) -> list[list[RawJob]]:
+    """One source often posts the same role once per country: keep one job, all locations."""
+    groups: dict[tuple[str, str, str], list[RawJob]] = {}
+    for raw in raw_jobs:
+        key = (raw.source, normalize_company(raw.company), normalize_title(raw.title))
+        groups.setdefault(key, []).append(raw)
+    return list(groups.values())
 
 
 def _ingest(
     conn: sqlite3.Connection, raw_jobs: list[RawJob], now: str, links: list[OfferLink]
 ) -> int:
     new: set[str] = set()
-    for raw in raw_jobs:
-        job = extract(_record(raw, now))
-        links.append(
-            OfferLink(fingerprint=job.fingerprint, source=raw.source, external_id=raw.external_id)
-        )
+    for variants in _collapse_country_variants(raw_jobs):
+        locations = list(dict.fromkeys(raw.location for raw in variants if raw.location))
+        head = variants[0].model_copy(update={"location": "; ".join(locations) or None})
+        job = extract(_record(head, now))
         if job.fingerprint not in new and not job_exists(conn, job.fingerprint):
             new.add(job.fingerprint)
         upsert_job(conn, job, now)
-        add_job_source(conn, job.fingerprint, raw.source, raw.external_id, raw.url)
+        for raw in variants:
+            links.append(
+                OfferLink(
+                    fingerprint=job.fingerprint, source=raw.source, external_id=raw.external_id
+                )
+            )
+            add_job_source(conn, job.fingerprint, raw.source, raw.external_id, raw.url)
     conn.commit()
     return len(new)
 
@@ -269,7 +289,10 @@ async def _execute(
     )
 
     kept, prefiltered_out = prefilter(
-        with_description, profile.preferences, profile_stack=profile.profile.stack
+        with_description,
+        profile.preferences,
+        profile_stack=profile.profile.stack,
+        today=datetime.fromisoformat(now).date(),
     )
     top, ranked_out = rank(kept, profile.profile, max_matches)
     result.discards = prefiltered_out + ranked_out

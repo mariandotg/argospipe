@@ -1,0 +1,227 @@
+{
+ "data": [
+  {
+   "id": "desarrollador-a-semi-senior-full-stack-cenac-santiago-fb1f",
+   "type": "job",
+   "attributes": {
+    "title": "Desarrollador/a Semi Senior Full-Stack",
+    "description_headline": "Requisitos:",
+    "description": "<p><strong>Experiencia:</strong> 2+ años de experiencia en desarrollo de software, con al menos una aplicación o servicio operando en producción.</p><p><strong>Stack Mobile / Frontend:</strong> React Native (iOS y Android) con experiencia comprobada en publicación de releases en App Store / Google Play.</p><p><strong>Conocimientos técnicos:</strong> Capacidad para trabajar con el stack de la plataforma desde el primer día (se entregará inducción técnica).</p><p><strong>Mentalidad:</strong> Pragmática y resolutiva (equilibrio entre código limpio y entrega de valor rápido).</p><p><strong>Habilidades blandas:</strong> Comunicación clara de incidentes (impacto y solución) a equipos no técnicos.</p><p><strong>Sentido de propiedad:</strong> Capacidad de hacerse cargo de los módulos asignados de punta a punta (desde el desarrollo hasta la operación en producción).</p><p><strong>Capacidad de aprendizaje:</strong> Habilidad para incorporar rápidamente partes del stack y sistemas de la operación o del negocio que aún no domina, con autonomía creciente.</p>",
+    "functions_headline": "Principales funciones:",
+    "functions": "<p><strong>Desarrollo y evolución (Hands-on):</strong> Desarrollar nuevas funcionalidades, mantener la calidad del código, apoyar la gestión de releases en tiendas (App Store / Google Play) y resolver incidentes productivos.</p><p><strong>Integraciones:</strong> Implementar y mantener la integración entre la App móvil, el motor de lealtad/puntos y los sistemas operativos legados de las distintas unidades de negocio.</p><p><strong>Buenas prácticas técnicas:</strong> Aplicar estándares de seguridad, rendimiento y observabilidad definidos por la jefatura de Desarrollo, y apoyar técnicamente la relación con consultoras o proveedores externos.</p><p><strong>Colaboración con Producto:</strong> Aportar evaluación de viabilidad y estimación técnica a las iniciativas de fidelización que lleve Producto.</p>",
+    "benefits_headline": "",
+    "benefits": "",
+    "desirable_headline": "",
+    "desirable": "",
+    "remote": false,
+    "remote_modality": "no_remote",
+    "remote_zone": null,
+    "countries": [
+     "Chile"
+    ],
+    "lang": "es",
+    "category_name": "Programming",
+    "perks": [],
+    "min_salary": 2900,
+    "max_salary": 2900,
+    "published_at": 1795832083,
+    "response_time_in_days": {
+     "min": null,
+     "max": null
+    },
+    "applications_count": 64,
+    "location_regions": {
+     "data": []
+    },
+    "location_tenants": {
+     "data": []
+    },
+    "location_cities": {
+     "data": [
+      {
+       "id": 1,
+       "type": "location_city"
+      }
+     ]
+    },
+    "modality": {
+     "data": {
+      "id": 1,
+      "type": "modality"
+     }
+    },
+    "seniority": {
+     "data": {
+      "id": 3,
+      "type": "seniority"
+     }
+    },
+    "tags": {
+     "data": [
+      {
+       "id": 171,
+       "type": "tag"
+      },
+      {
+       "id": 7,
+       "type": "tag"
+      },
+      {
+       "id": 6,
+       "type": "tag"
+      },
+      {
+       "id": 2303,
+       "type": "tag"
+      },
+      {
+       "id": 1604,
+       "type": "tag"
+      },
+      {
+       "id": 5330,
+       "type": "tag"
+      },
+      {
+       "id": 37282,
+       "type": "tag"
+      },
+      {
+       "id": 1947,
+       "type": "tag"
+      }
+     ]
+    },
+    "company": {
+     "data": {
+      "id": "cenac",
+      "type": "company",
+      "attributes": {
+       "name": "cenac",
+       "country": "MX",
+       "web": "https://www.cenacgroup.cl/"
+      }
+     }
+    }
+   },
+   "links": {
+    "public_url": "https://www.getonbrd.com/jobs/desarrollador-a-semi-senior-full-stack-cenac-santiago-fb1f"
+   }
+  },
+  {
+   "id": "desarrollador-semi-senior-vue-y-c-net-alluxi-remote-d2a3",
+   "type": "job",
+   "attributes": {
+    "title": "Desarrollador Semi Senior Vue y C# (.NET)",
+    "description_headline": "Requisitos y perfil deseado",
+    "description": "<ul><li>4+ años de experiencia como desarrollador full-stack.</li><li>Experiencia real en producción con Vue 3 (Composition API, Pinia, TypeScript).</li><li>Experiencia real en backend con C# y .NET (.NET 6+; .NET Framework es un plus).</li><li>SQL Server: consultas, stored procedures y Entity Framework.</li><li>Git con flujo de pull requests y code review.</li><li><strong>Inglés conversacional B2 o superior (indispensable)</strong>: participarás en reuniones diarias y demos en inglés. La entrevista final es en inglés.</li><li>Disponibilidad para una sesión técnica en vivo de pair programming.</li><li>Proactividad, buena comunicación y sentido de ownership.</li></ul>",
+    "functions_headline": "Funciones principales del rol",
+    "functions": "<ul><li>Desarrollar nuevas funcionalidades full-stack con Vue 3 (Composition API, TypeScript) y C#/.NET.</li><li>Construir y mantener APIs REST y lógica de negocio en .NET con SQL Server y Entity Framework.</li><li>Mantener y modernizar código existente (componentes Vue y .NET Framework).</li><li>Estimar historias de usuario y participar en refinamientos, sprint planning, dailies, reviews y demos en inglés.</li><li>Hacer code reviews, escribir pruebas unitarias y colaborar con QA para entregar releases sin bugs.</li><li>Trabajar con Azure DevOps (boards y pipelines) y GitHub.</li></ul>",
+    "benefits_headline": "Beneficios y entorno",
+    "benefits": "<ul><li>Prestaciones de ley y seguro de gastos médicos mayores.</li><li>Horario: lunes a viernes de 9:00 a 6:00 pm (CST).</li><li>Trabajo 100% remoto.</li><li>Beer Friday (salida 5:00 pm).</li><li>Excelente ambiente laboral.</li><li>Oportunidad de crecimiento.</li><li>Seguridad laboral.</li><li>Capacitación constante.</li><li>Apoyo para clases de inglés y certificaciones.</li></ul>",
+    "desirable_headline": "Requisitos deseables",
+    "desirable": "<ul><li>Azure (App Services, Azure AD, Functions, Logic Apps) y Azure DevOps Pipelines.</li><li>Pruebas automatizadas (xUnit, Vitest, Cypress o Playwright).</li><li>Experiencia modernizando sistemas legados.</li><li>Experiencia trabajando en equipos remotos e internacionales.</li></ul>",
+    "remote": true,
+    "remote_modality": "fully_remote",
+    "remote_zone": null,
+    "countries": [
+     "Remote"
+    ],
+    "lang": "lang_not_specified",
+    "category_name": "Programming",
+    "perks": [
+     "remote_full",
+     "health_coverage"
+    ],
+    "min_salary": 1500,
+    "max_salary": 2500,
+    "published_at": 1796053870,
+    "response_time_in_days": {
+     "min": 1,
+     "max": 9
+    },
+    "applications_count": 630,
+    "location_regions": {
+     "data": []
+    },
+    "location_tenants": {
+     "data": []
+    },
+    "location_cities": {
+     "data": []
+    },
+    "modality": {
+     "data": {
+      "id": 1,
+      "type": "modality"
+     }
+    },
+    "seniority": {
+     "data": {
+      "id": 3,
+      "type": "seniority"
+     }
+    },
+    "tags": {
+     "data": [
+      {
+       "id": 5,
+       "type": "tag"
+      },
+      {
+       "id": 91,
+       "type": "tag"
+      },
+      {
+       "id": 135,
+       "type": "tag"
+      },
+      {
+       "id": 259,
+       "type": "tag"
+      },
+      {
+       "id": 837,
+       "type": "tag"
+      },
+      {
+       "id": 5856,
+       "type": "tag"
+      },
+      {
+       "id": 1521,
+       "type": "tag"
+      },
+      {
+       "id": 53,
+       "type": "tag"
+      },
+      {
+       "id": 267,
+       "type": "tag"
+      }
+     ]
+    },
+    "company": {
+     "data": {
+      "id": "alluxi",
+      "type": "company",
+      "attributes": {
+       "name": "Alluxi",
+       "country": "MX",
+       "web": "https://alluxi.com"
+      }
+     }
+    }
+   },
+   "links": {
+    "public_url": "https://www.getonbrd.com/jobs/desarrollador-semi-senior-vue-y-c-net-alluxi-remote-d2a3"
+   }
+  }
+ ],
+ "meta": {
+  "page": 2,
+  "per_page": 3,
+  "total_pages": 2
+ }
+}

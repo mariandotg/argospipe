@@ -136,7 +136,7 @@
             </h3>
             <span class="badge">{{ match.result.score }}</span>
             <span class="company">{{ match.job.company }}</span>
-            {% if match.job.location %}<span class="location">{{ match.job.location }}</span>{% endif %}
+            {% if match.job.location %}<span class="location">{{ match.job.location }}</span>{% endif %}{% if match.job.posted_at %} <span class="location">· {{ match.job.posted_at }}</span>{% endif %}
           </header>
           <p class="summary">{{ match.result.summary }}</p>
           {% if match.result.fit_reasons %}
@@ -179,7 +179,7 @@
             </h3>
             <span class="badge">{{ match.result.score }}</span>
             <span class="company">{{ match.job.company }}</span>
-            {% if match.job.location %}<span class="location">{{ match.job.location }}</span>{% endif %}
+            {% if match.job.location %}<span class="location">{{ match.job.location }}</span>{% endif %}{% if match.job.posted_at %} <span class="location">· {{ match.job.posted_at }}</span>{% endif %}
           </header>
           <p class="summary">{{ match.result.summary }}</p>
           {% if match.result.fit_reasons %}

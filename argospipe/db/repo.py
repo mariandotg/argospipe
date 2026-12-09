@@ -21,8 +21,8 @@ def upsert_job(conn: sqlite3.Connection, job: JobRecord, now: str) -> None:
         """
         INSERT INTO jobs (
             fingerprint, company, title, location, modality, seniority, stack, lang,
-            description, text_hash, url, first_seen, last_seen, status
-        ) VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?)
+            description, text_hash, url, first_seen, last_seen, status, posted_at
+        ) VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?)
         ON CONFLICT (fingerprint) DO UPDATE SET
             company = excluded.company,
             title = excluded.title,
@@ -35,7 +35,8 @@ def upsert_job(conn: sqlite3.Connection, job: JobRecord, now: str) -> None:
             text_hash = excluded.text_hash,
             url = excluded.url,
             last_seen = excluded.last_seen,
-            status = excluded.status
+            status = excluded.status,
+            posted_at = COALESCE(excluded.posted_at, jobs.posted_at)
         """,
         (
             job.fingerprint,
@@ -52,6 +53,7 @@ def upsert_job(conn: sqlite3.Connection, job: JobRecord, now: str) -> None:
             now,
             now,
             job.status,
+            job.posted_at,
         ),
     )
 

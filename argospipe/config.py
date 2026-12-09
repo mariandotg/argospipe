@@ -50,6 +50,7 @@ class Preferences(BaseModel):
     min_seniority: Seniority | None = None
     excluded_companies: list[str] = []
     threshold: int = 70
+    max_age_days: int | None = Field(default=None, gt=0)
 
 
 class Profile(BaseModel):
@@ -95,8 +96,20 @@ class AtsSourceConfig(BaseModel):
     name: str | None = None
 
 
+GetOnBoardCategory = Literal[
+    "programming", "sysadmin-devops-qa", "machine-learning-ai", "data-science-analytics"
+]
+RemoteModality = Literal["fully_remote", "remote_local", "hybrid", "no_remote"]
+
+
+class GetOnBoardSourceConfig(BaseModel):
+    type: Literal["getonboard"] = "getonboard"
+    categories: list[GetOnBoardCategory] = ["programming", "sysadmin-devops-qa"]
+    remote_modalities: list[RemoteModality] = ["fully_remote"]
+
+
 SourceConfig = Annotated[
-    NotionSourceConfig | FileSourceConfig | AtsSourceConfig,
+    NotionSourceConfig | FileSourceConfig | AtsSourceConfig | GetOnBoardSourceConfig,
     Field(discriminator="type"),
 ]
 

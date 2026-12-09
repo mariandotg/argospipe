@@ -144,3 +144,26 @@ def test_c_family_languages_do_not_match_each_other() -> None:
 
     assert kept == []
     assert len(discards) == 1
+
+
+def test_max_age_discards_old_posts_and_keeps_fresh_or_undated() -> None:
+    from datetime import date
+
+    old = job(fingerprint="old", posted_at="2026-11-20")
+    fresh = job(fingerprint="fresh", posted_at="2026-12-08")
+    undated = job(fingerprint="undated")
+
+    kept, discards = prefilter(
+        [old, fresh, undated], Preferences(max_age_days=3), today=date(2026, 12, 9)
+    )
+
+    assert [j.fingerprint for j in kept] == ["fresh", "undated"]
+    assert discards[0].fingerprint == "old"
+    assert discards[0].reasons == ["Posted 19 days ago, older than 3"]
+
+
+def test_without_max_age_old_posts_pass() -> None:
+    from datetime import date
+
+    old = job(posted_at="2025-01-01")
+    assert prefilter([old], Preferences(), today=date(2026, 12, 9)) == ([old], [])

@@ -31,6 +31,19 @@ companies:
   - {name: Supabase,      ats: ashby,      slug: supabase,      regions: [latam, eu-remote]}   # 48 / 34
   - {name: Wikimedia,     ats: greenhouse, slug: wikimedia,     regions: [latam, eu-remote]}   # 11 / 4 # Verificar
   - {name: Railway,       ats: ashby,      slug: railway,       regions: [latam, eu-remote]}   # 8 / 8 # Verificar
+  # --- LATAM: remote roles open to Argentina (probed 2026-12-09; comment = remote eng roles) ---
+  - {name: Coderio,       ats: lever,      slug: coderio,       regions: [latam]}              # 22
+  - {name: Mutt Data,     ats: lever,      slug: muttdata,      regions: [latam]}              # 17
+  - {name: Nimble Gravity, ats: greenhouse, slug: nimblegravity, regions: [latam]}             # 10
+  - {name: Oowlish,       ats: lever,      slug: oowlish,       regions: [latam]}              # 9
+  - {name: Solvd,         ats: ashby,      slug: solvd,         regions: [latam]}              # 4+
+  - {name: Blue Coding,   ats: lever,      slug: bluecoding,    regions: [latam]}              # 1
+  - {name: Sezzle,        ats: greenhouse, slug: sezzle,        regions: [latam]}              # 14
+  - {name: CookUnity,     ats: greenhouse, slug: cookunity,     regions: [latam]}              # 3
+  - {name: Canals,        ats: ashby,      slug: canals,        regions: [latam]}              # 1
+  - {name: Siena,         ats: ashby,      slug: siena,         regions: [latam]}              # 1
+  - {name: TrueML,        ats: lever,      slug: trueml,        regions: [latam]}              # 1
+  - {name: Emi Labs,      ats: lever,      slug: emilabs,       regions: [latam]}              # 1
   # --- España ---
   - {name: Celonis,       ats: greenhouse, slug: celonis,       regions: [es]}                 # 236 / 136
   - {name: JetBrains,     ats: greenhouse, slug: jetbrains,     regions: [es]}                 # 70 / 33

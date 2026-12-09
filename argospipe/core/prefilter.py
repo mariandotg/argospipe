@@ -1,3 +1,5 @@
+from datetime import date
+
 from argospipe.config import Preferences
 from argospipe.core.extract import generic_technologies
 from argospipe.core.models import Discard, JobRecord
@@ -6,9 +8,23 @@ from argospipe.core.normalize import normalize_company, normalize_location, norm
 SENIORITY_ORDER = ("intern", "junior", "semi-senior", "senior", "lead", "principal")
 
 
+def _age_days(posted_at: str | None, today: date) -> int | None:
+    if not posted_at:
+        return None
+    try:
+        return (today - date.fromisoformat(posted_at[:10])).days
+    except ValueError:
+        return None
+
+
 def prefilter(
-    jobs: list[JobRecord], preferences: Preferences, *, profile_stack: list[str] | None = None
+    jobs: list[JobRecord],
+    preferences: Preferences,
+    *,
+    profile_stack: list[str] | None = None,
+    today: date | None = None,
 ) -> tuple[list[JobRecord], list[Discard]]:
+    today = today or date.today()
     generic = generic_technologies()
     known_stack = normalize_stack(profile_stack or []) - generic
     kept: list[JobRecord] = []
@@ -50,6 +66,11 @@ def prefilter(
             and not any(f" {country} " in f" {location} " for country in countries)
         ):
             reasons.append(f"Location {job.location} is outside preferred countries")
+
+        age = _age_days(job.posted_at, today)
+        max_age = preferences.max_age_days
+        if max_age is not None and age is not None and age > max_age:
+            reasons.append(f"Posted {age} days ago, older than {max_age}")
 
         company = normalize_company(job.company)
         if company and company in excluded_companies:

@@ -23,6 +23,7 @@ from argospipe.config import (
     AtsSourceConfig,
     Config,
     FileSourceConfig,
+    GetOnBoardSourceConfig,
     NotionSourceConfig,
     config_path,
     data_dir,
@@ -374,6 +375,8 @@ def sources_list() -> None:
             table.add_row("file", str(source.path), "—")
         elif isinstance(source, NotionSourceConfig):
             table.add_row("notion", source.database_id, "—")
+        elif isinstance(source, GetOnBoardSourceConfig):
+            table.add_row("getonboard", ", ".join(source.categories), "Get on Board")
 
     Console().print(table)
 
