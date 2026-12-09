@@ -277,6 +277,11 @@ def strong_matches_without_kit(
             AND matches.score >= ?
             AND json_extract(matches.result, '$.remote_eligible') != 'no'
             AND NOT EXISTS (
+                SELECT 1 FROM job_status
+                WHERE job_status.fingerprint = jobs.fingerprint
+                    AND job_status.status IN ('applied', 'discarded')
+            )
+            AND NOT EXISTS (
                 SELECT 1 FROM kits
                 WHERE kits.fingerprint = jobs.fingerprint
                     AND kits.text_hash = jobs.text_hash
