@@ -23,17 +23,19 @@ def _month_index(value: str) -> int | None:
     return int(match[1]) * 12 + int(match[2]) - 1
 
 
-def years_from_positions(positions: list[Position], today: date) -> int | None:
+def years_from_positions(positions: list[Position], today: date) -> tuple[int | None, list[str]]:
     current = today.year * 12 + today.month - 1
     spans: list[tuple[int, int]] = []
+    skipped: list[str] = []
     for position in positions:
         start = _month_index(position.start)
         end = current if position.end is None else _month_index(position.end)
         if start is None or end is None or end < start:
+            skipped.append(position.title)
             continue
-        spans.append((start, end + 1))
+        spans.append((start, end if position.end is None else end + 1))
     if not spans:
-        return None
+        return None, skipped
     months = 0
     merged_start, merged_end = sorted(spans)[0]
     for start, end in sorted(spans)[1:]:
@@ -43,7 +45,7 @@ def years_from_positions(positions: list[Position], today: date) -> int | None:
         else:
             merged_end = max(merged_end, end)
     months += merged_end - merged_start
-    return months // 12
+    return months // 12, skipped
 
 
 def read_cv_text(path: Path) -> str:
@@ -70,9 +72,14 @@ async def import_profile(
     cv_text = read_cv_text(cv_path)
     extraction, usage = await provider.extract_profile(cv_text)
     candidate = CandidateProfile.model_validate(extraction.model_dump(exclude={"positions"}))
-    years = years_from_positions(extraction.positions, today or date.today())
+    years, skipped = years_from_positions(extraction.positions, today or date.today())
     if years is not None:
         candidate.years_experience = years
+        if skipped and on_warning is not None:
+            on_warning(
+                f"Positions without valid dates were left out: {', '.join(skipped)}. "
+                "Years of experience may be too low. Check it in profile.yaml."
+            )
     elif candidate.years_experience is not None and on_warning is not None:
         on_warning(NO_DATES_WARNING)
     profile = Profile(profile=candidate)

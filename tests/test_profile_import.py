@@ -196,7 +196,7 @@ def test_years_from_dated_positions_merge_overlap_and_ignore_explicit_number(
         )
     )
 
-    # 2014-03..2020-05 (75 months, overlap counted once) + 2021-01..2026-12 (72 months)
+    # 2014-03..2020-05 (75 months, overlap counted once) + 2021-01..2026-11 (71 months)
     assert profile.profile.years_experience == 12
     assert warnings == []
     assert "positions" not in (tmp_path / "profile.yaml").read_text(encoding="utf-8")
@@ -204,12 +204,48 @@ def test_years_from_dated_positions_merge_overlap_and_ignore_explicit_number(
 
 def test_years_from_positions_floors_partial_years() -> None:
     positions = [Position(title="Dev", start="2020-01", end="2021-11")]
-    assert years_from_positions(positions, date(2026, 1, 1)) == 1
+    assert years_from_positions(positions, date(2026, 1, 1)) == (1, [])
+
+
+def test_closed_job_counts_end_month() -> None:
+    positions = [Position(title="Dev", start="2026-01", end="2026-12")]
+    assert years_from_positions(positions, date(2026, 12, 9)) == (1, [])
+
+
+def test_current_job_excludes_incomplete_current_month() -> None:
+    positions = [Position(title="Dev", start="2026-01", end=None)]
+    assert years_from_positions(positions, date(2026, 12, 9)) == (0, [])
+    assert years_from_positions(positions, date(2027, 1, 1)) == (1, [])
 
 
 def test_years_from_positions_without_dates_is_none() -> None:
     positions = [Position(title="Dev", start="", end=None)]
-    assert years_from_positions(positions, date(2026, 1, 1)) is None
+    assert years_from_positions(positions, date(2026, 1, 1)) == (None, ["Dev"])
+
+
+def test_undated_position_is_skipped_with_warning(tmp_path: Path) -> None:
+    positions = [
+        Position(title="Backend Engineer", start="2014", end="2018-02"),
+        Position(title="Senior Engineer", start="2020-01", end="2023-12"),
+    ]
+    provider = FakeProvider(DEFAULT_EXTRACTION.model_copy(update={"positions": positions}))
+    warnings: list[str] = []
+
+    profile = asyncio.run(
+        import_profile(
+            _text_cv(tmp_path),
+            provider,  # type: ignore[arg-type]
+            tmp_path / "profile.yaml",
+            False,
+            today=date(2026, 12, 9),
+            on_warning=warnings.append,
+        )
+    )
+
+    assert profile.profile.years_experience == 4
+    assert len(warnings) == 1
+    assert "Backend Engineer" in warnings[0]
+    assert "too low" in warnings[0]
 
 
 def test_cv_without_dates_uses_explicit_number_and_warns(tmp_path: Path) -> None:
