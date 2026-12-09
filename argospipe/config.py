@@ -52,6 +52,7 @@ class Preferences(BaseModel):
     excluded_companies: list[str] = []
     threshold: int = 70
     max_age_days: int | None = Field(default=None, gt=0)
+    preferred_languages: list[str] = []
 
 
 class Profile(BaseModel):

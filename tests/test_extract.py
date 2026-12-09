@@ -281,3 +281,34 @@ def test_lever_fixture_modality_via_source_and_pipeline(
         assert job.modality == expected_modality
 
     asyncio.run(fetch_one())
+
+
+_LANGUAGE_TEXTS = {
+    "es": (
+        "Buscamos una persona para el equipo de desarrollo. Tendrás experiencia con "
+        "bases de datos y conocimientos de APIs. Es un trabajo en nuestra empresa "
+        "con los clientes y su equipo, para que se sienta como en casa."
+    ),
+    "pt": (
+        "Estamos procurando uma pessoa para a nossa equipe de desenvolvimento. "
+        "Você terá experiência com bancos de dados e conhecimentos de APIs. "
+        "É um trabalho na empresa, com os clientes, para que você se sinta em casa "
+        "e não precise trabalhar sozinho."
+    ),
+    "fr": (
+        "Nous recherchons une personne pour notre équipe de développement. "
+        "Vous avez de l'expérience avec les bases de données et des connaissances "
+        "des API. C'est un poste dans une entreprise qui est proche de ses clients "
+        "et vous travaillez avec notre équipe."
+    ),
+    "en": (
+        "We are looking for a person to join our team. You will have experience "
+        "with databases and the APIs that we use. This is a role in a company that "
+        "is close to its customers, and you will work with the team."
+    ),
+}
+
+
+@pytest.mark.parametrize("lang", ["es", "pt", "fr", "en"])
+def test_language_is_distinguished(lang: str) -> None:
+    assert extract(_job("Developer", description=_LANGUAGE_TEXTS[lang])).lang == lang

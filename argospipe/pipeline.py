@@ -294,7 +294,7 @@ async def _execute(
         profile_stack=profile.profile.stack,
         today=datetime.fromisoformat(now).date(),
     )
-    top, ranked_out = rank(kept, profile.profile, max_matches)
+    top, ranked_out = rank(kept, profile.profile, max_matches, profile.preferences)
     result.discards = prefiltered_out + ranked_out
     result.discarded_count = len(result.discards)
     for discard in result.discards:

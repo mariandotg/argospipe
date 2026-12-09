@@ -1,7 +1,8 @@
-from argospipe.config import CandidateProfile
+from argospipe.config import CandidateProfile, Preferences
 from argospipe.core.models import Discard, JobRecord
 from argospipe.core.normalize import normalize_stack, normalize_title
 
+LANGUAGE_BONUS = 0.1
 SENIORITY_ORDER = ("intern", "junior", "semi-senior", "senior", "lead", "principal")
 
 
@@ -33,9 +34,18 @@ def _score(job: JobRecord, profile: CandidateProfile) -> float:
 
 
 def rank(
-    jobs: list[JobRecord], profile: CandidateProfile, limit: int
+    jobs: list[JobRecord],
+    profile: CandidateProfile,
+    limit: int,
+    preferences: Preferences | None = None,
 ) -> tuple[list[JobRecord], list[Discard]]:
-    scored = sorted(((job, _score(job, profile)) for job in jobs), key=lambda item: -item[1])
+    preferred = set(preferences.preferred_languages) if preferences else set()
+
+    def total(job: JobRecord) -> float:
+        bonus = LANGUAGE_BONUS if job.lang in preferred else 0.0
+        return _score(job, profile) + bonus
+
+    scored = sorted(((job, total(job)) for job in jobs), key=lambda item: -item[1])
     cutoff = max(limit, 0)
     top = [job for job, _ in scored[:cutoff]]
     ranked_out = [
