@@ -9,6 +9,8 @@ from argospipe.core.models import JobRecord
 from argospipe.credentials import get_api_key
 from argospipe.llm.common import (
     KIT_PROMPT_VERSION,
+    LLM_MAX_RETRIES,
+    LLM_TIMEOUT_S,
     PROMPT_VERSION,
     LLMOutputError,
     build_kit_content,
@@ -53,7 +55,9 @@ class OpenAIProvider:
     def client(self) -> AsyncOpenAI:
         if self._client is None:
             api_key = get_api_key("openai")
-            self._client = AsyncOpenAI(api_key=api_key) if api_key else AsyncOpenAI()
+            self._client = AsyncOpenAI(
+                api_key=api_key or None, timeout=LLM_TIMEOUT_S, max_retries=LLM_MAX_RETRIES
+            )
         return self._client
 
     def _ensure_pricing(self) -> None:

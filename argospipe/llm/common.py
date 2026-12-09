@@ -8,6 +8,8 @@ from argospipe.llm.provider import Usage
 PROMPT_VERSION = "match_v2"
 KIT_PROMPT_VERSION = "kit_v1"
 MAX_JOB_CHARS = 6000
+LLM_TIMEOUT_S = 60.0
+LLM_MAX_RETRIES = 1
 
 
 class LLMOutputError(Exception):
