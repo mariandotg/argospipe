@@ -1,4 +1,5 @@
 import asyncio
+from datetime import UTC, datetime, timedelta
 from pathlib import Path
 
 import httpx
@@ -11,6 +12,11 @@ from argospipe.sources.http import SourceHTTPClient
 from argospipe.sources.jobicy import JobicySource
 
 FIXTURES = Path(__file__).parent / "fixtures" / "jobicy"
+
+
+@pytest.fixture(autouse=True)
+def _home(monkeypatch: pytest.MonkeyPatch, tmp_path: Path) -> None:
+    monkeypatch.setenv("ARGOSPIPE_HOME", str(tmp_path))
 
 
 def _stub(name: str, title: str | None = None) -> dict[str, object]:
@@ -121,3 +127,56 @@ def test_build_source_and_config_parse_jobicy() -> None:
 
     assert config.sources == [JobicySourceConfig()]
     assert isinstance(build_source(config.sources[0]), JobicySource)
+
+
+def test_second_pass_within_the_hour_makes_no_request_and_warns(
+    caplog: pytest.LogCaptureFixture,
+) -> None:
+    clock = [datetime(2026, 12, 9, 12, 0, tzinfo=UTC)]
+    requests: list[httpx.Request] = []
+
+    def respond(request: httpx.Request) -> httpx.Response:
+        requests.append(request)
+        return httpx.Response(
+            200, json={"hasMore": False, "nextCursor": None, "jobs": [_stub("a")]}
+        )
+
+    async def run() -> list:  # type: ignore[type-arg]
+        async with SourceHTTPClient(transport=httpx.MockTransport(respond)) as client:
+            return await JobicySource(
+                JobicySourceConfig(), client=client, now=lambda: clock[0]
+            ).fetch()
+
+    assert len(asyncio.run(run())) == 1
+    clock[0] += timedelta(minutes=59)
+    with caplog.at_level("WARNING"):
+        assert asyncio.run(run()) == []
+
+    assert len(requests) == 1
+    assert "2026-12-09T13:00:00" in caplog.text
+
+    clock[0] += timedelta(minutes=1)
+    assert len(asyncio.run(run())) == 1
+    assert len(requests) == 2
+
+
+def test_skipped_pass_does_not_move_the_timestamp() -> None:
+    clock = [datetime(2026, 12, 9, 12, 0, tzinfo=UTC)]
+    calls: list[int] = []
+
+    def respond(request: httpx.Request) -> httpx.Response:
+        calls.append(1)
+        return httpx.Response(200, json={"hasMore": False, "nextCursor": None, "jobs": []})
+
+    async def run() -> None:
+        async with SourceHTTPClient(transport=httpx.MockTransport(respond)) as client:
+            await JobicySource(JobicySourceConfig(), client=client, now=lambda: clock[0]).fetch()
+
+    asyncio.run(run())
+    for minutes in (30, 59):
+        clock[0] = datetime(2026, 12, 9, 12, 0, tzinfo=UTC) + timedelta(minutes=minutes)
+        asyncio.run(run())
+    clock[0] = datetime(2026, 12, 9, 13, 0, tzinfo=UTC)
+    asyncio.run(run())
+
+    assert len(calls) == 2
