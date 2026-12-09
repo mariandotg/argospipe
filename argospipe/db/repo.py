@@ -244,6 +244,55 @@ def save_kit(
     )
 
 
+def strong_matches_without_kit(
+    conn: sqlite3.Connection,
+    profile_version: str,
+    match_prompt_version: str,
+    model: str,
+    provider: str,
+    kit_prompt_version: str,
+    kit_threshold: int,
+) -> list[tuple[JobRecord, MatchResult]]:
+    rows = conn.execute(
+        """
+        SELECT jobs.*, matches.result AS match_result FROM jobs
+        JOIN matches ON matches.fingerprint = jobs.fingerprint
+            AND matches.text_hash = jobs.text_hash
+        WHERE jobs.status = 'open'
+            AND matches.profile_version = ?
+            AND matches.prompt_version = ?
+            AND matches.model = ?
+            AND matches.provider = ?
+            AND matches.score >= ?
+            AND json_extract(matches.result, '$.remote_eligible') != 'no'
+            AND NOT EXISTS (
+                SELECT 1 FROM kits
+                WHERE kits.fingerprint = jobs.fingerprint
+                    AND kits.text_hash = jobs.text_hash
+                    AND kits.profile_version = ?
+                    AND kits.prompt_version = ?
+            )
+        ORDER BY jobs.fingerprint
+        """,
+        (
+            profile_version,
+            match_prompt_version,
+            model,
+            provider,
+            kit_threshold,
+            profile_version,
+            kit_prompt_version,
+        ),
+    ).fetchall()
+    found = []
+    for row in rows:
+        data = dict(row)
+        match = MatchResult.model_validate_json(data.pop("match_result"))
+        job = JobRecord.model_validate({**data, "stack": json.loads(data["stack"])})
+        found.append((job, match))
+    return found
+
+
 def open_jobs_without_match(
     conn: sqlite3.Connection,
     profile_version: str,

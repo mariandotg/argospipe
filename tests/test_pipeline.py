@@ -86,6 +86,7 @@ class FakeProvider:
         fail_for: str | None = None,
         scores: dict[str, int] | None = None,
         ineligible: tuple[str, ...] = (),
+        kit_fail_for: str | None = None,
     ) -> None:
         self.usage = usage or Usage(tokens_in=1000, tokens_out=100)
         self.fail_for = fail_for
@@ -93,6 +94,7 @@ class FakeProvider:
         self.ineligible = ineligible
         self.calls: list[JobRecord] = []
         self.kit_calls: list[JobRecord] = []
+        self.kit_fail_for = kit_fail_for
 
     async def extract_profile(self, cv_text: str) -> tuple[ProfileExtraction, Usage]:
         raise AssertionError("not used")
@@ -115,6 +117,9 @@ class FakeProvider:
         self, profile: CandidateProfile, cv_variants: dict[str, list[str]], job: JobRecord
     ) -> tuple[ApplicationKit, Usage]:
         self.kit_calls.append(job)
+        await asyncio.sleep(0)
+        if job.company == self.kit_fail_for:
+            raise LLMOutputError(Usage(tokens_in=0, tokens_out=0))
         kit = ApplicationKit(
             cv_variant=next(iter(cv_variants)),
             note=f"Note for {job.company}.",
@@ -585,5 +590,32 @@ def test_kit_respects_cost_cap(conn: sqlite3.Connection) -> None:
     result = run(conn, provider, [FakeSource(KIT_JOBS[:2])], config, profile=KIT_PROFILE)
 
     assert len(provider.calls) == 2
+    assert len(provider.kit_calls) == 1
+    assert result.cost_cap_reached is True
+
+
+def test_missing_kit_is_retried_on_next_run_without_rematching(conn: sqlite3.Connection) -> None:
+    first = FakeProvider(scores=KIT_SCORES, kit_fail_for="Acme")
+    run(conn, first, [FakeSource(KIT_JOBS)], profile=KIT_PROFILE)
+
+    second = FakeProvider(scores=KIT_SCORES)
+    result = run(conn, second, [FakeSource(KIT_JOBS)], profile=KIT_PROFILE)
+
+    assert second.calls == []
+    assert [job.company for job in second.kit_calls] == ["Acme"]
+    assert [(m.job.company, m.kit is not None) for m in result.matches] == [("Acme", True)]
+    assert result.matched_count == 0
+
+    third = FakeProvider(scores=KIT_SCORES)
+    run(conn, third, [FakeSource(KIT_JOBS)], profile=KIT_PROFILE)
+    assert third.kit_calls == []
+
+
+def test_concurrent_kits_never_exceed_cost_cap(conn: sqlite3.Connection) -> None:
+    provider = FakeProvider(scores=KIT_SCORES)
+    config = Config(max_cost_per_run_usd=0.0004, match_concurrency=4)
+
+    result = run(conn, provider, [FakeSource(KIT_JOBS[:2])], config, profile=KIT_PROFILE)
+
     assert len(provider.kit_calls) == 1
     assert result.cost_cap_reached is True
