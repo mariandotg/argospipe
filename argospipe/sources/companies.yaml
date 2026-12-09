@@ -46,6 +46,8 @@ companies:
   - {name: Inclusion Cloud, ats: manatal,  slug: inclusioncloud, regions: [latam]}             # 114
   - {name: TrueML,        ats: lever,      slug: trueml,        regions: [latam]}              # 1
   - {name: Emi Labs,      ats: lever,      slug: emilabs,       regions: [latam]}              # 1
+  - {name: Bitso,         ats: bamboohr,   slug: bitso,         regions: [latam]}              # 1 (Software Engineer - Latam & Europe)
+  - {name: Somnio,        ats: recruitee,  slug: somniosoftware, regions: [latam]}             # 9 (remote from LATAM, Argentina listed)
   # --- España ---
   - {name: Celonis,       ats: greenhouse, slug: celonis,       regions: [es]}                 # 236 / 136
   - {name: JetBrains,     ats: greenhouse, slug: jetbrains,     regions: [es]}                 # 70 / 33

@@ -1,0 +1,625 @@
+{
+  "offers": [
+    {
+      "position": 364,
+      "careers_apply_url": "https://somniosoftware.recruitee.com/o/senior-net-developer/c/new",
+      "options_cover_letter": "optional",
+      "locations_question_required": true,
+      "company_name": "Somnio Software",
+      "location_question_visible": true,
+      "state_code": "MO",
+      "requirements": "<h4><span style=\"color:#121317\">What we're looking for</span></h4><p><strong><span style=\"color:#121317\">Must have</span></strong></p><ul><li><p><span style=\"color:#121317\">Solid experience as a .NET developer (C#, .NET / .NET Core), at a senior level.</span></p></li><li><p><span style=\"color:#121317\">Experience building and consuming RESTful APIs.</span></p></li><li><p><span style=\"color:#121317\">Experience with relational databases (SQL Server or similar) and an ORM such as Entity Framework.</span></p></li><li><p><span style=\"color:#121317\">Good knowledge of software design principles, testing and version control with Git.</span></p></li><li><p><span style=\"color:#121317\">Ability to work autonomously in a remote, distributed team.</span></p></li></ul><p><strong><span style=\"color:#121317\">Nice to have</span></strong></p><ul><li><p><span style=\"color:#121317\">Intermediate English (spoken and written), to communicate with the client.</span></p></li><li><p><span style=\"color:#121317\">Experience with cloud platforms (Azure or AWS) and CI/CD pipelines.</span></p></li><li><p><span style=\"color:#121317\">Experience with microservices, messaging or containers (Docker).</span></p><p style=\"min-height: 1.7em;\"></p></li></ul><h4><span style=\"color:#121317\">How we work</span></h4><ul><li><p><span style=\"color:#121317\">100% remote, on a contractor basis.</span></p></li><li><p><span style=\"color:#121317\">40 hrs per week, on going assignement</span></p></li><li><p><span style=\"color:#121317\">Start Date: December 2026</span></p><p style=\"min-height: 1.7em;\"></p></li></ul><p style=\"min-height: 1.7em;\"></p><p style=\"min-height: 1.7em;\"></p><p style=\"min-height: 1.7em;\"></p>",
+      "postal_code": null,
+      "slug": "senior-net-developer",
+      "max_hours": 40,
+      "dynamic_fields": [],
+      "country_code": "UY",
+      "options_cv": "required",
+      "careers_url": "https://somniosoftware.recruitee.com/o/senior-net-developer",
+      "options_phone": "required",
+      "min_hours": 40,
+      "cover_image": null,
+      "sharing_description": "About Somnio Somnio is a software company born in Uruguay, recognized by Google as one of the top 10 Flutter companies in the world, and now on its way to becoming AI-first. We work remotely from diff",
+      "translations": {
+        "en": {
+          "description": "<h4><span style=\"color:#121317\">About Somnio</span></h4><p><span style=\"color:#121317\">Somnio is a software company born in Uruguay, recognized by Google as one of the top 10 Flutter companies in the world, and now on its way to becoming AI-first. We work remotely from different countries across Latin America, driven by one belief: dream big and build as a team.</span></p><p style=\"min-height: 1.7em;\"></p><h4><span style=\"color:#121317\">The opportunity</span></h4><p><span style=\"color:#121317\">We are looking for an experienced and highly skilled Senior Backend Engineer with a solid background in .NET, PostgreSQL, and integration testing to join our dynamic team working on a cutting-edge fintech project.&nbsp;</span></p><p><span style=\"color:#121317\">The ideal candidate will have extensive experience with C#, designing and implementing scalable backend systems, and managing databases. You will have a key role in automating processes like integration tests. This is a flexible project opportunity, with a commitment of </span><strong><span style=\"color:#121317\">40 hours per week</span></strong><span style=\"color:#121317\">. You'll work remotely, as part of a team and in direct contact with the client.</span></p><h4></h4><h4><span style=\"color:#121317\">What you'll do</span></h4><ul><li><p><span style=\"color:#121317\">Design, build and maintain backend services and APIs using .NET.</span></p></li><li><p><span style=\"color:#121317\">Write clean, tested and maintainable code, and take part in code reviews.</span></p></li><li><p><span style=\"color:#121317\">Contribute to technical decisions and the architecture of the solution.</span></p></li><li><p><span style=\"color:#121317\">Troubleshoot and improve the performance and reliability of existing systems.</span></p></li><li><p><span style=\"color:#121317\">Work closely with the team and the client, communicating progress and blockers clearly.</span></p></li></ul><p style=\"min-height: 1.7em;\"></p>",
+          "title": "Senior .NET Developer",
+          "highlight": null,
+          "requirements": "<h4><span style=\"color:#121317\">What we're looking for</span></h4><p><strong><span style=\"color:#121317\">Must have</span></strong></p><ul><li><p><span style=\"color:#121317\">Solid experience as a .NET developer (C#, .NET / .NET Core), at a senior level.</span></p></li><li><p><span style=\"color:#121317\">Experience building and consuming RESTful APIs.</span></p></li><li><p><span style=\"color:#121317\">Experience with relational databases (SQL Server or similar) and an ORM such as Entity Framework.</span></p></li><li><p><span style=\"color:#121317\">Good knowledge of software design principles, testing and version control with Git.</span></p></li><li><p><span style=\"color:#121317\">Ability to work autonomously in a remote, distributed team.</span></p></li></ul><p><strong><span style=\"color:#121317\">Nice to have</span></strong></p><ul><li><p><span style=\"color:#121317\">Intermediate English (spoken and written), to communicate with the client.</span></p></li><li><p><span style=\"color:#121317\">Experience with cloud platforms (Azure or AWS) and CI/CD pipelines.</span></p></li><li><p><span style=\"color:#121317\">Experience with microservices, messaging or containers (Docker).</span></p><p style=\"min-height: 1.7em;\"></p></li></ul><h4><span style=\"color:#121317\">How we work</span></h4><ul><li><p><span style=\"color:#121317\">100% remote, on a contractor basis.</span></p></li><li><p><span style=\"color:#121317\">40 hrs per week, on going assignement</span></p></li><li><p><span style=\"color:#121317\">Start Date: December 2026</span></p><p style=\"min-height: 1.7em;\"></p></li></ul><p style=\"min-height: 1.7em;\"></p><p style=\"min-height: 1.7em;\"></p><p style=\"min-height: 1.7em;\"></p>",
+          "sharing_image": null,
+          "locations_question": "What is your preferred work location?",
+          "sharing_description": "About Somnio Somnio is a software company born in Uruguay, recognized by Google as one of the top 10 Flutter companies in the world, and now on its way to becoming AI-first. We work remotely from diff",
+          "sharing_title": "Senior .NET Developer"
+        }
+      },
+      "employment_type_code": "contract",
+      "country": "Uruguay",
+      "open_questions": [
+        {
+          "id": 4466820,
+          "position": 1,
+          "options": {},
+          "required": true,
+          "body": "Are you currently based in LATAM?",
+          "kind": "boolean",
+          "translations": {
+            "en": {
+              "body": "Are you currently based in LATAM?"
+            }
+          },
+          "open_question_options": []
+        },
+        {
+          "id": 4466821,
+          "position": 2,
+          "options": {},
+          "required": false,
+          "body": "If you're currently based in LATAM, please share your current city and country (e.g.: Montevideo, Uruguay):",
+          "kind": "string",
+          "translations": {
+            "en": {
+              "body": "If you're currently based in LATAM, please share your current city and country (e.g.: Montevideo, Uruguay):"
+            }
+          },
+          "open_question_options": []
+        },
+        {
+          "id": 4466818,
+          "position": 3,
+          "options": {},
+          "required": true,
+          "body": "How would you rate your current English level?",
+          "kind": "single_choice",
+          "translations": {
+            "en": {
+              "body": "How would you rate your current English level?"
+            }
+          },
+          "open_question_options": [
+            {
+              "id": 6881542,
+              "position": 0,
+              "body": "A2 - Elementary",
+              "translations": {
+                "en": {
+                  "body": "A2 - Elementary"
+                }
+              }
+            },
+            {
+              "id": 6881543,
+              "position": 1,
+              "body": "B1 - Intermediate",
+              "translations": {
+                "en": {
+                  "body": "B1 - Intermediate"
+                }
+              }
+            },
+            {
+              "id": 6881544,
+              "position": 2,
+              "body": "B2 - Upper-intermediate",
+              "translations": {
+                "en": {
+                  "body": "B2 - Upper-intermediate"
+                }
+              }
+            },
+            {
+              "id": 6881545,
+              "position": 3,
+              "body": "C1 - Advanced",
+              "translations": {
+                "en": {
+                  "body": "C1 - Advanced"
+                }
+              }
+            },
+            {
+              "id": 6881546,
+              "position": 4,
+              "body": "C2 - Bilingual",
+              "translations": {
+                "en": {
+                  "body": "C2 - Bilingual"
+                }
+              }
+            },
+            {
+              "id": 6881547,
+              "position": 5,
+              "body": "Native Speaker",
+              "translations": {
+                "en": {
+                  "body": "Native Speaker"
+                }
+              }
+            }
+          ]
+        },
+        {
+          "id": 4466694,
+          "position": 4,
+          "options": {
+            "currency": "USD"
+          },
+          "required": true,
+          "body": "What is your expected monthly salary / hourly rate for this role?",
+          "kind": "salary",
+          "translations": {
+            "en": {
+              "body": "What is your expected monthly salary / hourly rate for this role?"
+            }
+          },
+          "open_question_options": []
+        },
+        {
+          "id": 4466819,
+          "position": 5,
+          "options": {},
+          "required": true,
+          "body": "What is your availability to start in a new role?",
+          "kind": "string",
+          "translations": {
+            "en": {
+              "body": "What is your availability to start in a new role?"
+            }
+          },
+          "open_question_options": []
+        }
+      ],
+      "experience_code": "experienced",
+      "locations_question_type": "multiple_choice",
+      "sharing_title": "Senior .NET Developer",
+      "locations": [
+        {
+          "id": 306275,
+          "name": "Remote from LATAM",
+          "state": "Montevideo",
+          "country": "Uruguay",
+          "city": "Montevideo",
+          "translations": {
+            "en": {
+              "name": "Remote from LATAM",
+              "city": "Montevideo",
+              "postal_code": null,
+              "street": null,
+              "note": null
+            }
+          },
+          "country_code": "UY",
+          "state_code": "MO",
+          "postal_code": null,
+          "street": null,
+          "note": null
+        },
+        {
+          "id": 263591,
+          "name": "Argentina",
+          "state": "Buenos Aires",
+          "country": "Argentina",
+          "city": "Buenos Aires",
+          "translations": {
+            "en": {
+              "name": "Argentina",
+              "city": "Buenos Aires",
+              "postal_code": null,
+              "street": null,
+              "note": null
+            }
+          },
+          "country_code": "AR",
+          "state_code": "B",
+          "postal_code": null,
+          "street": null,
+          "note": null
+        },
+        {
+          "id": 201451,
+          "name": "Colombia",
+          "state": "Distrito Capital de Bogotá",
+          "country": "Colombia",
+          "city": "Bogotá",
+          "translations": {
+            "en": {
+              "name": "Colombia",
+              "city": "Bogotá",
+              "postal_code": null,
+              "street": null,
+              "note": null
+            }
+          },
+          "country_code": "CO",
+          "state_code": "DC",
+          "postal_code": null,
+          "street": null,
+          "note": null
+        }
+      ],
+      "category_code": "information_technology",
+      "department": "Tecnología",
+      "updated_at": "2026-11-26 20:35:47 UTC",
+      "title": "Senior .NET Developer",
+      "salary": {
+        "max": null,
+        "min": null,
+        "period": "hour",
+        "currency": "USD"
+      },
+      "options_salutation": "off",
+      "location": "Remote job",
+      "description": "<h4><span style=\"color:#121317\">About Somnio</span></h4><p><span style=\"color:#121317\">Somnio is a software company born in Uruguay, recognized by Google as one of the top 10 Flutter companies in the world, and now on its way to becoming AI-first. We work remotely from different countries across Latin America, driven by one belief: dream big and build as a team.</span></p><p style=\"min-height: 1.7em;\"></p><h4><span style=\"color:#121317\">The opportunity</span></h4><p><span style=\"color:#121317\">We are looking for an experienced and highly skilled Senior Backend Engineer with a solid background in .NET, PostgreSQL, and integration testing to join our dynamic team working on a cutting-edge fintech project.&nbsp;</span></p><p><span style=\"color:#121317\">The ideal candidate will have extensive experience with C#, designing and implementing scalable backend systems, and managing databases. You will have a key role in automating processes like integration tests. This is a flexible project opportunity, with a commitment of </span><strong><span style=\"color:#121317\">40 hours per week</span></strong><span style=\"color:#121317\">. You'll work remotely, as part of a team and in direct contact with the client.</span></p><h4></h4><h4><span style=\"color:#121317\">What you'll do</span></h4><ul><li><p><span style=\"color:#121317\">Design, build and maintain backend services and APIs using .NET.</span></p></li><li><p><span style=\"color:#121317\">Write clean, tested and maintainable code, and take part in code reviews.</span></p></li><li><p><span style=\"color:#121317\">Contribute to technical decisions and the architecture of the solution.</span></p></li><li><p><span style=\"color:#121317\">Troubleshoot and improve the performance and reliability of existing systems.</span></p></li><li><p><span style=\"color:#121317\">Work closely with the team and the client, communicating progress and blockers clearly.</span></p></li></ul><p style=\"min-height: 1.7em;\"></p>",
+      "locations_question": "What is your preferred work location?",
+      "city": "Montevideo",
+      "remote": true,
+      "tags": [
+        "Req: Pipeline"
+      ],
+      "sharing_image": null,
+      "id": 2842887,
+      "education_code": "professional",
+      "hybrid": false,
+      "highlight": null,
+      "min_hours_per_week": "40",
+      "max_hours_per_week": "40",
+      "on_site": false,
+      "close_at": null,
+      "state_name": "Montevideo",
+      "guid": "vytlo",
+      "mailbox_email": "job.vytlo@somniosoftware.recruitee.com",
+      "created_at": "2026-11-26 20:29:14 UTC",
+      "status": "published",
+      "options_photo": "off",
+      "published_at": "2026-11-26 20:35:47 UTC",
+      "options_title": "off"
+    },
+    {
+      "position": 361,
+      "careers_apply_url": "https://somniosoftware.recruitee.com/o/community-lead/c/new",
+      "options_cover_letter": "off",
+      "locations_question_required": true,
+      "company_name": "Somnio Software",
+      "location_question_visible": false,
+      "state_code": "MO",
+      "requirements": null,
+      "postal_code": null,
+      "slug": "community-lead",
+      "max_hours": null,
+      "dynamic_fields": [],
+      "country_code": "UY",
+      "options_cv": "required",
+      "careers_url": "https://somniosoftware.recruitee.com/o/community-lead",
+      "options_phone": "required",
+      "min_hours": null,
+      "cover_image": null,
+      "sharing_description": "About Somnio Somnio is a product engineering agency. Flutter is our core expertise, and we build digital products for companies mostly in the US, and also in LATAM and Europe. Fintech is our main indu",
+      "translations": {
+        "en": {
+          "description": "<p><strong><span style=\"color:#000000\">About Somnio<br></span></strong><span style=\"color:#000000\">Somnio is a product engineering agency. Flutter is our core expertise, and we build digital products for companies mostly in the US, and also in LATAM and Europe. Fintech is our main industry, and we work across many others.</span></p><p style=\"min-height: 1.7em;\"></p><p><strong><span style=\"color:#000000\">About Ronda<br></span></strong><span style=\"color:#000000\">Ronda is a gym in Montevideo. It needs someone who is there, sees what happens every day, and turns it into content and community.</span></p><p style=\"min-height: 1.7em;\"></p><p><strong><span style=\"color:#000000\">The role<br></span></strong><span style=\"color:#000000\"> You’ll split your week between two very different worlds. At Somnio, you lead our social and community work: you bring the ideas, create the content and grow our presence in the communities where our buyers and partners are. On top of that, you run our events and dinners and support our prospecting, so everything you do turns into conversations with potential clients and, at the end of the day, leads. At Ronda, you’re on site: you come up with the ideas and the content strategy, film, post, run paid campaigns and build a community around the gym.</span></p><p style=\"min-height: 1.7em;\"></p><p><strong><span style=\"color:#000000\">What you’ll own at Somnio</span></strong></p><ul><li><p><span style=\"color:#000000\">Social: Somnio’s channels and our C-level profiles. You bring the ideas, produce and publish within the strategy set by the Head of Growth, with content designed to reach the communities where our buyers and partners are.</span></p></li><li><p><span style=\"color:#000000\">Community: the tech and Flutter community, meetups and groups where our buyers and partners spend time.</span></p></li><li><p><span style=\"color:#000000\">New channels: small tests with a clear deadline and goal, so we keep what works and drop what doesn’t.</span></p></li><li><p><span style=\"color:#000000\">Trends and tools: you keep an eye on trends, tools and competitors, and bring proposals we can act on.</span></p></li><li><p><span style=\"color:#000000\">Events and dinners: our own dinners in Miami and Montevideo, tech weeks and marketing events. You build guest lists from our target accounts, shape the format and agenda, and follow up with every attendee until there’s a next step.</span></p></li><li><p><span style=\"color:#000000\">Prospecting support: you work with our Lead Gen to give each campaign a reason to reach out, like an invitation to a dinner, an event or a new piece of content.</span></p><p style=\"min-height: 1.7em;\"></p></li></ul><p><strong><span style=\"color:#000000\">What you’ll own at Ronda</span></strong></p><ul><li><p><span style=\"color:#000000\">Being at the gym every week, on the floor with members and coaches.</span></p></li><li><p><span style=\"color:#000000\">Content strategy and social ideas: what to post, in which format and how often, with content designed to reach new communities and bring them into the gym.</span></p></li><li><p><span style=\"color:#000000\">Paid social: you plan, launch and optimize Ronda’s campaigns.</span></p></li><li><p><span style=\"color:#000000\">Filming, editing and posting: reels, stories, behind the scenes, members and coaches.</span></p></li><li><p><span style=\"color:#000000\">Building a community of members who show up, take part and bring friends.</span></p><p style=\"min-height: 1.7em;\"></p></li></ul><p><strong><span style=\"color:#000000\">What we’re looking for</span></strong></p><ul><li><p><span style=\"color:#000000\">3 to 5 years in social media, community, events or growth marketing.</span></p></li><li><p><span style=\"color:#000000\">Experience building content strategies and social calendars from scratch.</span></p></li><li><p><span style=\"color:#000000\">Experience running paid social campaigns.</span></p></li><li><p><span style=\"color:#000000\">Experience organizing events that bring the right people into the room, and following up until there’s a meeting.</span></p></li><li><p><span style=\"color:#000000\">Experience working close to sales: outbound campaigns, CRM (HubSpot is a plus) and lead follow-up.</span></p></li><li><p><span style=\"color:#000000\">You create content end to end: idea, script, filming, editing, design and publishing. You’re comfortable in front of the camera and behind it, and you’ll get down on the floor to get the shot.</span></p></li><li><p><span style=\"color:#000000\">Fluent English, written and spoken, and native Spanish.</span></p></li><li><p><span style=\"color:#000000\">You use AI tools in your daily work.</span></p></li><li><p><span style=\"color:#000000\">Very proactive and deeply curious: you spot an opportunity and move on it before anyone asks, and you’re always looking at what others are doing to bring new ideas.</span></p><p style=\"min-height: 1.7em;\"></p></li></ul><p><strong><span style=\"color:#000000\">Nice to have</span></strong></p><ul><li><p><span style=\"color:#000000\">Experience in B2B tech, software agencies or nearshore companies.</span></p></li><li><p><span style=\"color:#000000\">Content for fitness, wellness or lifestyle brands.</span></p></li><li><p><span style=\"color:#000000\">A network in Montevideo’s tech and startup scene.</span></p></li></ul><p style=\"min-height: 1.7em;\"></p><p><strong><span style=\"color:#000000\">How we work<br></span></strong><span style=\"color:#000000\"> You’ll report to Somnio’s Head of Growth and work directly with Ronda’s founders. Your time is split 50/50 between Somnio and Ronda. Ronda’s work happens on site at the gym, and Somnio’s includes in-person events and dinners.</span></p><p><br></p>",
+          "title": "Community Lead",
+          "highlight": "<p style=\"min-height: 1.7em;\"></p><p style=\"min-height: 1.7em;\"></p>",
+          "requirements": null,
+          "sharing_image": null,
+          "locations_question": "What is your preferred work location?",
+          "sharing_description": "About Somnio Somnio is a product engineering agency. Flutter is our core expertise, and we build digital products for companies mostly in the US, and also in LATAM and Europe. Fintech is our main indu",
+          "sharing_title": "Community Lead"
+        },
+        "es": {
+          "description": "<p><strong><span style=\"color:#000000\">About Somnio<br></span></strong><span style=\"color:#000000\">Somnio is a product engineering agency. Flutter is our core expertise, and we build digital products for companies mostly in the US, and also in LATAM and Europe. Fintech is our main industry, and we work across many others.</span></p><p style=\"min-height: 1.7em;\"></p><p><strong><span style=\"color:#000000\">About Ronda<br></span></strong><span style=\"color:#000000\">Ronda is a gym in Montevideo. It needs someone who is there, sees what happens every day, and turns it into content and community.</span></p><p style=\"min-height: 1.7em;\"></p><p><strong><span style=\"color:#000000\">The role<br></span></strong><span style=\"color:#000000\"> You’ll split your week between two very different worlds. At Somnio, you lead our social and community work: you bring the ideas, create the content and grow our presence in the communities where our buyers and partners are. On top of that, you run our events and dinners and support our prospecting, so everything you do turns into conversations with potential clients and, at the end of the day, leads. At Ronda, you’re on site: you come up with the ideas and the content strategy, film, post, run paid campaigns and build a community around the gym.</span></p><p style=\"min-height: 1.7em;\"></p><p><strong><span style=\"color:#000000\">What you’ll own at Somnio</span></strong></p><ul><li><p><span style=\"color:#000000\">Social: Somnio’s channels and our C-level profiles. You bring the ideas, produce and publish within the strategy set by the Head of Growth, with content designed to reach the communities where our buyers and partners are.</span></p></li><li><p><span style=\"color:#000000\">Community: the tech and Flutter community, meetups and groups where our buyers and partners spend time.</span></p></li><li><p><span style=\"color:#000000\">New channels: small tests with a clear deadline and goal, so we keep what works and drop what doesn’t.</span></p></li><li><p><span style=\"color:#000000\">Trends and tools: you keep an eye on trends, tools and competitors, and bring proposals we can act on.</span></p></li><li><p><span style=\"color:#000000\">Events and dinners: our own dinners in Miami and Montevideo, tech weeks and marketing events. You build guest lists from our target accounts, shape the format and agenda, and follow up with every attendee until there’s a next step.</span></p></li><li><p><span style=\"color:#000000\">Prospecting support: you work with our Lead Gen to give each campaign a reason to reach out, like an invitation to a dinner, an event or a new piece of content.</span></p><p style=\"min-height: 1.7em;\"></p></li></ul><p><strong><span style=\"color:#000000\">What you’ll own at Ronda</span></strong></p><ul><li><p><span style=\"color:#000000\">Being at the gym every week, on the floor with members and coaches.</span></p></li><li><p><span style=\"color:#000000\">Content strategy and social ideas: what to post, in which format and how often, with content designed to reach new communities and bring them into the gym.</span></p></li><li><p><span style=\"color:#000000\">Paid social: you plan, launch and optimize Ronda’s campaigns.</span></p></li><li><p><span style=\"color:#000000\">Filming, editing and posting: reels, stories, behind the scenes, members and coaches.</span></p></li><li><p><span style=\"color:#000000\">Building a community of members who show up, take part and bring friends.</span></p><p style=\"min-height: 1.7em;\"></p></li></ul><p><strong><span style=\"color:#000000\">What we’re looking for</span></strong></p><ul><li><p><span style=\"color:#000000\">3 to 5 years in social media, community, events or growth marketing.</span></p></li><li><p><span style=\"color:#000000\">Experience building content strategies and social calendars from scratch.</span></p></li><li><p><span style=\"color:#000000\">Experience running paid social campaigns.</span></p></li><li><p><span style=\"color:#000000\">Experience organizing events that bring the right people into the room, and following up until there’s a meeting.</span></p></li><li><p><span style=\"color:#000000\">Experience working close to sales: outbound campaigns, CRM (HubSpot is a plus) and lead follow-up.</span></p></li><li><p><span style=\"color:#000000\">You create content end to end: idea, script, filming, editing, design and publishing. You’re comfortable in front of the camera and behind it, and you’ll get down on the floor to get the shot.</span></p></li><li><p><span style=\"color:#000000\">Fluent English, written and spoken, and native Spanish.</span></p></li><li><p><span style=\"color:#000000\">You use AI tools in your daily work.</span></p></li><li><p><span style=\"color:#000000\">Very proactive and deeply curious: you spot an opportunity and move on it before anyone asks, and you’re always looking at what others are doing to bring new ideas.</span></p><p style=\"min-height: 1.7em;\"></p></li></ul><p><strong><span style=\"color:#000000\">Nice to have</span></strong></p><ul><li><p><span style=\"color:#000000\">Experience in B2B tech, software agencies or nearshore companies.</span></p></li><li><p><span style=\"color:#000000\">Content for fitness, wellness or lifestyle brands.</span></p></li><li><p><span style=\"color:#000000\">A network in Montevideo’s tech and startup scene.</span></p></li></ul><p style=\"min-height: 1.7em;\"></p><p><strong><span style=\"color:#000000\">How we work<br></span></strong><span style=\"color:#000000\"> You’ll report to Somnio’s Head of Growth and work directly with Ronda’s founders. Your time is split 50/50 between Somnio and Ronda. Ronda’s work happens on site at the gym, and Somnio’s includes in-person events and dinners.</span></p><p><br></p>",
+          "title": "Community Lead",
+          "highlight": "<p style=\"min-height: 1.7em;\"></p><p style=\"min-height: 1.7em;\"></p>",
+          "requirements": null,
+          "sharing_image": null,
+          "locations_question": "What is your preferred work location?",
+          "sharing_description": "About Somnio Somnio is a product engineering agency. Flutter is our core expertise, and we build digital products for companies mostly in the US, and also in LATAM and Europe. Fintech is our main indu",
+          "sharing_title": "Community Lead"
+        }
+      },
+      "employment_type_code": "fulltime_permanent",
+      "country": "Uruguay",
+      "open_questions": [],
+      "experience_code": "entry_level",
+      "locations_question_type": "multiple_choice",
+      "sharing_title": "Community Lead",
+      "locations": [
+        {
+          "id": 198696,
+          "name": "Montevideo",
+          "state": "Montevideo",
+          "country": "Uruguay",
+          "city": "Montevideo",
+          "translations": {
+            "en": {
+              "name": "Montevideo",
+              "city": "Montevideo",
+              "postal_code": null,
+              "street": null,
+              "note": null
+            },
+            "es": {
+              "name": "Argentina",
+              "city": "Buenos Aires",
+              "postal_code": null,
+              "street": null,
+              "note": null
+            }
+          },
+          "country_code": "UY",
+          "state_code": "MO",
+          "postal_code": null,
+          "street": null,
+          "note": null
+        }
+      ],
+      "category_code": "marketing_pr",
+      "department": "Marketing & Communications",
+      "updated_at": "2026-11-19 17:17:14 UTC",
+      "title": "Community Lead",
+      "salary": {
+        "max": null,
+        "min": null,
+        "period": "hour",
+        "currency": "USD"
+      },
+      "options_salutation": "off",
+      "location": "Montevideo, Montevideo, Uruguay",
+      "description": "<p><strong><span style=\"color:#000000\">About Somnio<br></span></strong><span style=\"color:#000000\">Somnio is a product engineering agency. Flutter is our core expertise, and we build digital products for companies mostly in the US, and also in LATAM and Europe. Fintech is our main industry, and we work across many others.</span></p><p style=\"min-height: 1.7em;\"></p><p><strong><span style=\"color:#000000\">About Ronda<br></span></strong><span style=\"color:#000000\">Ronda is a gym in Montevideo. It needs someone who is there, sees what happens every day, and turns it into content and community.</span></p><p style=\"min-height: 1.7em;\"></p><p><strong><span style=\"color:#000000\">The role<br></span></strong><span style=\"color:#000000\"> You’ll split your week between two very different worlds. At Somnio, you lead our social and community work: you bring the ideas, create the content and grow our presence in the communities where our buyers and partners are. On top of that, you run our events and dinners and support our prospecting, so everything you do turns into conversations with potential clients and, at the end of the day, leads. At Ronda, you’re on site: you come up with the ideas and the content strategy, film, post, run paid campaigns and build a community around the gym.</span></p><p style=\"min-height: 1.7em;\"></p><p><strong><span style=\"color:#000000\">What you’ll own at Somnio</span></strong></p><ul><li><p><span style=\"color:#000000\">Social: Somnio’s channels and our C-level profiles. You bring the ideas, produce and publish within the strategy set by the Head of Growth, with content designed to reach the communities where our buyers and partners are.</span></p></li><li><p><span style=\"color:#000000\">Community: the tech and Flutter community, meetups and groups where our buyers and partners spend time.</span></p></li><li><p><span style=\"color:#000000\">New channels: small tests with a clear deadline and goal, so we keep what works and drop what doesn’t.</span></p></li><li><p><span style=\"color:#000000\">Trends and tools: you keep an eye on trends, tools and competitors, and bring proposals we can act on.</span></p></li><li><p><span style=\"color:#000000\">Events and dinners: our own dinners in Miami and Montevideo, tech weeks and marketing events. You build guest lists from our target accounts, shape the format and agenda, and follow up with every attendee until there’s a next step.</span></p></li><li><p><span style=\"color:#000000\">Prospecting support: you work with our Lead Gen to give each campaign a reason to reach out, like an invitation to a dinner, an event or a new piece of content.</span></p><p style=\"min-height: 1.7em;\"></p></li></ul><p><strong><span style=\"color:#000000\">What you’ll own at Ronda</span></strong></p><ul><li><p><span style=\"color:#000000\">Being at the gym every week, on the floor with members and coaches.</span></p></li><li><p><span style=\"color:#000000\">Content strategy and social ideas: what to post, in which format and how often, with content designed to reach new communities and bring them into the gym.</span></p></li><li><p><span style=\"color:#000000\">Paid social: you plan, launch and optimize Ronda’s campaigns.</span></p></li><li><p><span style=\"color:#000000\">Filming, editing and posting: reels, stories, behind the scenes, members and coaches.</span></p></li><li><p><span style=\"color:#000000\">Building a community of members who show up, take part and bring friends.</span></p><p style=\"min-height: 1.7em;\"></p></li></ul><p><strong><span style=\"color:#000000\">What we’re looking for</span></strong></p><ul><li><p><span style=\"color:#000000\">3 to 5 years in social media, community, events or growth marketing.</span></p></li><li><p><span style=\"color:#000000\">Experience building content strategies and social calendars from scratch.</span></p></li><li><p><span style=\"color:#000000\">Experience running paid social campaigns.</span></p></li><li><p><span style=\"color:#000000\">Experience organizing events that bring the right people into the room, and following up until there’s a meeting.</span></p></li><li><p><span style=\"color:#000000\">Experience working close to sales: outbound campaigns, CRM (HubSpot is a plus) and lead follow-up.</span></p></li><li><p><span style=\"color:#000000\">You create content end to end: idea, script, filming, editing, design and publishing. You’re comfortable in front of the camera and behind it, and you’ll get down on the floor to get the shot.</span></p></li><li><p><span style=\"color:#000000\">Fluent English, written and spoken, and native Spanish.</span></p></li><li><p><span style=\"color:#000000\">You use AI tools in your daily work.</span></p></li><li><p><span style=\"color:#000000\">Very proactive and deeply curious: you spot an opportunity and move on it before anyone asks, and you’re always looking at what others are doing to bring new ideas.</span></p><p style=\"min-height: 1.7em;\"></p></li></ul><p><strong><span style=\"color:#000000\">Nice to have</span></strong></p><ul><li><p><span style=\"color:#000000\">Experience in B2B tech, software agencies or nearshore companies.</span></p></li><li><p><span style=\"color:#000000\">Content for fitness, wellness or lifestyle brands.</span></p></li><li><p><span style=\"color:#000000\">A network in Montevideo’s tech and startup scene.</span></p></li></ul><p style=\"min-height: 1.7em;\"></p><p><strong><span style=\"color:#000000\">How we work<br></span></strong><span style=\"color:#000000\"> You’ll report to Somnio’s Head of Growth and work directly with Ronda’s founders. Your time is split 50/50 between Somnio and Ronda. Ronda’s work happens on site at the gym, and Somnio’s includes in-person events and dinners.</span></p><p><br></p>",
+      "locations_question": "What is your preferred work location?",
+      "city": "Montevideo",
+      "remote": false,
+      "tags": [
+        "Req: Standard"
+      ],
+      "sharing_image": null,
+      "id": 2822436,
+      "education_code": "professional",
+      "hybrid": false,
+      "highlight": "<p style=\"min-height: 1.7em;\"></p><p style=\"min-height: 1.7em;\"></p>",
+      "min_hours_per_week": null,
+      "max_hours_per_week": null,
+      "on_site": true,
+      "close_at": null,
+      "state_name": "Montevideo",
+      "guid": "l1mf7",
+      "mailbox_email": "job.l1mf7@somniosoftware.recruitee.com",
+      "created_at": "2026-11-10 12:43:46 UTC",
+      "status": "published",
+      "options_photo": "off",
+      "published_at": "2026-11-10 12:49:24 UTC",
+      "options_title": "off"
+    },
+    {
+      "position": 358,
+      "careers_apply_url": "https://somniosoftware.recruitee.com/o/technical-leader/c/new",
+      "options_cover_letter": "optional",
+      "locations_question_required": true,
+      "company_name": "Somnio Software",
+      "location_question_visible": false,
+      "state_code": "MO",
+      "requirements": "<p><strong>What we’re looking for</strong></p><ul><li><p>7+ years of experience in software development, and 3+ leading technical teams.</p></li><li><p>Strong experience with <strong>Flutter or </strong><a rel=\"noopener\" target=\"_blank\" href=\"http://Next.js\">Next.js</a><strong> and React.</strong></p></li><li><p>Experience with <strong>Python</strong> for backend work.</p></li><li><p>Experience designing architectures that scale and making technical trade-offs.</p></li><li><p>Experience as the technical counterpart of a client or stakeholders.</p></li><li><p>Clear communication, both with the team and with the client.</p></li></ul><p><strong>Nice to have</strong></p><ul><li><p>Experience with both mobile and web.</p></li><li><p>Cloud experience (AWS, GCP or Azure).</p></li><li><p>Experience in a software factory or consultancy.</p></li><li><p>Experience building products with LLMs or AI features.</p><p style=\"min-height: 1.7em;\"></p></li></ul><p><strong>How we work</strong></p><p>We’re 100% remote. Our projects are global and involve direct contact with clients, which is why we look for an English level of B2 or higher, and some clients require C1 as a minimum. We work on a contractor basis.</p><p>This is a flexible project opportunity, with models from 20 to 40 hours a week.</p><p style=\"min-height: 1.7em;\"></p><p style=\"min-height: 1.7em;\"></p>",
+      "postal_code": null,
+      "slug": "technical-leader",
+      "max_hours": 40,
+      "dynamic_fields": [],
+      "country_code": "UY",
+      "options_cv": "required",
+      "careers_url": "https://somniosoftware.recruitee.com/o/technical-leader",
+      "options_phone": "required",
+      "min_hours": 20,
+      "cover_image": null,
+      "sharing_description": "About Somnio Somnio is a software company born in Uruguay, recognized by Google as one of the top 10 Flutter companies in the world, and now on its way to becoming AI-first. We work remotely from diff",
+      "translations": {
+        "en": {
+          "description": "<p><strong>About Somnio</strong></p><p>Somnio is a software company born in Uruguay, recognized by Google as one of the top 10 Flutter companies in the world, and now on its way to becoming AI-first. We work remotely from different countries across Latin America, driven by one belief: dream big and build as a team.<br></p><p><strong>About the role</strong></p><p>We’re looking for a <strong>Technical Leader</strong> to guide a development team building products for our clients. You’ll own the technical direction of the project, with a strong background in <strong>Flutter for mobile or </strong><a rel=\"noopener\" target=\"_blank\" href=\"http://Next.js\">Next.js</a><strong> and React for web</strong>, and <strong>Python</strong> on the backend. You’ll stay hands-on while helping the team grow.<br></p><p><strong>What you’ll do</strong></p><ul><li><p>Define the architecture and technical direction of the project, and make sure the team follows it.</p></li><li><p>Lead the team day to day: plan the work, unblock people and review code.</p></li><li><p>Stay hands-on in the code.</p></li><li><p>Be the technical point of contact for the client: estimate, raise risks and propose solutions.</p></li><li><p>Set and keep quality standards: testing, code reviews, CI/CD and documentation.</p></li><li><p>Mentor engineers and help them grow.</p></li><li><p>Bring AI into the team’s workflow to deliver faster and with better quality.<br></p></li></ul><p style=\"min-height: 1.7em;\"></p>",
+          "title": "Technical Leader",
+          "highlight": null,
+          "requirements": "<p><strong>What we’re looking for</strong></p><ul><li><p>7+ years of experience in software development, and 3+ leading technical teams.</p></li><li><p>Strong experience with <strong>Flutter or </strong><a rel=\"noopener\" target=\"_blank\" href=\"http://Next.js\">Next.js</a><strong> and React.</strong></p></li><li><p>Experience with <strong>Python</strong> for backend work.</p></li><li><p>Experience designing architectures that scale and making technical trade-offs.</p></li><li><p>Experience as the technical counterpart of a client or stakeholders.</p></li><li><p>Clear communication, both with the team and with the client.</p></li></ul><p><strong>Nice to have</strong></p><ul><li><p>Experience with both mobile and web.</p></li><li><p>Cloud experience (AWS, GCP or Azure).</p></li><li><p>Experience in a software factory or consultancy.</p></li><li><p>Experience building products with LLMs or AI features.</p><p style=\"min-height: 1.7em;\"></p></li></ul><p><strong>How we work</strong></p><p>We’re 100% remote. Our projects are global and involve direct contact with clients, which is why we look for an English level of B2 or higher, and some clients require C1 as a minimum. We work on a contractor basis.</p><p>This is a flexible project opportunity, with models from 20 to 40 hours a week.</p><p style=\"min-height: 1.7em;\"></p><p style=\"min-height: 1.7em;\"></p>",
+          "sharing_image": null,
+          "locations_question": "What is your preferred work location?",
+          "sharing_description": "About Somnio Somnio is a software company born in Uruguay, recognized by Google as one of the top 10 Flutter companies in the world, and now on its way to becoming AI-first. We work remotely from diff",
+          "sharing_title": "Technical Leader"
+        }
+      },
+      "employment_type_code": "contract",
+      "country": "Uruguay",
+      "open_questions": [
+        {
+          "id": 4482337,
+          "position": 1,
+          "options": {},
+          "required": true,
+          "body": "Are you currently based in LATAM?",
+          "kind": "boolean",
+          "translations": {
+            "en": {
+              "body": "Are you currently based in LATAM?"
+            }
+          },
+          "open_question_options": []
+        },
+        {
+          "id": 4482338,
+          "position": 2,
+          "options": {},
+          "required": false,
+          "body": "If you're currently based in LATAM, please share your current city and country (e.g.: Montevideo, Uruguay):",
+          "kind": "string",
+          "translations": {
+            "en": {
+              "body": "If you're currently based in LATAM, please share your current city and country (e.g.: Montevideo, Uruguay):"
+            }
+          },
+          "open_question_options": []
+        },
+        {
+          "id": 4482339,
+          "position": 3,
+          "options": {},
+          "required": true,
+          "body": "How would you rate your current English level?",
+          "kind": "single_choice",
+          "translations": {
+            "en": {
+              "body": "How would you rate your current English level?"
+            }
+          },
+          "open_question_options": [
+            {
+              "id": 6907626,
+              "position": 0,
+              "body": "A2 - Elementary",
+              "translations": {
+                "en": {
+                  "body": "A2 - Elementary"
+                }
+              }
+            },
+            {
+              "id": 6907627,
+              "position": 1,
+              "body": "B1 - Intermediate",
+              "translations": {
+                "en": {
+                  "body": "B1 - Intermediate"
+                }
+              }
+            },
+            {
+              "id": 6907628,
+              "position": 2,
+              "body": "B2 - Upper-intermediate",
+              "translations": {
+                "en": {
+                  "body": "B2 - Upper-intermediate"
+                }
+              }
+            },
+            {
+              "id": 6907629,
+              "position": 3,
+              "body": "C1 - Advanced",
+              "translations": {
+                "en": {
+                  "body": "C1 - Advanced"
+                }
+              }
+            },
+            {
+              "id": 6907630,
+              "position": 4,
+              "body": "C2 - Bilingual",
+              "translations": {
+                "en": {
+                  "body": "C2 - Bilingual"
+                }
+              }
+            },
+            {
+              "id": 6907631,
+              "position": 5,
+              "body": "Native Speaker",
+              "translations": {
+                "en": {
+                  "body": "Native Speaker"
+                }
+              }
+            }
+          ]
+        },
+        {
+          "id": 4482340,
+          "position": 4,
+          "options": {
+            "currency": "USD"
+          },
+          "required": true,
+          "body": "What is your expected monthly salary / hourly rate for this role?",
+          "kind": "salary",
+          "translations": {
+            "en": {
+              "body": "What is your expected monthly salary / hourly rate for this role?"
+            }
+          },
+          "open_question_options": []
+        },
+        {
+          "id": 4482341,
+          "position": 5,
+          "options": {},
+          "required": true,
+          "body": "What is your availability to start in a new role?",
+          "kind": "string",
+          "translations": {
+            "en": {
+              "body": "What is your availability to start in a new role?"
+            }
+          },
+          "open_question_options": []
+        }
+      ],
+      "experience_code": "experienced",
+      "locations_question_type": "multiple_choice",
+      "sharing_title": "Technical Leader",
+      "locations": [
+        {
+          "id": 306275,
+          "name": "Remote from LATAM",
+          "state": "Montevideo",
+          "country": "Uruguay",
+          "city": "Montevideo",
+          "translations": {
+            "en": {
+              "name": "Remote from LATAM",
+              "city": "Montevideo",
+              "postal_code": null,
+              "street": null,
+              "note": null
+            }
+          },
+          "country_code": "UY",
+          "state_code": "MO",
+          "postal_code": null,
+          "street": null,
+          "note": null
+        }
+      ],
+      "category_code": "information_technology",
+      "department": "Tecnología",
+      "updated_at": "2026-11-03 22:20:09 UTC",
+      "title": "Technical Leader",
+      "salary": {
+        "max": null,
+        "min": null,
+        "period": null,
+        "currency": null
+      },
+      "options_salutation": "off",
+      "location": "Remote job",
+      "description": "<p><strong>About Somnio</strong></p><p>Somnio is a software company born in Uruguay, recognized by Google as one of the top 10 Flutter companies in the world, and now on its way to becoming AI-first. We work remotely from different countries across Latin America, driven by one belief: dream big and build as a team.<br></p><p><strong>About the role</strong></p><p>We’re looking for a <strong>Technical Leader</strong> to guide a development team building products for our clients. You’ll own the technical direction of the project, with a strong background in <strong>Flutter for mobile or </strong><a rel=\"noopener\" target=\"_blank\" href=\"http://Next.js\">Next.js</a><strong> and React for web</strong>, and <strong>Python</strong> on the backend. You’ll stay hands-on while helping the team grow.<br></p><p><strong>What you’ll do</strong></p><ul><li><p>Define the architecture and technical direction of the project, and make sure the team follows it.</p></li><li><p>Lead the team day to day: plan the work, unblock people and review code.</p></li><li><p>Stay hands-on in the code.</p></li><li><p>Be the technical point of contact for the client: estimate, raise risks and propose solutions.</p></li><li><p>Set and keep quality standards: testing, code reviews, CI/CD and documentation.</p></li><li><p>Mentor engineers and help them grow.</p></li><li><p>Bring AI into the team’s workflow to deliver faster and with better quality.<br></p></li></ul><p style=\"min-height: 1.7em;\"></p>",
+      "locations_question": "What is your preferred work location?",
+      "city": "Montevideo",
+      "remote": true,
+      "tags": [
+        "Req: Pipeline"
+      ],
+      "sharing_image": null,
+      "id": 2814111,
+      "education_code": "bachelor_degree",
+      "hybrid": false,
+      "highlight": null,
+      "min_hours_per_week": "20",
+      "max_hours_per_week": "40",
+      "on_site": false,
+      "close_at": null,
+      "state_name": "Montevideo",
+      "guid": "94sn5",
+      "mailbox_email": "job.94sn5@somniosoftware.recruitee.com",
+      "created_at": "2026-11-03 22:14:08 UTC",
+      "status": "published",
+      "options_photo": "off",
+      "published_at": "2026-11-03 22:19:39 UTC",
+      "options_title": "off"
+    }
+  ]
+}

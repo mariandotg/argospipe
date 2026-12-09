@@ -1,0 +1,87 @@
+{
+  "meta": {
+    "totalCount": 33
+  },
+  "result": [
+    {
+      "id": "86",
+      "jobOpeningName": "Salesforce Developer",
+      "departmentId": null,
+      "departmentLabel": null,
+      "employmentStatusLabel": "Full-Time",
+      "employmentType": null,
+      "location": {
+        "city": "Argentina#ARG",
+        "state": "Remote"
+      },
+      "atsLocation": {
+        "country": null,
+        "state": null,
+        "province": null,
+        "city": null
+      },
+      "isRemote": null,
+      "locationType": "2"
+    },
+    {
+      "id": "133",
+      "jobOpeningName": "Senior Backend Golang Engineer",
+      "departmentId": "18848",
+      "departmentLabel": "T02- Engineering",
+      "employmentStatusLabel": "Full-Time",
+      "employmentType": null,
+      "location": {
+        "city": "Spain#SP",
+        "state": "Hybrid"
+      },
+      "atsLocation": {
+        "country": null,
+        "state": null,
+        "province": null,
+        "city": null
+      },
+      "isRemote": null,
+      "locationType": "2"
+    },
+    {
+      "id": "171",
+      "jobOpeningName": "Senior Mobile Engineer (React Native)",
+      "departmentId": "19052",
+      "departmentLabel": "S01 - Talent Acquisition",
+      "employmentStatusLabel": "Full-Time",
+      "employmentType": null,
+      "location": {
+        "city": null,
+        "state": null
+      },
+      "atsLocation": {
+        "country": "Spain",
+        "state": null,
+        "province": null,
+        "city": null
+      },
+      "isRemote": null,
+      "locationType": "1"
+    },
+    {
+      "id": "469",
+      "jobOpeningName": "Senior Site Reliability Engineer (SRE) (Spain)",
+      "departmentId": null,
+      "departmentLabel": null,
+      "employmentStatusLabel": "Full-Time",
+      "employmentType": null,
+      "location": {
+        "city": null,
+        "state": null
+      },
+      "atsLocation": {
+        "country": "Spain",
+        "state": null,
+        "province": null,
+        "city": null
+      },
+      "isRemote": null,
+      "locationType": "1"
+    }
+  ]
+}

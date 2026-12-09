@@ -54,6 +54,7 @@ from argospipe.llm.common import (
 from argospipe.llm.factory import make_provider
 from argospipe.llm.provider import LLMProvider, Usage, cost_usd
 from argospipe.sources.ashby import AshbySource
+from argospipe.sources.bamboohr import BambooHRSource
 from argospipe.sources.base import RawJob, Source
 from argospipe.sources.epam import EpamSource
 from argospipe.sources.file_import import FileSource
@@ -64,6 +65,7 @@ from argospipe.sources.jobicy import JobicySource
 from argospipe.sources.lever import LeverSource
 from argospipe.sources.manatal import ManatalSource
 from argospipe.sources.notion import NotionSource
+from argospipe.sources.recruitee import RecruiteeSource
 
 
 class _UnavailableSource:
@@ -91,6 +93,10 @@ def build_source(source: SourceConfig) -> Source:
             return AshbySource(source.slug, source.name)
         if source.ats == "manatal":
             return ManatalSource(source.slug, source.name)
+        if source.ats == "bamboohr":
+            return BambooHRSource(source.slug, source.name)
+        if source.ats == "recruitee":
+            return RecruiteeSource(source.slug, source.name)
         assert_never(source.ats)
     if isinstance(source, GetOnBoardSourceConfig):
         return GetOnBoardSource(source)

@@ -1,0 +1,107 @@
+{
+  "meta": {
+    "totalCount": 5
+  },
+  "result": [
+    {
+      "id": "1002",
+      "jobOpeningName": "Growth Marketing Specialist (B2B)",
+      "departmentId": "23193",
+      "departmentLabel": "Bitso Business",
+      "employmentStatusLabel": "Full-Time",
+      "employmentType": null,
+      "location": {
+        "city": "Mexico City",
+        "state": "Cuauhtémoc"
+      },
+      "atsLocation": {
+        "country": null,
+        "state": null,
+        "province": null,
+        "city": null
+      },
+      "isRemote": null,
+      "locationType": "2"
+    },
+    {
+      "id": "1005",
+      "jobOpeningName": "Software Engineer - Latam & Europe",
+      "departmentId": "18425",
+      "departmentLabel": "Engineering",
+      "employmentStatusLabel": "Full-Time",
+      "employmentType": null,
+      "location": {
+        "city": null,
+        "state": null
+      },
+      "atsLocation": {
+        "country": null,
+        "state": null,
+        "province": null,
+        "city": null
+      },
+      "isRemote": null,
+      "locationType": "1"
+    },
+    {
+      "id": "1009",
+      "jobOpeningName": "Senior Sales Executive - Bitso Business",
+      "departmentId": "23634",
+      "departmentLabel": "Sales",
+      "employmentStatusLabel": "Full-Time",
+      "employmentType": null,
+      "location": {
+        "city": "Mexico City",
+        "state": "Cuauhtémoc"
+      },
+      "atsLocation": {
+        "country": null,
+        "state": null,
+        "province": null,
+        "city": null
+      },
+      "isRemote": null,
+      "locationType": "2"
+    },
+    {
+      "id": "1010",
+      "jobOpeningName": "Onboarding Operations Analyst",
+      "departmentId": "23634",
+      "departmentLabel": "Sales",
+      "employmentStatusLabel": "Full-Time",
+      "employmentType": null,
+      "location": {
+        "city": "Mexico City",
+        "state": "Cuauhtémoc"
+      },
+      "atsLocation": {
+        "country": null,
+        "state": null,
+        "province": null,
+        "city": null
+      },
+      "isRemote": null,
+      "locationType": "0"
+    },
+    {
+      "id": "1012",
+      "jobOpeningName": "Head of VIP Accounts ",
+      "departmentId": "22295",
+      "departmentLabel": "Retail",
+      "employmentStatusLabel": "Full-Time",
+      "employmentType": null,
+      "location": {
+        "city": "Mexico City",
+        "state": "Cuauhtémoc"
+      },
+      "atsLocation": {
+        "country": null,
+        "state": null,
+        "province": null,
+        "city": null
+      },
+      "isRemote": null,
+      "locationType": "2"
+    }
+  ]
+}
