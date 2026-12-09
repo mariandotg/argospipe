@@ -108,6 +108,7 @@
     .empty { color: var(--muted); font-style: italic; }
     .kit { border-top: 1px solid var(--border); margin-top: 0.75rem; padding-top: 0.5rem; }
     .kit-text { white-space: pre-wrap; margin: 0.25rem 0; }
+    .job-id { color: var(--muted); font-size: 0.8rem; user-select: all; }
     .copy { font: inherit; font-size: 0.8rem; cursor: pointer; }
   </style>
 </head>
@@ -154,6 +155,8 @@
             <span class="company">{{ match.job.company }}</span>
             {% if match.job.location %}<span class="location">{{ match.job.location }}</span>{% endif %}{% if match.job.posted_at %} <span class="location">· {{ match.job.posted_at }}</span>{% endif %}
             {% if match.result.remote_eligible == "unclear" %}<span class="badge badge-warn">Location unclear</span>{% endif %}
+            {% if statuses.get(match.job.fingerprint) %}<span class="badge badge-warn">{{ statuses[match.job.fingerprint] }}</span>{% endif %}
+            <code class="job-id">{{ match.job.fingerprint | short_id }}</code>
           </header>
           {% if match.result.location_restriction %}<p><strong>Location:</strong> {{ match.result.location_restriction }}</p>{% endif %}
           <p class="summary">{{ match.result.summary }}</p>
@@ -200,6 +203,8 @@
             <span class="company">{{ match.job.company }}</span>
             {% if match.job.location %}<span class="location">{{ match.job.location }}</span>{% endif %}{% if match.job.posted_at %} <span class="location">· {{ match.job.posted_at }}</span>{% endif %}
             {% if match.result.remote_eligible == "unclear" %}<span class="badge badge-warn">Location unclear</span>{% endif %}
+            {% if statuses.get(match.job.fingerprint) %}<span class="badge badge-warn">{{ statuses[match.job.fingerprint] }}</span>{% endif %}
+            <code class="job-id">{{ match.job.fingerprint | short_id }}</code>
           </header>
           {% if match.result.location_restriction %}<p><strong>Location:</strong> {{ match.result.location_restriction }}</p>{% endif %}
           <p class="summary">{{ match.result.summary }}</p>

@@ -182,3 +182,31 @@ def test_kit_renders_with_copy_buttons_and_escaped_text(tmp_path: Path) -> None:
     assert "Hola, vi la búsqueda." in html
     assert html.count('class="copy"') == 2
     assert "navigator.clipboard.writeText" in html
+
+
+def test_report_shows_short_job_id_on_cards(tmp_path: Path) -> None:
+    result = _sample_result()
+    result.matches[0].job.fingerprint = "0123456789abcdef"
+    html = render(result, tmp_path / "r.html").read_text(encoding="utf-8")
+    assert '<code class="job-id">01234567</code>' in html
+    assert "0123456789abcdef" not in html
+
+
+def test_report_hides_applied_and_discarded_unless_all(tmp_path: Path) -> None:
+    statuses = {
+        "fp-High": "applied",
+        "fp-Mid": "interview",
+        "fp-Low": "discarded",
+    }
+    default = render(_sample_result(), tmp_path / "a.html", statuses=statuses).read_text(
+        encoding="utf-8"
+    )
+    shown = render(
+        _sample_result(), tmp_path / "b.html", statuses=statuses, show_all=True
+    ).read_text(encoding="utf-8")
+
+    assert "Summary for High" not in default
+    assert "Summary for Low" not in default
+    assert "Summary for Mid" in default
+    assert "Summary for High" in shown
+    assert "Summary for Low" in shown

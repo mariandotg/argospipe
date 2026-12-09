@@ -401,3 +401,47 @@ def list_prefiltered_jobs(conn: sqlite3.Connection, exclude: set[str]) -> list[E
             """
         ).fetchall()
     return [_row_to_eval_sample(row, None) for row in rows]
+
+
+class JobIdError(ValueError):
+    pass
+
+
+def resolve_job_id(conn: sqlite3.Connection, prefix: str) -> str:
+    if not prefix:
+        raise JobIdError("Job id is empty.")
+    rows = conn.execute(
+        "SELECT fingerprint FROM jobs WHERE substr(fingerprint, 1, ?) = ? LIMIT 2",
+        (len(prefix), prefix),
+    ).fetchall()
+    if not rows:
+        raise JobIdError(f"No job matches id {prefix!r}.")
+    if len(rows) > 1:
+        raise JobIdError(f"Job id {prefix!r} is ambiguous. Use more characters.")
+    return str(rows[0]["fingerprint"])
+
+
+def set_job_status(
+    conn: sqlite3.Connection, fingerprint: str, status: str, note: str | None, now: str
+) -> None:
+    conn.execute(
+        """
+        INSERT INTO job_status (fingerprint, status, note, updated_at)
+        VALUES (?, ?, ?, ?)
+        ON CONFLICT (fingerprint) DO UPDATE SET
+            status = excluded.status,
+            note = excluded.note,
+            updated_at = excluded.updated_at
+        """,
+        (fingerprint, status, note, now),
+    )
+
+
+def job_statuses(conn: sqlite3.Connection) -> dict[str, str]:
+    rows = conn.execute("SELECT fingerprint, status FROM job_status").fetchall()
+    return {str(row["fingerprint"]): str(row["status"]) for row in rows}
+
+
+def status_counts(conn: sqlite3.Connection) -> dict[str, int]:
+    rows = conn.execute("SELECT status, COUNT(*) AS n FROM job_status GROUP BY status").fetchall()
+    return {str(row["status"]): int(row["n"]) for row in rows}

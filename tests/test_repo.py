@@ -8,13 +8,17 @@ import pytest
 from argospipe.core.models import JobRecord
 from argospipe.db import connect, migrate
 from argospipe.db.repo import (
+    JobIdError,
     add_job_source,
     close_stale_jobs,
     finish_run,
     get_cached_match,
+    job_statuses,
     open_jobs_without_match,
     record_run_job,
+    resolve_job_id,
     save_match,
+    set_job_status,
     start_run,
     strong_matches_without_kit,
     upsert_job,
@@ -212,3 +216,27 @@ def test_strong_matches_without_kit_filters_by_eligibility(conn: sqlite3.Connect
         ("job-unclear", "unclear"),
         ("job-yes", "yes"),
     ]
+
+
+def test_resolve_job_id_accepts_unique_prefix(conn: sqlite3.Connection) -> None:
+    upsert_job(conn, _job("abcd1234ef"), "2026-10-01")
+    upsert_job(conn, _job("abff5678ef"), "2026-10-01")
+    assert resolve_job_id(conn, "abcd") == "abcd1234ef"
+
+
+def test_resolve_job_id_rejects_ambiguous_and_unknown(conn: sqlite3.Connection) -> None:
+    upsert_job(conn, _job("abcd1234ef"), "2026-10-01")
+    upsert_job(conn, _job("abff5678ef"), "2026-10-01")
+    with pytest.raises(JobIdError, match="ambiguous"):
+        resolve_job_id(conn, "ab")
+    with pytest.raises(JobIdError, match="No job"):
+        resolve_job_id(conn, "zz")
+    with pytest.raises(JobIdError):
+        resolve_job_id(conn, "%")
+
+
+def test_set_job_status_overwrites_previous_status(conn: sqlite3.Connection) -> None:
+    upsert_job(conn, _job("abcd1234ef"), "2026-10-01")
+    set_job_status(conn, "abcd1234ef", "applied", None, "2026-10-02")
+    set_job_status(conn, "abcd1234ef", "interview", "call Tue", "2026-10-03")
+    assert job_statuses(conn) == {"abcd1234ef": "interview"}
