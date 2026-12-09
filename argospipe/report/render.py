@@ -9,6 +9,7 @@ from jinja2 import Environment, PackageLoader, select_autoescape
 from argospipe.core.models import Discard, RunMatch, RunResult
 
 _TEMPLATE = "template.html.j2"
+_CREDITS = {"himalayas": "Himalayas"}
 
 
 class _DiscardGroup(TypedDict):
@@ -61,6 +62,17 @@ def _safe_url(url: str | None) -> str | None:
     return None
 
 
+def _credits(result: RunResult) -> dict[str, tuple[str, str]]:
+    """Boards whose terms require a credit link; their external_id is the offer page URL."""
+    credits: dict[str, tuple[str, str]] = {}
+    for link in result.links:
+        label = _CREDITS.get(link.source)
+        url = _safe_url(link.external_id)
+        if label and url:
+            credits.setdefault(link.fingerprint, (label, url))
+    return credits
+
+
 def _environment() -> Environment:
     environment = Environment(
         loader=PackageLoader("argospipe.report", ""),
@@ -78,6 +90,7 @@ def render(result: RunResult, path: Path, *, threshold: int = 70) -> Path:
         .render(
             result=result,
             threshold=threshold,
+            credits=_credits(result),
             recommended=recommended,
             below_threshold=below_threshold,
             ineligible=ineligible,

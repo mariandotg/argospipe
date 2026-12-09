@@ -3,7 +3,14 @@ from pathlib import Path
 
 import pytest
 
-from argospipe.core.models import Discard, JobRecord, RunMatch, RunResult, SourceStatus
+from argospipe.core.models import (
+    Discard,
+    JobRecord,
+    OfferLink,
+    RunMatch,
+    RunResult,
+    SourceStatus,
+)
 from argospipe.llm.schemas import FitReason, MatchResult
 from argospipe.report.render import render
 
@@ -160,3 +167,39 @@ def test_ineligible_matches_leave_the_lists_and_get_counted(tmp_path: Path) -> N
 def test_report_without_ineligible_matches_has_no_ineligible_section(tmp_path: Path) -> None:
     html = render(_sample_result(), tmp_path / "report.html").read_text(encoding="utf-8")
     assert 'id="ineligible-heading"' not in html
+
+
+def test_himalayas_offers_credit_the_board_with_a_link(tmp_path: Path) -> None:
+    page = "https://himalayas.app/companies/acme/jobs/high"
+    result = RunResult(
+        run_id=4,
+        started_at="2026-10-01",
+        matches=[
+            _match("High", 90, url="https://acme.example/apply"),
+            _match("Low", 10, url="https://example.com/low"),
+            _match("Greenhouse", 90, url="https://example.com/gh"),
+        ],
+        links=[
+            OfferLink(fingerprint="fp-High", source="himalayas", external_id=page),
+            OfferLink(fingerprint="fp-Low", source="himalayas", external_id=page + "-low"),
+            OfferLink(fingerprint="fp-Greenhouse", source="greenhouse", external_id="1"),
+        ],
+    )
+    html = render(result, tmp_path / "r.html").read_text(encoding="utf-8")
+
+    assert f'via <a href="{page}">Himalayas</a>' in html
+    assert f'via <a href="{page}-low">Himalayas</a>' in html
+    assert html.count("via <a") == 2
+    assert 'href="https://acme.example/apply"' in html
+
+
+def test_credit_ignores_non_http_external_ids(tmp_path: Path) -> None:
+    result = RunResult(
+        run_id=5,
+        started_at="2026-10-01",
+        matches=[_match("High", 90)],
+        links=[OfferLink(fingerprint="fp-High", source="himalayas", external_id="javascript:x")],
+    )
+    html = render(result, tmp_path / "r.html").read_text(encoding="utf-8")
+
+    assert "via <a" not in html

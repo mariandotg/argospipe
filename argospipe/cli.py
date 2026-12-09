@@ -25,6 +25,7 @@ from argospipe.config import (
     EpamSourceConfig,
     FileSourceConfig,
     GetOnBoardSourceConfig,
+    HimalayasSourceConfig,
     NotionSourceConfig,
     config_path,
     data_dir,
@@ -380,6 +381,8 @@ def sources_list() -> None:
             table.add_row("getonboard", ", ".join(source.categories), "Get on Board")
         elif isinstance(source, EpamSourceConfig):
             table.add_row("epam", source.country, "EPAM Anywhere")
+        elif isinstance(source, HimalayasSourceConfig):
+            table.add_row("himalayas", ", ".join(source.queries), "Himalayas")
 
     Console().print(table)
 

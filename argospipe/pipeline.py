@@ -14,6 +14,7 @@ from argospipe.config import (
     EpamSourceConfig,
     FileSourceConfig,
     GetOnBoardSourceConfig,
+    HimalayasSourceConfig,
     NotionSourceConfig,
     Profile,
     SourceConfig,
@@ -48,6 +49,7 @@ from argospipe.sources.epam import EpamSource
 from argospipe.sources.file_import import FileSource
 from argospipe.sources.getonboard import GetOnBoardSource
 from argospipe.sources.greenhouse import GreenhouseSource
+from argospipe.sources.himalayas import HimalayasSource
 from argospipe.sources.lever import LeverSource
 from argospipe.sources.notion import NotionSource
 
@@ -80,6 +82,8 @@ def build_source(source: SourceConfig) -> Source:
         return GetOnBoardSource(source)
     if isinstance(source, EpamSourceConfig):
         return EpamSource(source)
+    if isinstance(source, HimalayasSourceConfig):
+        return HimalayasSource(source)
     if isinstance(source, NotionSourceConfig):
         try:
             return NotionSource(source)

@@ -1,0 +1,129 @@
+{
+ "comments": "x",
+ "updatedAt": 1796816282,
+ "offset": 3,
+ "limit": 3,
+ "totalCount": 6,
+ "jobs": [
+  {
+   "title": "Sr. Full-Stack Software Engineer | Remote - Contract",
+   "excerpt": "Job Description Full-Stack Software Engineer Location: Global, fully remote Job Type: Contractor (~15 hours per week) Schedule: Flexible—you choose the hours and days you work, including weekends if desired as long as there is activity.",
+   "companyName": "Xperteez Technology",
+   "companySlug": "xperteez-technology",
+   "companyLogo": "https://cdn-images.himalayas.app/m68vtboghdo71fvod2gepzj5tyf1",
+   "employmentType": "Contractor",
+   "minSalary": 50,
+   "maxSalary": 100,
+   "salaryPeriod": "hourly",
+   "seniority": [
+    "Senior"
+   ],
+   "currency": "USD",
+   "locationRestrictions": [],
+   "timezoneRestrictions": [
+    -11,
+    -10,
+    -9.5
+   ],
+   "categories": [
+    "Full-Stack-Engineer",
+    "Software-Engineer",
+    "Frontend-Engineer",
+    "Backend-Engineer"
+   ],
+   "parentCategories": [
+    "Developer"
+   ],
+   "description": "<h3>Job Description</h3><h3>Full-Stack Software Engineer</h3><p><strong>Location:</strong> Global, fully remote</p><p><strong>Job Type: </strong>Contractor (~15 hours per week)</p><p>Schedule: Flexible—you choose the hours and days you work, including weekends if desired as long as there is activity.</p><p>We are looking for highly skilled Full-Stack Software Engineers to contribute to an AI training project involving software development, technical problem-solving, debugging, system architecture, and code evaluation.</p><p>The work involves creating, solving, reviewing, and validating challenging software-engineering tasks across front-end and back-end systems and helping with translating full coding builds from one particular language into another.</p><p>This role requires meaningful hands-on experience across both front-end and back-end engineering. Candidates should be comfortable working throughout the application stack rather than specializing exclusively in one layer.</p><h3>Required Skills</h3><ul>\n<li><h3>Python</h3></li>\n<li><h3>React</h3></li>\n<li><h3>Javascript</h3></li>\n<li><h3>Java</h3></li>\n<li><h3>Node.js</h3></li>\n<li><h3>Rust</h3></li>\n<li><h3>Golang</h3></li>\n<li><h3>Typescript</h3></li>\n</ul><h3>What You’ll Work On</h3><ul>\n<li><p>Develop, modify, and debug front-end and back-end application components.</p></li>\n<li><p>Implement user-facing features and the services, APIs, and data models that support them.</p>",
+   "pubDate": 1796411402,
+   "expiryDate": 1801595402,
+   "applicationLink": "https://himalayas.app/companies/xperteez-technology/jobs/sr-full-stack-software-engineer-remote-contract-4000701241?utm_source=api",
+   "guid": "https://himalayas.app/companies/xperteez-technology/jobs/sr-full-stack-software-engineer-remote-contract-4000701241"
+  },
+  {
+   "title": "Technical Support Engineer (m/f/d)",
+   "excerpt": "Ververica is the original creator of Apache Flink® and remains a core contributor to it.",
+   "companyName": "Ververica GmbH",
+   "companySlug": "ververica-gmbh",
+   "companyLogo": "https://cdn-images.himalayas.app/67wnznrcw7rzf8n9qfew342fl62x",
+   "employmentType": "Full Time",
+   "minSalary": null,
+   "maxSalary": null,
+   "salaryPeriod": "annual",
+   "seniority": [
+    "Mid-level"
+   ],
+   "currency": null,
+   "locationRestrictions": [
+    "Anguilla",
+    "Antigua and Barbuda",
+    "Argentina",
+    "Aruba",
+    "Bahamas",
+    "Barbados"
+   ],
+   "timezoneRestrictions": [
+    -11,
+    -10,
+    -9
+   ],
+   "categories": [
+    "Technical-Support-Engineer",
+    "Cloud-Support-Engineer",
+    "Site-Reliability-Engineer",
+    "DevOps-Engineer"
+   ],
+   "parentCategories": [
+    "Developer"
+   ],
+   "description": "Ververica is the original creator of Apache Flink® and remains a core contributor to it. Flink is the leading open-source engine for stream and batch processing. It runs mission-critical workloads at Netflix, Alibaba, Amazon and Uber, as well as at banks, telcos and global enterprises.<br><br>We build Ververica Unified Streaming Data Platform, an enterprise-grade platform for real-time data on top of Flink. Backed by one of the world's largest tech companies, we combine open-source innovation with long-term stability.<br><br><strong>WHY THIS ROLE MATTERS</strong><br>Our customers run real-time pipelines that cannot stop: fraud detection, payments, telemetry, recommendations. When something breaks, you are the engineer who gets it running again.<br><br>As a <strong>Technical Support Engineer</strong>, you will solve real production problems on Kubernetes, in the cloud and inside Flink itself. You will work side by side with the engineers who build Flink, so every hard ticket is a chance to learn how a distributed system works under the hood.<br><br>This role suits someone who enjoys a good puzzle, likes helping people and wants to grow into a stream processing expert.<h3>WHAT YOU BRING</h3><ul>\n<li>2+ years in technical support or a similar hands-on role, ideally with cloud-based products.</li>\n<li>Solid knowledge of at least one major cloud platform (AWS, Azure or Google Cloud).</li>\n<li>",
+   "pubDate": 1796457706,
+   "expiryDate": 1801589201,
+   "applicationLink": "https://himalayas.app/companies/ververica-gmbh/jobs/technical-support-engineer-m-f-d-5698013170?utm_source=api",
+   "guid": "https://himalayas.app/companies/ververica-gmbh/jobs/technical-support-engineer-m-f-d-5698013170"
+  },
+  {
+   "title": "SWE Bench Engineer - JAVA",
+   "excerpt": "Role Overview We are looking for experienced software engineers (tech lead level) who are familiar with high-quality public GitHub repositories and can contribute to this project.",
+   "companyName": "Turing",
+   "companySlug": "turing",
+   "companyLogo": "https://cdn-images.himalayas.app/4y0tjguljfzxu23pjj59e56rmx5a",
+   "employmentType": "Contractor",
+   "minSalary": null,
+   "maxSalary": null,
+   "salaryPeriod": "annual",
+   "seniority": [
+    "Mid-level"
+   ],
+   "currency": "USD",
+   "locationRestrictions": [
+    "Anguilla",
+    "Antigua and Barbuda",
+    "Argentina",
+    "Aruba",
+    "Bahamas",
+    "Barbados"
+   ],
+   "timezoneRestrictions": [
+    -8,
+    -7,
+    -6
+   ],
+   "categories": [
+    "Software-Engineer",
+    "Java-Developer",
+    "Evaluation-Engineer",
+    "AI-Evaluation-Engineer"
+   ],
+   "parentCategories": [
+    "Developer",
+    "Data Science"
+   ],
+   "description": "<h3>Role Overview</h3><p>We are looking for experienced software engineers (tech lead level) who are familiar with high-quality public GitHub repositories and can contribute to this project. This role involves hands-on software engineering work, including development environment automation, issue triaging, and evaluating test coverage and quality</p>",
+   "pubDate": 1796385681,
+   "expiryDate": 1801569681,
+   "applicationLink": "https://himalayas.app/companies/turing/jobs/swe-bench-engineer-java?utm_source=api",
+   "guid": "https://himalayas.app/companies/turing/jobs/swe-bench-engineer-java"
+  }
+ ]
+}

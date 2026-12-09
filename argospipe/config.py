@@ -114,12 +114,19 @@ class EpamSourceConfig(BaseModel):
     country: str = "Argentina"
 
 
+class HimalayasSourceConfig(BaseModel):
+    type: Literal["himalayas"] = "himalayas"
+    country: str = "AR"
+    queries: list[str] = ["backend", "java", "node", "python", "tech lead"]
+
+
 SourceConfig = Annotated[
     NotionSourceConfig
     | FileSourceConfig
     | AtsSourceConfig
     | GetOnBoardSourceConfig
-    | EpamSourceConfig,
+    | EpamSourceConfig
+    | HimalayasSourceConfig,
     Field(discriminator="type"),
 ]
 
