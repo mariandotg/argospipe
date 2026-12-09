@@ -1,4 +1,5 @@
 import asyncio
+import logging
 from datetime import UTC, datetime
 from typing import Any
 from urllib.parse import urlencode
@@ -9,7 +10,8 @@ from argospipe.sources.greenhouse import _description
 from argospipe.sources.http import SourceHTTPClient
 
 API = "https://himalayas.app/jobs/api/search"
-MAX_PAGES = 10
+logger = logging.getLogger(__name__)
+MAX_PAGES = 50
 PAGE_PAUSE = 1.0
 
 
@@ -56,9 +58,14 @@ class HimalayasSource:
                     job = self._job(item)
                     if job is not None:
                         jobs.setdefault(job.external_id, job)
-                seen = int(data.get("offset") or 0) + len(items)
-                if not items or seen >= int(data.get("totalCount") or 0):
+                if not items:
                     break
+            else:
+                logger.warning(
+                    "Himalayas: query %r stopped after %d pages; some offers were not fetched",
+                    query,
+                    MAX_PAGES,
+                )
         return list(jobs.values())
 
     def _job(self, item: object) -> RawJob | None:

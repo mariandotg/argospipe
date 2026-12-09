@@ -2,7 +2,7 @@ import json
 import sqlite3
 from dataclasses import dataclass
 
-from argospipe.core.models import JobRecord
+from argospipe.core.models import JobRecord, OfferLink
 from argospipe.llm.schemas import MatchResult
 
 
@@ -282,3 +282,12 @@ def list_prefiltered_jobs(conn: sqlite3.Connection, exclude: set[str]) -> list[E
             """
         ).fetchall()
     return [_row_to_eval_sample(row, None) for row in rows]
+
+
+def job_source_links(conn: sqlite3.Connection, fingerprints: list[str]) -> list[OfferLink]:
+    marks = ",".join("?" * len(fingerprints))
+    rows = conn.execute(
+        f"SELECT fingerprint, source, external_id FROM job_sources WHERE fingerprint IN ({marks})",
+        fingerprints,
+    ).fetchall()
+    return [OfferLink(**dict(row)) for row in rows]

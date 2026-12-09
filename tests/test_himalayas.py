@@ -14,6 +14,17 @@ FIXTURES = Path(__file__).parent / "fixtures" / "himalayas"
 LEMON = "https://himalayas.app/companies/lemon-io/jobs/senior-react-full-stack-developer"
 
 
+def _stub(name: str) -> dict[str, object]:
+    return {
+        "title": name,
+        "companyName": "Acme",
+        "guid": f"https://himalayas.app/companies/acme/jobs/{name}",
+        "applicationLink": f"https://himalayas.app/companies/acme/jobs/{name}",
+        "locationRestrictions": [],
+        "description": "<p>text</p>",
+    }
+
+
 @pytest.fixture(autouse=True)
 def no_pause(monkeypatch: pytest.MonkeyPatch) -> None:
     monkeypatch.setattr(himalayas, "PAGE_PAUSE", 0)
@@ -43,10 +54,59 @@ def test_queries_configured_country_and_paging() -> None:
     assert [(r.url.params["q"], r.url.params.get("page", "1")) for r in requests] == [
         ("java", "1"),
         ("java", "2"),
+        ("java", "3"),
         ("node", "1"),
+        ("node", "2"),
     ]
     assert {r.url.params["country"] for r in requests} == {"AR"}
     assert {r.url.params["sort"] for r in requests} == {"recent"}
+
+
+def test_pages_until_an_empty_page_even_when_total_count_is_stale() -> None:
+    pages = {
+        1: {"offset": 0, "totalCount": 2, "jobs": [_stub("a"), _stub("b")]},
+        2: {"offset": 2, "totalCount": 2, "jobs": [_stub("c")]},
+        3: {"offset": 3, "totalCount": 2, "jobs": []},
+    }
+    requested: list[int] = []
+
+    def respond(request: httpx.Request) -> httpx.Response:
+        page = int(request.url.params["page"])
+        requested.append(page)
+        return httpx.Response(200, json=pages[page])
+
+    async def run() -> list:  # type: ignore[type-arg]
+        async with SourceHTTPClient(transport=httpx.MockTransport(respond)) as client:
+            return await HimalayasSource(
+                HimalayasSourceConfig(queries=["x"]), client=client
+            ).fetch()
+
+    jobs = asyncio.run(run())
+
+    assert requested == [1, 2, 3]
+    assert [job.title for job in jobs] == ["a", "b", "c"]
+
+
+def test_safety_cap_warns(
+    monkeypatch: pytest.MonkeyPatch, caplog: pytest.LogCaptureFixture
+) -> None:
+    monkeypatch.setattr(himalayas, "MAX_PAGES", 2)
+
+    def respond(request: httpx.Request) -> httpx.Response:
+        page = request.url.params["page"]
+        return httpx.Response(200, json={"offset": 0, "totalCount": 0, "jobs": [_stub(page)]})
+
+    async def run() -> list:  # type: ignore[type-arg]
+        async with SourceHTTPClient(transport=httpx.MockTransport(respond)) as client:
+            return await HimalayasSource(
+                HimalayasSourceConfig(queries=["x"]), client=client
+            ).fetch()
+
+    with caplog.at_level("WARNING"):
+        jobs = asyncio.run(run())
+
+    assert len(jobs) == 2
+    assert "Himalayas" in caplog.text
 
 
 def test_default_queries() -> None:

@@ -34,6 +34,7 @@ from argospipe.db.repo import (
     finish_run,
     get_cached_match,
     job_exists,
+    job_source_links,
     open_jobs_without_match,
     record_run_job,
     save_match,
@@ -254,6 +255,12 @@ async def _match_all(
     if errors:
         raise errors[0]
     result.matched_count = len(result.matches)
+    known = {(link.source, link.external_id) for link in result.links}
+    result.links.extend(
+        link
+        for link in job_source_links(conn, [m.job.fingerprint for m in result.matches])
+        if (link.source, link.external_id) not in known
+    )
     for run_match in result.matches:
         record_run_job(conn, result.run_id, run_match.job.fingerprint, "matched", [])
     conn.commit()
