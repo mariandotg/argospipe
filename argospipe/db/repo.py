@@ -263,6 +263,7 @@ def strong_matches_without_kit(
     provider: str,
     kit_prompt_version: str,
     kit_threshold: int,
+    kit_profile_version: str,
 ) -> list[tuple[JobRecord, MatchResult]]:
     rows = conn.execute(
         """
@@ -296,7 +297,7 @@ def strong_matches_without_kit(
             model,
             provider,
             kit_threshold,
-            profile_version,
+            kit_profile_version,
             kit_prompt_version,
         ),
     ).fetchall()
