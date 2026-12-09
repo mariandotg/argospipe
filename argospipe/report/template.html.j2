@@ -156,7 +156,7 @@
             <span class="company">{{ match.job.company }}</span>
             {% if match.job.location %}<span class="location">{{ match.job.location }}</span>{% endif %}{% if match.job.posted_at %} <span class="location">· {{ match.job.posted_at }}</span>{% endif %}
             {% if match.job.applications_count is not none %}<span class="chip">{{ match.job.applications_count }} applicants</span>{% endif %}
-            {% if match.job.salary_min is not none and match.job.salary_max is not none %}<span class="chip">{{ match.job.salary_currency }} {{ match.job.salary_min }}-{{ match.job.salary_max }} / {{ match.job.salary_period }}</span>{% endif %}
+            {% if match.job.salary_min is not none and match.job.salary_max is not none %}<span class="chip">{% if match.job.salary_currency %}{{ match.job.salary_currency }} {% endif %}{{ match.job.salary_min }}-{{ match.job.salary_max }}{% if match.job.salary_period %} / {{ match.job.salary_period }}{% endif %}</span>{% endif %}
             {% if match.result.remote_eligible == "unclear" %}<span class="badge badge-warn">Location unclear</span>{% endif %}
             {% if statuses.get(match.job.fingerprint) %}<span class="badge badge-warn">{{ statuses[match.job.fingerprint] }}</span>{% endif %}
             <code class="job-id">{{ match.job.fingerprint | short_id }}</code>
@@ -206,7 +206,7 @@
             <span class="company">{{ match.job.company }}</span>
             {% if match.job.location %}<span class="location">{{ match.job.location }}</span>{% endif %}{% if match.job.posted_at %} <span class="location">· {{ match.job.posted_at }}</span>{% endif %}
             {% if match.job.applications_count is not none %}<span class="chip">{{ match.job.applications_count }} applicants</span>{% endif %}
-            {% if match.job.salary_min is not none and match.job.salary_max is not none %}<span class="chip">{{ match.job.salary_currency }} {{ match.job.salary_min }}-{{ match.job.salary_max }} / {{ match.job.salary_period }}</span>{% endif %}
+            {% if match.job.salary_min is not none and match.job.salary_max is not none %}<span class="chip">{% if match.job.salary_currency %}{{ match.job.salary_currency }} {% endif %}{{ match.job.salary_min }}-{{ match.job.salary_max }}{% if match.job.salary_period %} / {{ match.job.salary_period }}{% endif %}</span>{% endif %}
             {% if match.result.remote_eligible == "unclear" %}<span class="badge badge-warn">Location unclear</span>{% endif %}
             {% if statuses.get(match.job.fingerprint) %}<span class="badge badge-warn">{{ statuses[match.job.fingerprint] }}</span>{% endif %}
             <code class="job-id">{{ match.job.fingerprint | short_id }}</code>

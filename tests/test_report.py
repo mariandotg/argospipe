@@ -248,3 +248,14 @@ def test_applications_and_salary_render_as_chips(tmp_path: Path) -> None:
     assert html.count("630 applicants") == 1
     assert html.count("USD 1500-2500 / month") == 1
     assert html.count("applicants") == 1
+
+
+def test_salary_chip_omits_missing_currency_and_period(tmp_path: Path) -> None:
+    match = _match("Bare", 90)
+    match.job.salary_min, match.job.salary_max = 1500, 2500
+    result = RunResult(run_id=5, started_at="2026-10-01", matches=[match])
+
+    html = render(result, tmp_path / "r.html").read_text(encoding="utf-8")
+
+    assert '<span class="chip">1500-2500</span>' in html
+    assert "None" not in html
