@@ -8,6 +8,13 @@ from argospipe.sources.base import RawJob
 
 _RAW_JOB_FIELDS = frozenset(RawJob.model_fields)
 _REQUIRED_FIELDS = ("title", "company", "url")
+_SIGNAL_FIELDS = (
+    "applications_count",
+    "salary_min",
+    "salary_max",
+    "salary_currency",
+    "salary_period",
+)
 
 
 class FileSource:
@@ -76,6 +83,9 @@ class FileSource:
             return None
 
         values = {field: record[field] for field in _RAW_JOB_FIELDS if field in record}
+        for field in _SIGNAL_FIELDS:
+            if isinstance(values.get(field), str) and not values[field].strip():
+                values[field] = None
         if not values.get("source"):
             values["source"] = "file"
         if not values.get("external_id"):
