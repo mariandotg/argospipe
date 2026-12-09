@@ -101,3 +101,22 @@ def test_page_cap_stops_a_runaway_next_chain(
 )
 def test_modality_from_text(title: str, description: str, expected: Modality | None) -> None:
     assert modality_from_text(title, description) == expected
+
+
+def test_no_warning_when_last_allowed_page_has_no_next(
+    monkeypatch: pytest.MonkeyPatch, caplog: pytest.LogCaptureFixture
+) -> None:
+    monkeypatch.setattr("argospipe.sources.manatal.MAX_PAGES", 3)
+    monkeypatch.setattr("argospipe.sources.manatal.PAGE_PAUSE", 0)
+    calls = 0
+
+    def respond(request: httpx.Request) -> httpx.Response:
+        nonlocal calls
+        calls += 1
+        next_url = "https://www.careers-page.com/x?page=n" if calls < 3 else None
+        return httpx.Response(200, json={"count": 30, "next": next_url, "results": []})
+
+    _fetch(ManatalSource("exact", client=_client(httpx.MockTransport(respond))))
+
+    assert calls == 3
+    assert "stopped after" not in caplog.text

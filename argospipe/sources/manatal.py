@@ -66,7 +66,7 @@ class ManatalSource:
                     jobs.setdefault(job.external_id, job)
             next_url = data.get("next")
             url = next_url if isinstance(next_url, str) and next_url else None
-        else:
+        if url is not None:
             logger.warning(
                 "Manatal %s: stopped after %d pages; some offers were not fetched",
                 self.slug,
