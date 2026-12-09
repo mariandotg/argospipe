@@ -109,8 +109,32 @@ class GetOnBoardSourceConfig(BaseModel):
     remote_modalities: list[RemoteModality] = ["fully_remote"]
 
 
+class EpamSourceConfig(BaseModel):
+    type: Literal["epam"] = "epam"
+    country: str = "Argentina"
+
+
+class HimalayasSourceConfig(BaseModel):
+    type: Literal["himalayas"] = "himalayas"
+    country: str = "AR"
+    queries: list[str] = ["backend", "java", "node", "python", "tech lead"]
+
+
+class JobicySourceConfig(BaseModel):
+    type: Literal["jobicy"] = "jobicy"
+    geo: str = "argentina,latam"
+    industry: str = "engineering"
+    level: str = "senior"
+
+
 SourceConfig = Annotated[
-    NotionSourceConfig | FileSourceConfig | AtsSourceConfig | GetOnBoardSourceConfig,
+    NotionSourceConfig
+    | FileSourceConfig
+    | AtsSourceConfig
+    | GetOnBoardSourceConfig
+    | EpamSourceConfig
+    | HimalayasSourceConfig
+    | JobicySourceConfig,
     Field(discriminator="type"),
 ]
 

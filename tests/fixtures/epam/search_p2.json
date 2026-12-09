@@ -1,0 +1,339 @@
+{
+ "data": {
+  "total": 51,
+  "jobs": [
+   {
+    "uid": "blt3rqkh8b8e3aijesa",
+    "name": "Lead Data DevOps Engineer",
+    "country": [
+     {
+      "name": "Argentina"
+     },
+     {
+      "name": "Brazil"
+     },
+     {
+      "name": "Chile"
+     },
+     {
+      "name": "Colombia"
+     },
+     {
+      "name": "Mexico"
+     }
+    ],
+    "vacancy_type": "Remote",
+    "seniority": "Lead",
+    "skills": [
+     "Data DevOps",
+     "AWS Glue",
+     "Amazon Athena",
+     "Amazon S3",
+     "ETL/ELT Solutions",
+     "Python",
+     "Terraform",
+     "AWS Lambda",
+     "Amazon DynamoDB",
+     "Amazon EC2",
+     "Amazon Elastic Container Service (ECS)",
+     "Amazon RDS",
+     "Cribl Stream",
+     "Java",
+     "Metabase",
+     "New Relic",
+     "Splunk"
+    ],
+    "description": "<p>We are looking for a <strong>Lead Data DevOps Engineer</strong> to architect and operate a scalable AWS data platform that supports critical business outcomes. You will partner closely with the team, apply deep AWS expertise across tools and processes, and keep data pipelines and infrastructure reliable and efficient.</p>",
+    "category": {
+     "responsibilities": [
+      "Architect, build, and maintain a highly scalable AWS data platform",
+      "Develop clean, maintainable, and performant code",
+      "Monitor and debug data pipelines, resolving data processing issues, data consistency gaps, and performance bottlenecks",
+      "Implement data ingestion workflows from diverse data sources, databases, and APIs into Amazon S3 data storage",
+      "Develop applications or scripts to process and manage data from AWS resources",
+      "Provision and manage infrastructure with Terraform",
+      "Orchestrate and use AWS services to keep platform operations running smoothly",
+      "Serve as a subject matter expert in tools and processes used in Amazon Web Services",
+      "Align with team members and leadership to drive shared project goals",
+      "Maintain and improve documentation and knowledge bases to support collaboration within and outside the team",
+      "Promote and apply AI technologies and Agile frameworks",
+      "Mentor junior team members through active listening, guidance, and encouragement"
+     ],
+     "requirements": [
+      "Bachelor's degree in Computer Science or related field, or an equivalent combination of industry-related professional experience and education",
+      "Proven experience with 5+ years in enterprise application development, especially within cloud engineering",
+      "Strong expertise in AWS Glue, Amazon Athena, and Amazon S3",
+      "Hands-on proficiency in Python and Terraform",
+      "Solid background in ETL/ELT solutions and frameworks",
+      "Working knowledge of AWS services such as Amazon ECS, Amazon RDS, IAM, CloudWatch, VPC, and Serverless architectures",
+      "English proficiency at B2 (Upper-Intermediate) level or higher"
+     ],
+     "nice_to_have": [
+      "Familiarity with AWS Lambda, Amazon DynamoDB, and Amazon EC2",
+      "Knowledge of Amazon Elastic Container Service and Amazon RDS",
+      "Skills in Java",
+      "Familiarity with Cribl Stream, Splunk, and New Relic",
+      "Background in Metabase"
+     ],
+     "technologies": null,
+     "about_the_project": null,
+     "about_the_customer": null
+    },
+    "seo": {
+     "url": "/en/vacancy/lead-data-devops-engineer-blt3rqkh8b8e3aijesa_en",
+     "title": "Vacancy in Manufacturing & Auto for Lead Data DevOps Engineer | EPAM",
+     "description": "Lead Data DevOps Engineer position. Join the EPAM team to build enterprise-level solutions for global brands."
+    },
+    "created_at": "2026-12-09T09:27:49.050Z"
+   },
+   {
+    "uid": "blt3vozkkhddqwa97es",
+    "name": ".NET Tech Lead",
+    "country": [
+     {
+      "name": "Mexico"
+     },
+     {
+      "name": "Colombia"
+     },
+     {
+      "name": "Argentina"
+     }
+    ],
+    "vacancy_type": "Remote",
+    "seniority": "Lead",
+    "skills": [
+     ".NET",
+     "C#",
+     "CI/CD",
+     "Docker"
+    ],
+    "description": "<p>We are seeking an experienced and dedicated <strong>.NET Tech Lead </strong>to guide our development teams in building high-quality, innovative, and scalable solutions. As a .NET Tech Lead, you\u2019ll play a vital role in ensuring technical excellence, fostering collaboration, and driving successful project deliveries.</p>",
+    "category": {
+     "responsibilities": [
+      "Lead development teams, providing technical guidance, balancing workloads, and ensuring effective collaboration",
+      "Lead advanced debugging efforts to resolve production and development issues",
+      "Ensure that products deliver business value, are completed on time, meet high-quality standards, and minimize technical debt",
+      "Act as a role model for colleagues, fostering a culture of learning and continuous improvement",
+      "Introduce and implement process improvements to enhance team efficiency and project outcomes",
+      "Participate in staff hiring, onboarding, and career development initiatives",
+      "Provide tactical vision and take technical responsibility for subsystems or entire projects",
+      "Work independently, take ownership of deliverables, and thoroughly test work using defined test cases"
+     ],
+     "requirements": [
+      "8+ years of professional experience in software development (.NET)",
+      "Strong expertise in .NET technologies and C#",
+      "Experience with cloud platforms (AWS, GCP, or Azure)",
+      "Proficiency in CI/CD pipelines and tools",
+      "Hands-on experience with Docker for containerization",
+      "Strong knowledge of unit testing and test-driven development",
+      "Experience with databases (SQL and NoSQL)",
+      "Familiarity with Agile methodologies and practices",
+      "B2 English level"
+     ],
+     "nice_to_have": [
+      "Experience with Kubernetes for container orchestration",
+      "Front-end development experience with frameworks like Angular or React"
+     ],
+     "technologies": null,
+     "about_the_project": null,
+     "about_the_customer": null
+    },
+    "seo": {
+     "url": "/en/vacancy/net-tech-lead-blt3vozkkhddqwa97es_en",
+     "title": "Vacancy in Tech for .NET Tech Lead | EPAM",
+     "description": ".NET Tech Lead position. Join the EPAM team to build enterprise-level solutions for global brands."
+    },
+    "created_at": "2026-12-09T09:28:00.505Z"
+   },
+   {
+    "uid": "blt3uh8te89xdtemmw3",
+    "name": "Senior Cloud Engineer",
+    "country": [
+     {
+      "name": "Mexico"
+     },
+     {
+      "name": "Colombia"
+     }
+    ],
+    "vacancy_type": "Remote",
+    "seniority": "Senior",
+    "skills": [
+     "Go Language",
+     "Python",
+     "Node.js"
+    ],
+    "description": "<p>We are seeking a Senior Cloud Media API Engineer to architect, implement, and maintain a cloud-based Media API suite. This project focuses on enabling high-quality broadcasting, dynamic monetization, and efficient content processing through live streaming, ad insertion, and transcoding services.</p>",
+    "category": {
+     "responsibilities": [
+      "Set up and configure live streaming, ad-stitching, and transcoding resources within the cloud environment to meet project requirements",
+      "Write backend logic to interact with media APIs, including authentication handling, request structuring, and response parsing",
+      "Architect the end-to-end flow of data between media inputs, processing APIs, and storage/delivery endpoints",
+      "Maintain the codebase and implement changes as needed to stay compliant with cloud product service standards",
+      "Investigate and resolve errors related to stream health, ad insertion failures, or encoding job issues, including handling customer escalations within SLAs through on-call rotations",
+      "Optimize configurations to reduce latency and improve cost-efficiency",
+      "Develop functional code snippets and reference implementations demonstrating core API functionalities",
+      "Create \"how-to\" guides and internal documentation detailing stream initiation, ad marker injection, and transcoding template management",
+      "Document the setup process to support future developers in understanding the media infrastructure"
+     ],
+     "requirements": [
+      "A minimum of 3 years of experience in backend or API engineering roles",
+      "Expert-level proficiency in at least one of Go, Python, or Node.js, with readiness to quickly learn and apply the others on the project",
+      "Background in Kubernetes for container orchestration and resource management",
+      "Skills in gRPC and Protobuf for service communication and data serialization",
+      "Experience working with a major cloud platform for deploying and managing media processing services",
+      "Capability to troubleshoot production issues related to streaming, encoding, and ad insertion workflows",
+      "Competency in writing technical documentation, code samples, and onboarding materials",
+      "Proficient English skills at a B2 level or above"
+     ],
+     "nice_to_have": [
+      "Familiarity with internal enterprise development tools and processes for code review, build systems, and version control"
+     ],
+     "technologies": null,
+     "about_the_project": null,
+     "about_the_customer": null
+    },
+    "seo": {
+     "url": "/en/vacancy/senior-cloud-engineer-blt3uh8te89xdtemmw3_en",
+     "title": "Vacancy in Tech for Senior Cloud Engineer | EPAM",
+     "description": "Senior Cloud Engineer position. Join the EPAM team to build enterprise-level solutions for global brands."
+    },
+    "created_at": "2026-12-09T09:27:48.198Z"
+   },
+   {
+    "uid": "blt6gjvz46vewatm9yt",
+    "name": "Senior Enterprise AI Analyst - Security",
+    "country": [
+     {
+      "name": "Mexico"
+     }
+    ],
+    "vacancy_type": "Hybrid",
+    "seniority": "Senior",
+    "skills": [
+     "Security.Testing",
+     "API Security Testing",
+     "Burp",
+     "OWASP Top 10",
+     "Vulnerability Management",
+     "Web Application Security Testing",
+     "AI Security",
+     "Amazon AWS Security",
+     "DevSecOps",
+     "Microsoft Azure Security",
+     "Red Teaming",
+     "Retrieval-Augmented Generation (RAG)",
+     "Threat Modeling"
+    ],
+    "description": "<p>We are seeking a hands-on <strong>Senior Enterprise AI Analyst \u2013 Security </strong>to join our Enterprise AI team, a full-stack engineering organization building and operating enterprise-grade AI applications and platforms. In this role, you will collaborate with software and AI/ML engineers, architects, and product teams to uncover vulnerabilities, perform application and penetration testing, assess AI-specific risks, and establish a repeatable security assessment practice within the engineering lifecycle. Beyond identifying issues, you will help teams remediate and systematically prevent them.</p>",
+    "category": {
+     "responsibilities": [
+      "Conduct security assessments of AI applications across frontend, backend, APIs, auth flows, data pipelines, and integrations",
+      "Perform secure code reviews and assess authentication, authorization, identity, session, secrets management, and access control",
+      "Evaluate against OWASP Top 10 and OWASP API Security Top 10; validate remediation and retest",
+      "Execute hands-on pentesting of AI applications, APIs, web apps, and externally exposed services, including vulnerability scanning and targeted manual testing to demonstrate exploitable attack paths in a controlled environment",
+      "Assess severity and business impact, recommend practical fixes, and track findings to closure in coordination with internal security teams and external pentest partners",
+      "Test for prompt injection (direct and indirect), sensitive data disclosure, insecure output handling, excessive agency, and improper tool/function invocation",
+      "Evaluate AI agent permissions, RAG and vector DB access controls, system prompt exposure, data leakage, third-party model integrations, and adversarial use; apply OWASP Top 10 for LLM Applications and related AI security frameworks",
+      "Define security checkpoints in the SDLC and production-readiness criteria; build checklists, playbooks, standards, and pentest procedures",
+      "Set up vulnerability triage, severity classification, remediation SLAs, and exception processes",
+      "Introduce SAST, DAST, SCA, secrets scanning, and API security testing into CI/CD",
+      "Establish AI-specific threat modeling and testing; maintain risk register, reports, and security metrics",
+      "Perform threat modeling for new applications and major features, recommend secure design patterns early, provide remediation guidance, run knowledge-sharing sessions, and act as the embedded security advisor for the team"
+     ],
+     "requirements": [
+      "3+ years of experience in web application and API security, with hands-on vulnerability assessment and penetration testing",
+      "Expertise in OWASP Top 10 and common attack techniques, including testing REST APIs, authentication, authorization, and identity flows",
+      "Proficiency in Burp Suite, OWASP ZAP, or equivalent tools",
+      "Familiarity with SAST, DAST, SCA, secrets scanning, and vulnerability management tools",
+      "Knowledge of cloud-native architectures, containers, and Kubernetes, as well as microservices",
+      "Capability to turn findings into actionable recommendations for developers, supported by strong documentation and communication skills",
+      "English proficiency at an Upper-Intermediate level (B2) or higher"
+     ],
+     "nice_to_have": [
+      "Background in securing GenAI, LLM, RAG, or AI-agent applications, including OWASP guidance for LLM apps and AI red teaming",
+      "Skills in AWS and Azure security",
+      "Proficiency in Python, JavaScript/TypeScript, or Go",
+      "Understanding of security tooling in CI/CD and threat modeling methodologies",
+      "Familiarity with OAuth 2.0, OIDC, and SSO, as well as RBAC, service identities, and software supply-chain security"
+     ],
+     "technologies": null,
+     "about_the_project": null,
+     "about_the_customer": null
+    },
+    "seo": {
+     "url": "/en/vacancy/senior-enterprise-ai-analyst-security-blt6gjvz46vewatm9yt_en",
+     "title": "Vacancy in Tech for Senior Enterprise AI Analyst - Security | EPAM",
+     "description": "Senior Enterprise AI Analyst - Security position. Join the EPAM team to build enterprise-level solutions for global brands."
+    },
+    "created_at": "2026-12-09T09:27:46.340Z"
+   },
+   {
+    "uid": "blt01n0gaenralvmffs",
+    "name": "Senior SRE / AI Ops Engineer",
+    "country": [
+     {
+      "name": "Brazil"
+     },
+     {
+      "name": "Argentina"
+     },
+     {
+      "name": "Chile"
+     },
+     {
+      "name": "Colombia"
+     },
+     {
+      "name": "Mexico"
+     }
+    ],
+    "vacancy_type": "Remote",
+    "seniority": "Senior",
+    "skills": [
+     "Generative AI Operations",
+     "AIOps",
+     "Azure DevOps",
+     "Google Cloud Platform",
+     "Infrastructure as Code development and maintenance",
+     "Microsoft Azure",
+     "Terraform",
+     "Communication",
+     "Google Cloud BigQuery",
+     "Problem-solving"
+    ],
+    "description": "<p>We are building a Senior SRE / AI Ops Engineer role to deliver cloud transformation expertise across parallel workstreams and strengthen cloud operations. You will help evolve AI-driven autonomous operations in the consumer goods domain, partnering with clients and engineering teams to improve reliability and scalability&#x2014;apply now</p>",
+    "category": {
+     "responsibilities": [
+      "Lead multi-cloud integration work to enable smooth infrastructure rollout across environments",
+      "Implement automated provisioning and configuration using Infrastructure as Code approaches",
+      "Optimize platform scalability and reliability through proactive AI Ops practices",
+      "Enhance autonomous operations by deploying AI-driven monitoring and incident response",
+      "Provide technical direction and mentor engineers within the team",
+      "Collaborate with clients and internal stakeholders to resolve complex operational issues",
+      "Drive continuous improvements in AI Ops processes and tools to stay aligned with project objectives"
+     ],
+     "requirements": [
+      "Proven track record in AI Ops with 3+ years of professional experience and a strong foundation in cloud platform integration and automation",
+      "Hands-on experience with Infrastructure as Code, including Terraform implementation and ongoing management",
+      "Solid background in optimizing AI operations workflows for scalable, autonomous system environments",
+      "Demonstrated experience working in medium-sized, multi-disciplinary cloud engineering teams",
+      "Excellent communication skills for client-facing technical guidance and effective team collaboration",
+      "English proficiency at B2 (Upper-Intermediate) level or higher"
+     ],
+     "nice_to_have": null,
+     "technologies": null,
+     "about_the_project": null,
+     "about_the_customer": null
+    },
+    "seo": {
+     "url": "/en/vacancy/senior-sre-ai-ops-engineer-blt01n0gaenralvmffs_en",
+     "title": "Vacancy in Retail & Distribution for Senior SRE / AI Ops Engineer | EPAM",
+     "description": "Senior SRE / AI Ops Engineer position. Join the EPAM team to build enterprise-level solutions for global brands."
+    },
+    "created_at": "2026-12-09T09:27:45.563Z"
+   }
+  ]
+ }
+}

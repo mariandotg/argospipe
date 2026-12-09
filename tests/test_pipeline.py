@@ -484,3 +484,17 @@ def test_record_preserves_modality_before_extract() -> None:
     record = pipeline._record(raw_job, "2026-10-01")
     assert record.modality == "remote"
     assert extract(record).modality == "remote"
+
+
+def test_matched_offers_not_fetched_this_run_keep_their_links(conn: sqlite3.Connection) -> None:
+    page = "https://himalayas.app/companies/acme/jobs/backend"
+    offer = raw("Senior Backend Engineer", "Acme", external_id=page).model_copy(
+        update={"source": "himalayas"}
+    )
+    run(conn, None, [FakeSource([offer])], dry_run=True)
+
+    result = run(conn, FakeProvider(), [FailingSource()])
+
+    assert result.matched_count == 1
+    assert [(link.source, link.external_id) for link in result.links] == [("himalayas", page)]
+    assert result.links[0].fingerprint == result.matches[0].job.fingerprint

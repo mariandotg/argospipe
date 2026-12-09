@@ -11,8 +11,11 @@ import openai
 from argospipe.config import (
     AtsSourceConfig,
     Config,
+    EpamSourceConfig,
     FileSourceConfig,
     GetOnBoardSourceConfig,
+    HimalayasSourceConfig,
+    JobicySourceConfig,
     NotionSourceConfig,
     Profile,
     SourceConfig,
@@ -32,6 +35,7 @@ from argospipe.db.repo import (
     finish_run,
     get_cached_match,
     job_exists,
+    job_source_links,
     open_jobs_without_match,
     record_run_job,
     save_match,
@@ -43,9 +47,12 @@ from argospipe.llm.factory import make_provider
 from argospipe.llm.provider import LLMProvider, Usage, cost_usd
 from argospipe.sources.ashby import AshbySource
 from argospipe.sources.base import RawJob, Source
+from argospipe.sources.epam import EpamSource
 from argospipe.sources.file_import import FileSource
 from argospipe.sources.getonboard import GetOnBoardSource
 from argospipe.sources.greenhouse import GreenhouseSource
+from argospipe.sources.himalayas import HimalayasSource
+from argospipe.sources.jobicy import JobicySource
 from argospipe.sources.lever import LeverSource
 from argospipe.sources.notion import NotionSource
 
@@ -76,6 +83,12 @@ def build_source(source: SourceConfig) -> Source:
         assert_never(source.ats)
     if isinstance(source, GetOnBoardSourceConfig):
         return GetOnBoardSource(source)
+    if isinstance(source, EpamSourceConfig):
+        return EpamSource(source)
+    if isinstance(source, HimalayasSourceConfig):
+        return HimalayasSource(source)
+    if isinstance(source, JobicySourceConfig):
+        return JobicySource(source)
     if isinstance(source, NotionSourceConfig):
         try:
             return NotionSource(source)
@@ -246,6 +259,12 @@ async def _match_all(
     if errors:
         raise errors[0]
     result.matched_count = len(result.matches)
+    known = {(link.source, link.external_id) for link in result.links}
+    result.links.extend(
+        link
+        for link in job_source_links(conn, [m.job.fingerprint for m in result.matches])
+        if (link.source, link.external_id) not in known
+    )
     for run_match in result.matches:
         record_run_job(conn, result.run_id, run_match.job.fingerprint, "matched", [])
     conn.commit()
