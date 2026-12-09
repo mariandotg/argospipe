@@ -209,7 +209,17 @@ def test_years_from_positions_floors_partial_years() -> None:
 
 def test_closed_job_counts_end_month() -> None:
     positions = [Position(title="Dev", start="2026-01", end="2026-12")]
-    assert years_from_positions(positions, date(2026, 12, 9)) == (1, [])
+    assert years_from_positions(positions, date(2027, 1, 1)) == (1, [])
+
+
+def test_closed_job_ending_in_future_is_clamped_to_today() -> None:
+    positions = [Position(title="Dev", start="2020-01", end="2027-12")]
+    # clamped to 2020-01..2026-11 (83 months), not 2020-01..2027-12 (96 months)
+    assert years_from_positions(positions, date(2026, 12, 9)) == (6, [])
+    same_month = [Position(title="Dev", start="2026-01", end="2026-12")]
+    assert years_from_positions(same_month, date(2026, 12, 9)) == (0, [])
+    with_future = [*positions, Position(title="Next", start="2027-03", end="2028-03")]
+    assert years_from_positions(with_future, date(2026, 12, 9)) == (6, [])
 
 
 def test_current_job_excludes_incomplete_current_month() -> None:

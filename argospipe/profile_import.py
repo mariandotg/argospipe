@@ -36,7 +36,9 @@ def years_from_positions(positions: list[Position], today: date) -> tuple[int | 
         if start is None or end is None or end < start:
             skipped.append(position.title)
             continue
-        spans.append((start, end if position.end is None else end + 1))
+        exclusive_end = current if position.end is None else min(end + 1, current)
+        if exclusive_end > start:
+            spans.append((start, exclusive_end))
     if not spans:
         return None, skipped
     months = 0
