@@ -31,7 +31,6 @@ from argospipe.sources.bamboohr import BambooHRSource
 from argospipe.sources.base import RawJob, Source
 from argospipe.sources.greenhouse import GreenhouseSource
 from argospipe.sources.lever import LeverSource
-from argospipe.sources.manatal import ManatalSource
 from argospipe.sources.recruitee import RecruiteeSource
 
 DESCRIPTION = "We build backend services in Python and PostgreSQL. Fully remote team."
@@ -239,13 +238,12 @@ def test_failing_source_does_not_stop_the_run(conn: sqlite3.Connection) -> None:
         ("greenhouse", GreenhouseSource),
         ("lever", LeverSource),
         ("ashby", AshbySource),
-        ("manatal", ManatalSource),
         ("bamboohr", BambooHRSource),
         ("recruitee", RecruiteeSource),
     ],
 )
 def test_build_source_builds_every_ats(
-    ats: Literal["greenhouse", "lever", "ashby", "manatal", "bamboohr", "recruitee"],
+    ats: Literal["greenhouse", "lever", "ashby", "bamboohr", "recruitee"],
     expected: type[Source],
 ) -> None:
     source = pipeline.build_source(AtsSourceConfig(ats=ats, slug="acme", name="Acme"))

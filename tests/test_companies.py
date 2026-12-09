@@ -3,7 +3,7 @@ from argospipe.sources.companies import companies_as_sources, load_companies
 
 
 def test_catalog_size() -> None:
-    assert len(load_companies()) == 66
+    assert len(load_companies()) == 64
 
 
 def test_no_duplicate_ats_slug() -> None:
@@ -18,7 +18,7 @@ def test_region_filter() -> None:
 
 
 def test_no_filter_returns_all() -> None:
-    assert len(companies_as_sources()) == 66
+    assert len(companies_as_sources()) == 64
 
 
 def test_new_ats_companies_are_in_catalog() -> None:

@@ -94,7 +94,7 @@ class FileSourceConfig(BaseModel):
 
 class AtsSourceConfig(BaseModel):
     type: Literal["ats"] = "ats"
-    ats: Literal["greenhouse", "lever", "ashby", "manatal", "bamboohr", "recruitee"]
+    ats: Literal["greenhouse", "lever", "ashby", "bamboohr", "recruitee"]
     slug: str
     name: str | None = None
 

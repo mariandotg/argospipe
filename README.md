@@ -26,7 +26,7 @@ argospipe run     # fetch, filter, match new offers, open the HTML report
 - **`init`** — Interactive setup: CV, profile, preferences, API key, and sources. Flag: `--force` (overwrite existing files).
 - **`run`** — Read your sources, match new offers, and open the report. Flags: `--dry-run` (skip the LLM), `--json`, `--max-matches <int>` (cap LLM matches), `--no-open` (do not open the report).
 - **`profile import <cv>`** — Extract your profile from a CV (PDF or text) into `profile.yaml`. Flags: `--force`, `--model <str>` (model; provider from config).
-- **`sources add <url>`** — Add a Greenhouse, Lever, Ashby, or Manatal job board from its careers URL. Flag: `--name <str>` (company name).
+- **`sources add <url>`** — Add a Greenhouse, Lever, or Ashby job board from its careers URL. Flag: `--name <str>` (company name).
 - **`sources list`** — List configured sources.
 - **`eval --model <str>`** — Compare models against your own scores: agreement and cost. Repeat `--model` to compare several. Flags: `--pairs <path>` (default `eval/pairs.yaml`; start from `eval/pairs.example.yaml`), `--threshold <int>`, `--json`. Use **`eval sample`** to build `eval/pairs.yaml` from your local database (`--n`, `--out`, `--force`, `--seed`).
 - **`schedule`** — Run argospipe every day (launchd on macOS, cron on Linux). Flags: `--at <HH:MM>` (default `09:00`), `--remove`.
@@ -35,7 +35,7 @@ argospipe run     # fetch, filter, match new offers, open the HTML report
 
 | Kind | How |
 |------|-----|
-| **Greenhouse, Lever, Ashby, Manatal** | Public job-board APIs. Add with `argospipe sources add <careers-url>` (e.g. `boards.greenhouse.io`, `jobs.lever.co`, `jobs.ashbyhq.com`, `careers-page.com`). |
+| **Greenhouse, Lever, Ashby** | Public job-board APIs. Add with `argospipe sources add <careers-url>` (e.g. `boards.greenhouse.io`, `jobs.lever.co`, `jobs.ashbyhq.com`). |
 | **CSV / JSON** | Add a `file` source in `config.yaml` (example below). Each row/object is a job record. **Required columns/keys:** `title`, `company`, `url`. **Optional:** `location`, `description`, `posted_at`, `source_name`, `source` (defaults to `file`), `external_id` (defaults to `url`). |
 | **Notion** | A Notion database where your bot (or you) stores offers. Property mapping and setup: [`docs/notion-schema.md`](docs/notion-schema.md). Token via `argospipe sources add-notion` or `init` (keyring); `NOTION_TOKEN` still works and takes precedence. |
 

@@ -18,8 +18,6 @@ from argospipe.sources.detect import UnsupportedURLError, detect
         ("jobs.ashbyhq.com/acme", ("ashby", "acme")),
         ("https://www.jobs.ashbyhq.com/acme/jobs/123/", ("ashby", "acme")),
         ("jobs.ashbyhq.com/acme?department=engineering", ("ashby", "acme")),
-        ("https://www.careers-page.com/darwoft", ("manatal", "darwoft")),
-        ("careers-page.com/inclusioncloud/job/ABC123", ("manatal", "inclusioncloud")),
         ("parser.bamboohr.com/careers", ("bamboohr", "parser")),
         ("https://Parser.BambooHR.com/careers/122?source=x", ("bamboohr", "parser")),
         ("https://somniosoftware.recruitee.com", ("recruitee", "somniosoftware")),

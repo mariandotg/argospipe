@@ -404,7 +404,7 @@ def sources_add(
     url: Annotated[str, typer.Argument(help="Careers URL for a supported ATS.")],
     name: Annotated[str | None, typer.Option("--name", help="Company name.")] = None,
 ) -> None:
-    """Add a Greenhouse, Lever, Ashby, Manatal, BambooHR, or Recruitee job board."""
+    """Add a Greenhouse, Lever, Ashby, BambooHR, or Recruitee job board."""
     try:
         ats, slug = detect(url)
     except UnsupportedURLError as exc:

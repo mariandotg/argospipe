@@ -12,7 +12,6 @@ _ATS_HOSTS = {
     "jobs.lever.co": "lever",
     "jobs.eu.lever.co": "lever",
     "jobs.ashbyhq.com": "ashby",
-    "careers-page.com": "manatal",
 }
 _ATS_SUFFIXES = {
     ".bamboohr.com": "bamboohr",
@@ -20,7 +19,7 @@ _ATS_SUFFIXES = {
 }
 _RESERVED_SUBDOMAINS = {"www", "api", "app"}
 
-AtsName = Literal["greenhouse", "lever", "ashby", "manatal", "bamboohr", "recruitee"]
+AtsName = Literal["greenhouse", "lever", "ashby", "bamboohr", "recruitee"]
 
 
 def detect(url: str) -> tuple[AtsName, str]:
