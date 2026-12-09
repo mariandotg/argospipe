@@ -106,9 +106,24 @@
     .discard-group { margin-bottom: 0.75rem; }
     .discard-group ul { font-size: 0.88rem; color: var(--muted); }
     .empty { color: var(--muted); font-style: italic; }
+    .kit { border-top: 1px solid var(--border); margin-top: 0.75rem; padding-top: 0.5rem; }
+    .kit-text { white-space: pre-wrap; margin: 0.25rem 0; }
+    .job-id { color: var(--muted); font-size: 0.8rem; user-select: all; }
+    .copy { font: inherit; font-size: 0.8rem; cursor: pointer; }
   </style>
 </head>
 <body>
+  {% macro kit_block(kit) %}
+    <div class="kit">
+      <p><strong>Application kit</strong> · CV: <span class="badge">{{ kit.cv_variant }}</span></p>
+      <p><strong>Note</strong></p>
+      <p class="kit-text">{{ kit.note }}</p>
+      <button type="button" class="copy" onclick="copyKit(this)">Copy</button>
+      <p><strong>Message to the recruiter</strong></p>
+      <p class="kit-text">{{ kit.recruiter_message }}</p>
+      <button type="button" class="copy" onclick="copyKit(this)">Copy</button>
+    </div>
+  {% endmacro %}
   <header>
     <h1>argospipe run #{{ result.run_id }}</h1>
     <p class="meta">Started {{ result.started_at }}{% if result.finished_at %} · finished {{ result.finished_at }}{% endif %}</p>
@@ -141,6 +156,8 @@
             {% if match.job.location %}<span class="location">{{ match.job.location }}</span>{% endif %}{% if match.job.posted_at %} <span class="location">· {{ match.job.posted_at }}</span>{% endif %}
             {% for credit in credits.get(match.job.fingerprint, []) %}<span class="location">· via <a href="{{ credit[1] }}">{{ credit[0] }}</a></span>{% endfor %}
             {% if match.result.remote_eligible == "unclear" %}<span class="badge badge-warn">Location unclear</span>{% endif %}
+            {% if statuses.get(match.job.fingerprint) %}<span class="badge badge-warn">{{ statuses[match.job.fingerprint] }}</span>{% endif %}
+            <code class="job-id">{{ match.job.fingerprint | short_id }}</code>
           </header>
           {% if match.result.location_restriction %}<p><strong>Location:</strong> {{ match.result.location_restriction }}</p>{% endif %}
           <p class="summary">{{ match.result.summary }}</p>
@@ -161,6 +178,7 @@
             <ul class="flags">{% for flag in match.result.red_flags %}<li>{{ flag }}</li>{% endfor %}</ul>
           {% endif %}
           <p><strong>Seniority:</strong> {{ match.result.seniority_match }}</p>
+          {% if match.kit %}{{ kit_block(match.kit) }}{% endif %}
         </article>
       {% endfor %}
     {% else %}
@@ -187,6 +205,8 @@
             {% if match.job.location %}<span class="location">{{ match.job.location }}</span>{% endif %}{% if match.job.posted_at %} <span class="location">· {{ match.job.posted_at }}</span>{% endif %}
             {% for credit in credits.get(match.job.fingerprint, []) %}<span class="location">· via <a href="{{ credit[1] }}">{{ credit[0] }}</a></span>{% endfor %}
             {% if match.result.remote_eligible == "unclear" %}<span class="badge badge-warn">Location unclear</span>{% endif %}
+            {% if statuses.get(match.job.fingerprint) %}<span class="badge badge-warn">{{ statuses[match.job.fingerprint] }}</span>{% endif %}
+            <code class="job-id">{{ match.job.fingerprint | short_id }}</code>
           </header>
           {% if match.result.location_restriction %}<p><strong>Location:</strong> {{ match.result.location_restriction }}</p>{% endif %}
           <p class="summary">{{ match.result.summary }}</p>
@@ -207,6 +227,7 @@
             <ul class="flags">{% for flag in match.result.red_flags %}<li>{{ flag }}</li>{% endfor %}</ul>
           {% endif %}
           <p><strong>Seniority:</strong> {{ match.result.seniority_match }}</p>
+          {% if match.kit %}{{ kit_block(match.kit) }}{% endif %}
         </article>
       {% endfor %}
     </details>
@@ -223,6 +244,7 @@
             {% set link = match.job.url | safe_url %}{% if link %}<a href="{{ link }}">{{ match.job.title }}</a>{% else %}{{ match.job.title }}{% endif %}
             — {{ match.job.company }}{% if match.result.location_restriction %} · {{ match.result.location_restriction }}{% endif %}
             {% for credit in credits.get(match.job.fingerprint, []) %}· via <a href="{{ credit[1] }}">{{ credit[0] }}</a> {% endfor %}
+            <code class="job-id">{{ match.job.fingerprint | short_id }}</code>
           </li>
         {% endfor %}
       </ul>
@@ -287,5 +309,12 @@
       <p class="empty">No source status recorded.</p>
     {% endif %}
   </section>
+  <script>
+    function copyKit(button) {
+      navigator.clipboard.writeText(button.previousElementSibling.textContent).then(function () {
+        button.textContent = "Copied";
+      });
+    }
+  </script>
 </body>
 </html>

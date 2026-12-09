@@ -11,7 +11,7 @@ from argospipe.core.models import (
     RunResult,
     SourceStatus,
 )
-from argospipe.llm.schemas import FitReason, MatchResult
+from argospipe.llm.schemas import ApplicationKit, FitReason, MatchResult
 from argospipe.report.render import render
 
 
@@ -238,3 +238,76 @@ def test_offer_from_two_credited_boards_shows_both_credits_in_stable_order(
     second = f'via <a href="{jobicy}">Jobicy</a>'
     assert first in html and second in html
     assert html.index(first) < html.index(second)
+
+
+def test_kit_renders_with_copy_buttons_and_escaped_text(tmp_path: Path) -> None:
+    match = _match("High", 90).model_copy(
+        update={
+            "kit": ApplicationKit(
+                cv_variant="java",
+                note="Tengo 8 años con <b>Spring</b>.",
+                recruiter_message="Hola, vi la búsqueda.",
+            )
+        }
+    )
+    result = RunResult(run_id=3, started_at="2026-10-01", matches=[match, _match("Mid", 75)])
+
+    html = render(result, tmp_path / "r.html").read_text(encoding="utf-8")
+
+    assert html.count('class="kit"') == 1
+    assert "java" in html
+    assert "Tengo 8 años con &lt;b&gt;Spring&lt;/b&gt;." in html
+    assert "Hola, vi la búsqueda." in html
+    assert html.count('class="copy"') == 2
+    assert "navigator.clipboard.writeText" in html
+
+
+def test_report_shows_short_job_id_on_cards(tmp_path: Path) -> None:
+    result = _sample_result()
+    result.matches[0].job.fingerprint = "0123456789abcdef"
+    html = render(result, tmp_path / "r.html").read_text(encoding="utf-8")
+    assert '<code class="job-id">01234567</code>' in html
+    assert "0123456789abcdef" not in html
+
+
+def test_report_hides_applied_and_discarded_unless_all(tmp_path: Path) -> None:
+    statuses = {
+        "fp-High": "applied",
+        "fp-Mid": "interview",
+        "fp-Low": "discarded",
+    }
+    default = render(_sample_result(), tmp_path / "a.html", statuses=statuses).read_text(
+        encoding="utf-8"
+    )
+    shown = render(
+        _sample_result(), tmp_path / "b.html", statuses=statuses, show_all=True
+    ).read_text(encoding="utf-8")
+
+    assert "Summary for High" not in default
+    assert "Summary for Low" not in default
+    assert "Summary for Mid" in default
+    assert "Summary for High" in shown
+    assert "Summary for Low" in shown
+
+
+def test_report_hides_marked_offers_from_discards_unless_all(tmp_path: Path) -> None:
+    result = _sample_result()
+    statuses = {"fp-a": "applied", "fp-b": "interview"}
+    default = render(result, tmp_path / "a.html", statuses=statuses).read_text(encoding="utf-8")
+    shown = render(result, tmp_path / "b.html", statuses=statuses, show_all=True).read_text(
+        encoding="utf-8"
+    )
+
+    assert "<li>fp-a</li>" not in default
+    assert "<li>fp-b</li>" in default
+    assert "<li>fp-a</li>" in shown
+
+
+def test_report_shows_job_id_in_ineligible_list(tmp_path: Path) -> None:
+    result = _sample_result()
+    match = _match("Abroad", 90)
+    match.result.remote_eligible = "no"
+    match.job.fingerprint = "fedcba9876543210"
+    result.matches.append(match)
+    html = render(result, tmp_path / "r.html").read_text(encoding="utf-8")
+    assert '<code class="job-id">fedcba98</code>' in html

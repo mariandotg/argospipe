@@ -3,7 +3,7 @@ from typing import Literal
 from pydantic import BaseModel, Field
 
 from argospipe.config import Modality, Seniority
-from argospipe.llm.schemas import MatchResult
+from argospipe.llm.schemas import ApplicationKit, MatchResult
 
 
 class JobRecord(BaseModel):
@@ -52,6 +52,7 @@ class Unscored(BaseModel):
 class RunMatch(BaseModel):
     job: JobRecord
     result: MatchResult
+    kit: ApplicationKit | None = None
 
 
 class RunResult(BaseModel):
@@ -73,3 +74,4 @@ class RunResult(BaseModel):
     tokens_in: int = 0
     tokens_out: int = 0
     cost_usd: float = 0.0
+    kit_cost_usd: float = 0.0

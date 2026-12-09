@@ -33,16 +33,24 @@ from argospipe.db.repo import (
     add_job_source,
     close_stale_jobs,
     finish_run,
+    get_cached_kit,
     get_cached_match,
     job_exists,
     job_source_links,
     open_jobs_without_match,
     record_run_job,
+    save_kit,
     save_match,
     start_run,
+    strong_matches_without_kit,
     upsert_job,
 )
-from argospipe.llm.common import PROMPT_VERSION, LLMOutputError, pricing_error_message
+from argospipe.llm.common import (
+    KIT_PROMPT_VERSION,
+    PROMPT_VERSION,
+    LLMOutputError,
+    pricing_error_message,
+)
 from argospipe.llm.factory import make_provider
 from argospipe.llm.provider import LLMProvider, Usage, cost_usd
 from argospipe.sources.ashby import AshbySource
@@ -270,6 +278,79 @@ async def _match_all(
     conn.commit()
 
 
+async def _kit_all(
+    conn: sqlite3.Connection,
+    config: Config,
+    profile: Profile,
+    provider: LLMProvider,
+    profile_version: str,
+    result: RunResult,
+    pending: list[RunMatch],
+    now: str,
+) -> None:
+    if not profile.cv_variants:
+        return
+    price = config.pricing[config.model]
+
+    def spend(usage: Usage) -> None:
+        cost = cost_usd(usage, price)
+        result.tokens_in += usage.tokens_in
+        result.tokens_out += usage.tokens_out
+        result.cost_usd += cost
+        result.kit_cost_usd += cost
+        if result.cost_usd >= config.max_cost_per_run_usd:
+            result.cost_cap_reached = True
+
+    async def kit_one(run_match: RunMatch) -> None:
+        job = run_match.job
+        assert job.text_hash is not None
+        cached = get_cached_kit(
+            conn, job.fingerprint, job.text_hash, profile_version, KIT_PROMPT_VERSION
+        )
+        if cached is not None:
+            run_match.kit = cached
+            return
+        if result.cost_usd >= config.max_cost_per_run_usd:
+            result.cost_cap_reached = True
+            return
+        try:
+            kit, usage = await provider.kit(profile.profile, profile.cv_variants, job)
+        except LLMOutputError as exc:
+            spend(exc.usage)
+            return
+        except (anthropic.APIError, openai.APIError):
+            return
+        spend(usage)
+        save_kit(
+            conn,
+            job.fingerprint,
+            job.text_hash,
+            profile_version,
+            KIT_PROMPT_VERSION,
+            kit,
+            usage.tokens_in,
+            usage.tokens_out,
+            now,
+        )
+        conn.commit()
+        run_match.kit = kit
+
+    strong = [
+        run_match
+        for run_match in result.matches
+        if run_match.result.score >= config.kit_threshold
+        and run_match.result.remote_eligible != "no"
+    ]
+    # One at a time: each budget check must see the cost of the kit before it.
+    for run_match in strong:
+        await kit_one(run_match)
+    for run_match in pending:
+        await kit_one(run_match)
+        if run_match.kit is not None:
+            result.matches.append(run_match)
+    result.matches.sort(key=lambda m: -m.result.score)
+
+
 async def _execute(
     conn: sqlite3.Connection,
     config: Config,
@@ -320,11 +401,31 @@ async def _execute(
         record_run_job(conn, result.run_id, discard.fingerprint, discard.stage, discard.reasons)
     conn.commit()
 
-    if dry_run or not top:
+    if dry_run:
+        return
+    pending = (
+        [
+            RunMatch(job=job, result=match)
+            for job, match in strong_matches_without_kit(
+                conn,
+                profile_version,
+                PROMPT_VERSION,
+                config.model,
+                config.provider,
+                KIT_PROMPT_VERSION,
+                config.kit_threshold,
+            )
+        ]
+        if profile.cv_variants
+        else []
+    )
+    if not top and not pending:
         return
     if provider is None:
         provider = make_provider(config)
-    await _match_all(conn, top, config, profile, provider, profile_version, result, now)
+    if top:
+        await _match_all(conn, top, config, profile, provider, profile_version, result, now)
+    await _kit_all(conn, config, profile, provider, profile_version, result, pending, now)
 
 
 def _stats(result: RunResult, dry_run: bool) -> dict[str, object]:
@@ -337,6 +438,7 @@ def _stats(result: RunResult, dry_run: bool) -> dict[str, object]:
         "missing_description": result.missing_description_count,
         "discarded": dict(Counter(discard.stage for discard in result.discards)),
         "matched": result.matched_count,
+        "kits": sum(match.kit is not None for match in result.matches),
         "failed": result.failed_count,
         "cost_cap_reached": result.cost_cap_reached,
     }
@@ -389,6 +491,7 @@ async def run(
                 result.tokens_in,
                 result.tokens_out,
                 result.cost_usd,
+                result.kit_cost_usd,
             )
             db.commit()
         return result

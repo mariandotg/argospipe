@@ -3,7 +3,7 @@ import sqlite3
 from dataclasses import dataclass
 
 from argospipe.core.models import JobRecord, OfferLink
-from argospipe.llm.schemas import MatchResult
+from argospipe.llm.schemas import ApplicationKit, MatchResult
 
 
 @dataclass(frozen=True)
@@ -90,15 +90,36 @@ def finish_run(
     tokens_in: int,
     tokens_out: int,
     cost_usd: float,
+    kit_cost_usd: float,
 ) -> None:
     conn.execute(
         """
         UPDATE runs SET finished_at = ?, status = ?, stats = ?, tokens_in = ?,
-            tokens_out = ?, cost_usd = ?
+            tokens_out = ?, cost_usd = ?, kit_cost_usd = ?
         WHERE id = ?
         """,
-        (finished_at, status, json.dumps(stats), tokens_in, tokens_out, cost_usd, run_id),
+        (
+            finished_at,
+            status,
+            json.dumps(stats),
+            tokens_in,
+            tokens_out,
+            cost_usd,
+            kit_cost_usd,
+            run_id,
+        ),
     )
+
+
+def run_cost_totals(conn: sqlite3.Connection) -> tuple[int, float, float]:
+    row = conn.execute(
+        """
+        SELECT COUNT(*) AS runs, COALESCE(SUM(cost_usd - kit_cost_usd), 0) AS matching,
+            COALESCE(SUM(kit_cost_usd), 0) AS kits
+        FROM runs
+        """
+    ).fetchone()
+    return int(row["runs"]), float(row["matching"]), float(row["kits"])
 
 
 def record_run_job(
@@ -172,6 +193,104 @@ def save_match(
             created_at,
         ),
     )
+
+
+def get_cached_kit(
+    conn: sqlite3.Connection,
+    fingerprint: str,
+    text_hash: str,
+    profile_version: str,
+    prompt_version: str,
+) -> ApplicationKit | None:
+    row = conn.execute(
+        """
+        SELECT result FROM kits
+        WHERE fingerprint = ? AND text_hash = ? AND profile_version = ? AND prompt_version = ?
+        """,
+        (fingerprint, text_hash, profile_version, prompt_version),
+    ).fetchone()
+    return ApplicationKit.model_validate_json(row["result"]) if row is not None else None
+
+
+def save_kit(
+    conn: sqlite3.Connection,
+    fingerprint: str,
+    text_hash: str,
+    profile_version: str,
+    prompt_version: str,
+    kit: ApplicationKit,
+    tokens_in: int,
+    tokens_out: int,
+    created_at: str,
+) -> None:
+    conn.execute(
+        """
+        INSERT INTO kits (
+            fingerprint, text_hash, profile_version, prompt_version, result,
+            tokens_in, tokens_out, created_at
+        ) VALUES (?, ?, ?, ?, ?, ?, ?, ?)
+        ON CONFLICT (fingerprint, text_hash, profile_version, prompt_version) DO NOTHING
+        """,
+        (
+            fingerprint,
+            text_hash,
+            profile_version,
+            prompt_version,
+            kit.model_dump_json(),
+            tokens_in,
+            tokens_out,
+            created_at,
+        ),
+    )
+
+
+def strong_matches_without_kit(
+    conn: sqlite3.Connection,
+    profile_version: str,
+    match_prompt_version: str,
+    model: str,
+    provider: str,
+    kit_prompt_version: str,
+    kit_threshold: int,
+) -> list[tuple[JobRecord, MatchResult]]:
+    rows = conn.execute(
+        """
+        SELECT jobs.*, matches.result AS match_result FROM jobs
+        JOIN matches ON matches.fingerprint = jobs.fingerprint
+            AND matches.text_hash = jobs.text_hash
+        WHERE jobs.status = 'open'
+            AND matches.profile_version = ?
+            AND matches.prompt_version = ?
+            AND matches.model = ?
+            AND matches.provider = ?
+            AND matches.score >= ?
+            AND json_extract(matches.result, '$.remote_eligible') != 'no'
+            AND NOT EXISTS (
+                SELECT 1 FROM kits
+                WHERE kits.fingerprint = jobs.fingerprint
+                    AND kits.text_hash = jobs.text_hash
+                    AND kits.profile_version = ?
+                    AND kits.prompt_version = ?
+            )
+        ORDER BY jobs.fingerprint
+        """,
+        (
+            profile_version,
+            match_prompt_version,
+            model,
+            provider,
+            kit_threshold,
+            profile_version,
+            kit_prompt_version,
+        ),
+    ).fetchall()
+    found = []
+    for row in rows:
+        data = dict(row)
+        match = MatchResult.model_validate_json(data.pop("match_result"))
+        job = JobRecord.model_validate({**data, "stack": json.loads(data["stack"])})
+        found.append((job, match))
+    return found
 
 
 def open_jobs_without_match(
@@ -291,3 +410,47 @@ def job_source_links(conn: sqlite3.Connection, fingerprints: list[str]) -> list[
         fingerprints,
     ).fetchall()
     return [OfferLink(**dict(row)) for row in rows]
+
+
+class JobIdError(ValueError):
+    pass
+
+
+def resolve_job_id(conn: sqlite3.Connection, prefix: str) -> str:
+    if not prefix:
+        raise JobIdError("Job id is empty.")
+    rows = conn.execute(
+        "SELECT fingerprint FROM jobs WHERE substr(fingerprint, 1, ?) = ? LIMIT 2",
+        (len(prefix), prefix),
+    ).fetchall()
+    if not rows:
+        raise JobIdError(f"No job matches id {prefix!r}.")
+    if len(rows) > 1:
+        raise JobIdError(f"Job id {prefix!r} is ambiguous. Use more characters.")
+    return str(rows[0]["fingerprint"])
+
+
+def set_job_status(
+    conn: sqlite3.Connection, fingerprint: str, status: str, note: str | None, now: str
+) -> None:
+    conn.execute(
+        """
+        INSERT INTO job_status (fingerprint, status, note, updated_at)
+        VALUES (?, ?, ?, ?)
+        ON CONFLICT (fingerprint) DO UPDATE SET
+            status = excluded.status,
+            note = excluded.note,
+            updated_at = excluded.updated_at
+        """,
+        (fingerprint, status, note, now),
+    )
+
+
+def job_statuses(conn: sqlite3.Connection) -> dict[str, str]:
+    rows = conn.execute("SELECT fingerprint, status FROM job_status").fetchall()
+    return {str(row["fingerprint"]): str(row["status"]) for row in rows}
+
+
+def status_counts(conn: sqlite3.Connection) -> dict[str, int]:
+    rows = conn.execute("SELECT status, COUNT(*) AS n FROM job_status GROUP BY status").fetchall()
+    return {str(row["status"]): int(row["n"]) for row in rows}

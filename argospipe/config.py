@@ -57,6 +57,7 @@ class Preferences(BaseModel):
 class Profile(BaseModel):
     profile: CandidateProfile = CandidateProfile()
     preferences: Preferences = Preferences()
+    cv_variants: dict[str, list[str]] = {}
 
 
 class NotionFields(BaseModel):
@@ -149,6 +150,7 @@ class Config(BaseModel):
     model: str = "gpt-6-luna"
     max_matches_per_run: int = 15
     max_cost_per_run_usd: float = 1.0
+    kit_threshold: int = Field(default=80, ge=0, le=100)
     match_concurrency: int = 4
     close_after_days: int = 14
     source_timeout_s: float = Field(default=120.0, gt=0)
