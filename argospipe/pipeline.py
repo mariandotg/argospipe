@@ -32,6 +32,7 @@ from argospipe.core.rank import rank
 from argospipe.db import connect, migrate
 from argospipe.db.repo import (
     add_job_source,
+    close_orphan_jobs,
     close_stale_jobs,
     finish_run,
     get_cached_kit,
@@ -144,7 +145,7 @@ async def _fetch(source: Source, timeout_s: float) -> tuple[SourceStatus, list[R
 def _record(raw: RawJob, now: str) -> JobRecord:
     description = None if raw.missing_description else raw.description
     return JobRecord(
-        fingerprint=fingerprint(raw.company, raw.title, raw.location),
+        fingerprint=fingerprint(raw.company, raw.title),
         company=raw.company.strip(),
         title=raw.title.strip(),
         location=raw.location,
@@ -381,6 +382,7 @@ async def _execute(
             timespec="seconds"
         )
         result.closed_count = close_stale_jobs(conn, before)
+        result.closed_count += close_orphan_jobs(conn)
     conn.commit()
 
     selected = open_jobs_without_match(

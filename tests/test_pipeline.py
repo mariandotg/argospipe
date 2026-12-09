@@ -305,7 +305,7 @@ def test_api_error_records_unscored_failed(conn: sqlite3.Connection) -> None:
     assert result.failed_count == 1
     failed = [u for u in result.unscored if u.kind == "failed"]
     assert len(failed) == 1
-    acme_fp = fingerprint("Acme", "Senior Backend Engineer", "Remote")
+    acme_fp = fingerprint("Acme", "Senior Backend Engineer")
     assert failed[0].fingerprint == acme_fp
     assert "service unavailable" in failed[0].reasons[0]
     assert [match.job.company for match in result.matches] == ["Globex"]
@@ -466,6 +466,42 @@ def test_run_collapses_country_variants_of_one_posting(conn: sqlite3.Connection)
     assert location == "Argentina; Colombia"
 
 
+@pytest.mark.parametrize(
+    "later",
+    [("Colombia", "Argentina"), ("Mexico",)],
+    ids=["country order", "country set"],
+)
+def test_location_change_keeps_one_job(conn: sqlite3.Connection, later: tuple[str, ...]) -> None:
+    def variants(locations: tuple[str, ...]) -> list[RawJob]:
+        return [
+            raw("Senior Backend Engineer", "Acme", external_id=str(n)).model_copy(
+                update={"location": location}
+            )
+            for n, location in enumerate(locations)
+        ]
+
+    first = run(conn, None, [FakeSource(variants(("Argentina", "Colombia")))], dry_run=True)
+
+    second = run(conn, None, [FakeSource(variants(later))], dry_run=True)
+
+    assert second.new_count == 0
+    assert second.links[0].fingerprint == first.links[0].fingerprint
+    [row] = conn.execute("SELECT location, status FROM jobs").fetchall()
+    assert (row["location"], row["status"]) == ("; ".join(later), "open")
+
+
+def test_run_closes_orphan_jobs_and_keeps_linked_ones(conn: sqlite3.Connection) -> None:
+    run(conn, None, [FakeSource(JOBS[:2])], dry_run=True)
+    conn.execute("DELETE FROM job_sources WHERE external_id = ?", (JOBS[0].external_id,))
+    conn.commit()
+
+    result = run(conn, None, [FakeSource([])], dry_run=True)
+
+    assert result.closed_count == 1
+    statuses = dict(conn.execute("SELECT company, status FROM jobs").fetchall())
+    assert statuses == {"Acme": "closed", "Globex": "open"}
+
+
 def test_run_fills_links_for_ingested_jobs(conn: sqlite3.Connection) -> None:
     result = run(conn, FakeProvider(), [FakeSource(JOBS)])
 
@@ -473,7 +509,7 @@ def test_run_fills_links_for_ingested_jobs(conn: sqlite3.Connection) -> None:
     for link, job in zip(result.links, JOBS, strict=True):
         assert link.source == job.source
         assert link.external_id == job.external_id
-        assert link.fingerprint == fingerprint(job.company, job.title, job.location)
+        assert link.fingerprint == fingerprint(job.company, job.title)
 
 
 def test_run_fills_unscored_for_missing_description_and_failed_match(
@@ -485,12 +521,12 @@ def test_run_fills_unscored_for_missing_description_and_failed_match(
 
     missing = [u for u in result.unscored if u.kind == "missing_description"]
     assert len(missing) == 1
-    hooli_fp = fingerprint("Hooli", "Senior Backend Engineer", "Remote")
+    hooli_fp = fingerprint("Hooli", "Senior Backend Engineer")
     assert missing[0].fingerprint == hooli_fp
 
     failed = [u for u in result.unscored if u.kind == "failed"]
     assert len(failed) == 1
-    acme_fp = fingerprint("Acme", "Senior Backend Engineer", "Remote")
+    acme_fp = fingerprint("Acme", "Senior Backend Engineer")
     assert failed[0].fingerprint == acme_fp
     assert failed[0].reasons
 

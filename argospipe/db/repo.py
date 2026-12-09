@@ -346,6 +346,19 @@ def close_stale_jobs(conn: sqlite3.Connection, before: str) -> int:
     return cursor.rowcount
 
 
+def close_orphan_jobs(conn: sqlite3.Connection) -> int:
+    cursor = conn.execute(
+        """
+        UPDATE jobs SET status = 'closed'
+        WHERE status = 'open'
+            AND NOT EXISTS (
+                SELECT 1 FROM job_sources WHERE job_sources.fingerprint = jobs.fingerprint
+            )
+        """
+    )
+    return cursor.rowcount
+
+
 def job_exists(conn: sqlite3.Connection, fingerprint: str) -> bool:
     row = conn.execute("SELECT 1 FROM jobs WHERE fingerprint = ?", (fingerprint,)).fetchone()
     return row is not None
