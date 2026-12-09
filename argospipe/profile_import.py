@@ -9,7 +9,7 @@ from argospipe.config import CandidateProfile, Profile, save_profile
 from argospipe.llm.provider import LLMProvider, Usage
 from argospipe.llm.schemas import Position
 
-_MONTH = re.compile(r"^(\d{4})-(\d{2})$")
+_DATE = re.compile(r"^(\d{4})(?:-(\d{2}))?$")
 NO_DATES_WARNING = (
     "The CV has no position dates: years of experience uses the number stated in the CV. "
     "Check it in profile.yaml."
@@ -17,10 +17,13 @@ NO_DATES_WARNING = (
 
 
 def _month_index(value: str) -> int | None:
-    match = _MONTH.match(value.strip())
-    if match is None or not 1 <= int(match[2]) <= 12:
+    match = _DATE.match(value.strip())
+    if match is None:
         return None
-    return int(match[1]) * 12 + int(match[2]) - 1
+    month = int(match[2] or 1)
+    if not 1 <= month <= 12:
+        return None
+    return int(match[1]) * 12 + month - 1
 
 
 def years_from_positions(positions: list[Position], today: date) -> tuple[int | None, list[str]]:
@@ -80,8 +83,19 @@ async def import_profile(
                 f"Positions without valid dates were left out: {', '.join(skipped)}. "
                 "Years of experience may be too low. Check it in profile.yaml."
             )
-    elif candidate.years_experience is not None and on_warning is not None:
-        on_warning(NO_DATES_WARNING)
+    elif on_warning is not None:
+        if skipped:
+            fallback = (
+                "uses the number stated in the CV"
+                if candidate.years_experience is not None
+                else "is unknown"
+            )
+            on_warning(
+                f"Positions without valid dates: {', '.join(skipped)}. "
+                f"Years of experience {fallback}. Check it in profile.yaml."
+            )
+        elif candidate.years_experience is not None:
+            on_warning(NO_DATES_WARNING)
     profile = Profile(profile=candidate)
     if out_path.exists() and not force:
         raise FileExistsError(f"Profile already exists: {out_path}. Use --force to overwrite it.")

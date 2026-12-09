@@ -206,8 +206,8 @@ Flags útiles: `--dry-run` (sin LLM), `--json` (salida en JSON para que la usen 
 ## LLM
 
 **Extracción de perfil (`profile_v2`)**: entrada = texto del CV; salida `ProfileExtraction`:
-`roles[]`, `seniority`, `years_experience`, `positions[]` (`title`, `start` y `end` en `YYYY-MM`, `end` null si es el puesto actual), `stack[]`, `languages[]`, `highlights[]` (logros concretos, usados como evidencia en el matching).
-`years_experience` se calcula sumando los períodos de `positions` sin solapamiento (puesto actual hasta hoy), en años enteros hacia abajo. Si el CV no tiene fechas, se usa el número explícito del CV y la salida lo avisa. `positions` no se guarda en `profile.yaml`.
+`roles[]`, `seniority`, `years_experience`, `positions[]` (`title`, `start` y `end` en `YYYY-MM` o `YYYY` si el CV solo da el año, `end` null si es el puesto actual), `stack[]`, `languages[]`, `highlights[]` (logros concretos, usados como evidencia en el matching).
+`years_experience` se calcula sumando los períodos de `positions` sin solapamiento (puesto actual hasta hoy), en años enteros hacia abajo. Un año solo (`YYYY`) cuenta como enero de ese año, en el inicio y en el fin. Si el CV no tiene fechas, se usa el número explícito del CV y la salida lo avisa. Si se descartan puestos por fechas inválidas, la salida los nombra. `positions` no se guarda en `profile.yaml`.
 
 **Matching (`match_v2`)**: entrada = perfil + preferencias + oferta recortada; salida `MatchResult`:
 

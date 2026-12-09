@@ -7,8 +7,10 @@ from argospipe.config import Seniority
 
 class Position(BaseModel):
     title: str
-    start: str
-    end: str | None = None
+    start: str = Field(description="YYYY-MM, or YYYY when the CV gives only the year")
+    end: str | None = Field(
+        default=None, description="YYYY-MM, or YYYY when the CV gives only the year"
+    )
 
 
 class ProfileExtraction(BaseModel):

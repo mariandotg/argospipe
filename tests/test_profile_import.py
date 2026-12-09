@@ -223,9 +223,63 @@ def test_years_from_positions_without_dates_is_none() -> None:
     assert years_from_positions(positions, date(2026, 1, 1)) == (None, ["Dev"])
 
 
+def test_year_only_dates_count_from_january() -> None:
+    positions = [Position(title="Dev", start="2014", end="2018")]
+    assert years_from_positions(positions, date(2026, 12, 9)) == (4, [])
+
+
+def test_year_only_and_month_dates_overlap_merge() -> None:
+    positions = [
+        Position(title="Dev", start="2014", end="2018"),
+        Position(title="Lead", start="2017-06", end="2020-05"),
+    ]
+    # 2014-01..2020-05 is 77 months; summing without merge would give 85 (7 years)
+    assert years_from_positions(positions, date(2026, 12, 9)) == (6, [])
+
+
+def _import_with_warnings(
+    tmp_path: Path, extraction: ProfileExtraction
+) -> tuple[int | None, list[str]]:
+    warnings: list[str] = []
+    profile = asyncio.run(
+        import_profile(
+            _text_cv(tmp_path),
+            FakeProvider(extraction),  # type: ignore[arg-type]
+            tmp_path / "profile.yaml",
+            False,
+            today=date(2026, 12, 9),
+            on_warning=warnings.append,
+        )
+    )
+    return profile.profile.years_experience, warnings
+
+
+def test_all_positions_invalid_names_them_and_uses_stated_number(tmp_path: Path) -> None:
+    positions = [Position(title="Backend Engineer", start="circa 2014", end=None)]
+    years, warnings = _import_with_warnings(
+        tmp_path, DEFAULT_EXTRACTION.model_copy(update={"positions": positions})
+    )
+    assert years == 10
+    assert len(warnings) == 1
+    assert "Backend Engineer" in warnings[0]
+    assert "stated in the CV" in warnings[0]
+
+
+def test_all_positions_invalid_without_stated_number_still_warns(tmp_path: Path) -> None:
+    positions = [Position(title="Backend Engineer", start="", end=None)]
+    years, warnings = _import_with_warnings(
+        tmp_path,
+        DEFAULT_EXTRACTION.model_copy(update={"positions": positions, "years_experience": None}),
+    )
+    assert years is None
+    assert len(warnings) == 1
+    assert "Backend Engineer" in warnings[0]
+    assert "unknown" in warnings[0]
+
+
 def test_undated_position_is_skipped_with_warning(tmp_path: Path) -> None:
     positions = [
-        Position(title="Backend Engineer", start="2014", end="2018-02"),
+        Position(title="Backend Engineer", start="2014-13", end="2018-02"),
         Position(title="Senior Engineer", start="2020-01", end="2023-12"),
     ]
     provider = FakeProvider(DEFAULT_EXTRACTION.model_copy(update={"positions": positions}))
