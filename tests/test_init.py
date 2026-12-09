@@ -38,7 +38,7 @@ from argospipe.credentials import (
 )
 from argospipe.init_wizard import InitWizardDeps, merge_company_sources
 from argospipe.llm.provider import Usage
-from argospipe.llm.schemas import MatchResult, ProfileExtraction
+from argospipe.llm.schemas import ApplicationKit, MatchResult, ProfileExtraction
 from argospipe.sources.companies import companies_as_sources
 
 runner = CliRunner()
@@ -182,6 +182,11 @@ class FakeProvider:
     ) -> tuple[MatchResult, Usage]:
         raise AssertionError("not used in init tests")
 
+    async def kit(
+        self, profile: CandidateProfile, cv_variants: dict[str, list[str]], job: JobRecord
+    ) -> tuple[ApplicationKit, Usage]:
+        raise NotImplementedError
+
 
 class OrderTrackingProvider:
     def __init__(self, model: str) -> None:
@@ -209,6 +214,11 @@ class OrderTrackingProvider:
         job: JobRecord,
     ) -> tuple[MatchResult, Usage]:
         raise AssertionError("not used in init tests")
+
+    async def kit(
+        self, profile: CandidateProfile, cv_variants: dict[str, list[str]], job: JobRecord
+    ) -> tuple[ApplicationKit, Usage]:
+        raise NotImplementedError
 
 
 def test_get_api_key_prefers_env_over_keyring(

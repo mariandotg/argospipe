@@ -25,7 +25,7 @@ from argospipe.core.models import JobRecord, RunResult
 from argospipe.db import connect, migrate
 from argospipe.llm.common import LLMOutputError
 from argospipe.llm.provider import Usage
-from argospipe.llm.schemas import MatchResult, ProfileExtraction
+from argospipe.llm.schemas import ApplicationKit, MatchResult, ProfileExtraction
 from argospipe.sources.ashby import AshbySource
 from argospipe.sources.base import RawJob, Source
 from argospipe.sources.greenhouse import GreenhouseSource
@@ -80,10 +80,19 @@ class FailingSource:
 
 
 class FakeProvider:
-    def __init__(self, usage: Usage | None = None, fail_for: str | None = None) -> None:
+    def __init__(
+        self,
+        usage: Usage | None = None,
+        fail_for: str | None = None,
+        scores: dict[str, int] | None = None,
+        ineligible: tuple[str, ...] = (),
+    ) -> None:
         self.usage = usage or Usage(tokens_in=1000, tokens_out=100)
         self.fail_for = fail_for
+        self.scores = scores or {}
+        self.ineligible = ineligible
         self.calls: list[JobRecord] = []
+        self.kit_calls: list[JobRecord] = []
 
     async def extract_profile(self, cv_text: str) -> tuple[ProfileExtraction, Usage]:
         raise AssertionError("not used")
@@ -95,9 +104,23 @@ class FakeProvider:
         if job.company == self.fail_for:
             raise LLMOutputError(self.usage)
         result = MatchResult(
-            score=80, seniority_match="match", remote_eligible="yes", summary=f"{job.company} fits."
+            score=self.scores.get(job.company, 80),
+            seniority_match="match",
+            remote_eligible="no" if job.company in self.ineligible else "yes",
+            summary=f"{job.company} fits.",
         )
         return result, self.usage
+
+    async def kit(
+        self, profile: CandidateProfile, cv_variants: dict[str, list[str]], job: JobRecord
+    ) -> tuple[ApplicationKit, Usage]:
+        self.kit_calls.append(job)
+        kit = ApplicationKit(
+            cv_variant=next(iter(cv_variants)),
+            note=f"Note for {job.company}.",
+            recruiter_message=f"Hello {job.company}.",
+        )
+        return kit, Usage(tokens_in=500, tokens_out=200)
 
 
 @pytest.fixture
@@ -117,11 +140,12 @@ def run(
     *,
     dry_run: bool = False,
     max_matches: int | None = None,
+    profile: Profile = PROFILE,
 ) -> RunResult:
     return asyncio.run(
         pipeline.run(
             config or Config(),
-            PROFILE,
+            profile,
             provider=provider,
             sources=sources,
             conn=conn,
@@ -484,3 +508,82 @@ def test_record_preserves_modality_before_extract() -> None:
     record = pipeline._record(raw_job, "2026-10-01")
     assert record.modality == "remote"
     assert extract(record).modality == "remote"
+
+
+KIT_PROFILE = PROFILE.model_copy(update={"cv_variants": {"java": ["java"], "py": ["python"]}})
+KIT_JOBS = [
+    raw("Senior Backend Engineer", "Acme"),
+    raw("Senior Python Engineer", "Globex"),
+    raw("Senior Platform Engineer", "Initrode"),
+    raw("Senior Data Engineer", "Umbrella"),
+]
+KIT_SCORES = {"Acme": 90, "Globex": 80, "Initrode": 79, "Umbrella": 95}
+
+
+def test_kit_only_for_strong_eligible_matches(conn: sqlite3.Connection) -> None:
+    provider = FakeProvider(scores=KIT_SCORES, ineligible=("Umbrella",))
+
+    result = run(conn, provider, [FakeSource(KIT_JOBS)], profile=KIT_PROFILE)
+
+    assert sorted(job.company for job in provider.kit_calls) == ["Acme", "Globex"]
+    kits = {match.job.company: match.kit for match in result.matches}
+    assert kits["Acme"] is not None and kits["Acme"].cv_variant == "java"
+    assert kits["Initrode"] is None
+    assert kits["Umbrella"] is None
+
+
+def test_kit_threshold_comes_from_config(conn: sqlite3.Connection) -> None:
+    provider = FakeProvider(scores=KIT_SCORES)
+
+    run(conn, provider, [FakeSource(KIT_JOBS)], Config(kit_threshold=91), profile=KIT_PROFILE)
+
+    assert [job.company for job in provider.kit_calls] == ["Umbrella"]
+
+
+def test_no_cv_variants_means_no_kit_call(conn: sqlite3.Connection) -> None:
+    provider = FakeProvider(scores=KIT_SCORES)
+
+    result = run(conn, provider, [FakeSource(KIT_JOBS)])
+
+    assert provider.kit_calls == []
+    assert all(match.kit is None for match in result.matches)
+
+
+def test_kit_cost_is_added_to_run_and_kept_apart(conn: sqlite3.Connection) -> None:
+    provider = FakeProvider(scores={"Acme": 90, "Globex": 50})
+
+    result = run(conn, provider, [FakeSource(JOBS)], profile=KIT_PROFILE)
+
+    kit_cost = (500 * 0.10 + 200 * 0.50) / 1_000_000
+    assert result.kit_cost_usd == pytest.approx(kit_cost)
+    assert result.cost_usd == pytest.approx(0.0003 + kit_cost)
+    assert (result.tokens_in, result.tokens_out) == (2500, 400)
+    row = conn.execute("SELECT cost_usd, kit_cost_usd FROM runs").fetchone()
+    assert row["cost_usd"] == pytest.approx(0.0003 + kit_cost)
+    assert row["kit_cost_usd"] == pytest.approx(kit_cost)
+
+
+def test_kit_is_cached_by_job_and_prompt_version(conn: sqlite3.Connection) -> None:
+    run(conn, FakeProvider(scores=KIT_SCORES), [FakeSource(KIT_JOBS)], profile=KIT_PROFILE)
+    conn.execute("DELETE FROM matches")
+    conn.commit()
+
+    second = FakeProvider(scores=KIT_SCORES)
+    result = run(conn, second, [FakeSource(KIT_JOBS)], profile=KIT_PROFILE)
+
+    assert len(second.calls) == 4
+    assert second.kit_calls == []
+    kits = {match.job.company: match.kit for match in result.matches}
+    assert kits["Acme"] is not None and kits["Acme"].note == "Note for Acme."
+    assert result.kit_cost_usd == 0
+
+
+def test_kit_respects_cost_cap(conn: sqlite3.Connection) -> None:
+    provider = FakeProvider(scores=KIT_SCORES)
+    config = Config(max_cost_per_run_usd=0.0004, match_concurrency=1)
+
+    result = run(conn, provider, [FakeSource(KIT_JOBS[:2])], config, profile=KIT_PROFILE)
+
+    assert len(provider.calls) == 2
+    assert len(provider.kit_calls) == 1
+    assert result.cost_cap_reached is True

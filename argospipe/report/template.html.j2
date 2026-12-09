@@ -106,9 +106,23 @@
     .discard-group { margin-bottom: 0.75rem; }
     .discard-group ul { font-size: 0.88rem; color: var(--muted); }
     .empty { color: var(--muted); font-style: italic; }
+    .kit { border-top: 1px solid var(--border); margin-top: 0.75rem; padding-top: 0.5rem; }
+    .kit-text { white-space: pre-wrap; margin: 0.25rem 0; }
+    .copy { font: inherit; font-size: 0.8rem; cursor: pointer; }
   </style>
 </head>
 <body>
+  {% macro kit_block(kit) %}
+    <div class="kit">
+      <p><strong>Application kit</strong> · CV: <span class="badge">{{ kit.cv_variant }}</span></p>
+      <p><strong>Note</strong></p>
+      <p class="kit-text">{{ kit.note }}</p>
+      <button type="button" class="copy" onclick="copyKit(this)">Copy</button>
+      <p><strong>Message to the recruiter</strong></p>
+      <p class="kit-text">{{ kit.recruiter_message }}</p>
+      <button type="button" class="copy" onclick="copyKit(this)">Copy</button>
+    </div>
+  {% endmacro %}
   <header>
     <h1>argospipe run #{{ result.run_id }}</h1>
     <p class="meta">Started {{ result.started_at }}{% if result.finished_at %} · finished {{ result.finished_at }}{% endif %}</p>
@@ -160,6 +174,7 @@
             <ul class="flags">{% for flag in match.result.red_flags %}<li>{{ flag }}</li>{% endfor %}</ul>
           {% endif %}
           <p><strong>Seniority:</strong> {{ match.result.seniority_match }}</p>
+          {% if match.kit %}{{ kit_block(match.kit) }}{% endif %}
         </article>
       {% endfor %}
     {% else %}
@@ -205,6 +220,7 @@
             <ul class="flags">{% for flag in match.result.red_flags %}<li>{{ flag }}</li>{% endfor %}</ul>
           {% endif %}
           <p><strong>Seniority:</strong> {{ match.result.seniority_match }}</p>
+          {% if match.kit %}{{ kit_block(match.kit) }}{% endif %}
         </article>
       {% endfor %}
     </details>
@@ -284,5 +300,12 @@
       <p class="empty">No source status recorded.</p>
     {% endif %}
   </section>
+  <script>
+    function copyKit(button) {
+      navigator.clipboard.writeText(button.previousElementSibling.textContent).then(function () {
+        button.textContent = "Copied";
+      });
+    }
+  </script>
 </body>
 </html>

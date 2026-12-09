@@ -3,7 +3,7 @@ import sqlite3
 from dataclasses import dataclass
 
 from argospipe.core.models import JobRecord
-from argospipe.llm.schemas import MatchResult
+from argospipe.llm.schemas import ApplicationKit, MatchResult
 
 
 @dataclass(frozen=True)
@@ -90,15 +90,36 @@ def finish_run(
     tokens_in: int,
     tokens_out: int,
     cost_usd: float,
+    kit_cost_usd: float,
 ) -> None:
     conn.execute(
         """
         UPDATE runs SET finished_at = ?, status = ?, stats = ?, tokens_in = ?,
-            tokens_out = ?, cost_usd = ?
+            tokens_out = ?, cost_usd = ?, kit_cost_usd = ?
         WHERE id = ?
         """,
-        (finished_at, status, json.dumps(stats), tokens_in, tokens_out, cost_usd, run_id),
+        (
+            finished_at,
+            status,
+            json.dumps(stats),
+            tokens_in,
+            tokens_out,
+            cost_usd,
+            kit_cost_usd,
+            run_id,
+        ),
     )
+
+
+def run_cost_totals(conn: sqlite3.Connection) -> tuple[int, float, float]:
+    row = conn.execute(
+        """
+        SELECT COUNT(*) AS runs, COALESCE(SUM(cost_usd - kit_cost_usd), 0) AS matching,
+            COALESCE(SUM(kit_cost_usd), 0) AS kits
+        FROM runs
+        """
+    ).fetchone()
+    return int(row["runs"]), float(row["matching"]), float(row["kits"])
 
 
 def record_run_job(
@@ -167,6 +188,55 @@ def save_match(
             provider,
             result.score,
             result.model_dump_json(),
+            tokens_in,
+            tokens_out,
+            created_at,
+        ),
+    )
+
+
+def get_cached_kit(
+    conn: sqlite3.Connection,
+    fingerprint: str,
+    text_hash: str,
+    profile_version: str,
+    prompt_version: str,
+) -> ApplicationKit | None:
+    row = conn.execute(
+        """
+        SELECT result FROM kits
+        WHERE fingerprint = ? AND text_hash = ? AND profile_version = ? AND prompt_version = ?
+        """,
+        (fingerprint, text_hash, profile_version, prompt_version),
+    ).fetchone()
+    return ApplicationKit.model_validate_json(row["result"]) if row is not None else None
+
+
+def save_kit(
+    conn: sqlite3.Connection,
+    fingerprint: str,
+    text_hash: str,
+    profile_version: str,
+    prompt_version: str,
+    kit: ApplicationKit,
+    tokens_in: int,
+    tokens_out: int,
+    created_at: str,
+) -> None:
+    conn.execute(
+        """
+        INSERT INTO kits (
+            fingerprint, text_hash, profile_version, prompt_version, result,
+            tokens_in, tokens_out, created_at
+        ) VALUES (?, ?, ?, ?, ?, ?, ?, ?)
+        ON CONFLICT (fingerprint, text_hash, profile_version, prompt_version) DO NOTHING
+        """,
+        (
+            fingerprint,
+            text_hash,
+            profile_version,
+            prompt_version,
+            kit.model_dump_json(),
             tokens_in,
             tokens_out,
             created_at,

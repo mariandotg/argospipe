@@ -36,7 +36,8 @@ from argospipe.config import (
 )
 from argospipe.core.models import RunResult
 from argospipe.credentials import PROVIDER_ENV, get_api_key
-from argospipe.db import connect
+from argospipe.db import connect, migrate
+from argospipe.db.repo import run_cost_totals
 from argospipe.eval import EvalResult, load_pairs, run_eval
 from argospipe.eval_sample import eval_threshold_from_profile, sample_pairs_to_file
 from argospipe.init_wizard import init_command
@@ -267,6 +268,20 @@ def run(
         no_open=no_open,
         notion_writeback=notion_writeback,
     )
+
+
+@app.command()
+def stats() -> None:
+    """Show run count and LLM cost, split into matching and application kits."""
+    conn = connect(db_path())
+    try:
+        migrate(conn)
+        runs, matching_cost, kit_cost = run_cost_totals(conn)
+    finally:
+        conn.close()
+    typer.echo(f"Runs: {runs}")
+    typer.echo(f"Matching cost: ${matching_cost:.4f}")
+    typer.echo(f"Kit cost: ${kit_cost:.4f}")
 
 
 @app.command()

@@ -34,6 +34,7 @@ jobs:
           for path in \
             argospipe/core/data/stack_v2.yaml \
             argospipe/db/migrations/001_initial.sql \
+            argospipe/llm/prompts/kit_v1.md \
             argospipe/llm/prompts/match_v2.md \
             argospipe/llm/prompts/profile_v1.md \
             argospipe/report/template.html.j2 \

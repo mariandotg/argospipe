@@ -4,7 +4,7 @@ from pathlib import Path
 import pytest
 
 from argospipe.core.models import Discard, JobRecord, RunMatch, RunResult, SourceStatus
-from argospipe.llm.schemas import FitReason, MatchResult
+from argospipe.llm.schemas import ApplicationKit, FitReason, MatchResult
 from argospipe.report.render import render
 
 
@@ -160,3 +160,25 @@ def test_ineligible_matches_leave_the_lists_and_get_counted(tmp_path: Path) -> N
 def test_report_without_ineligible_matches_has_no_ineligible_section(tmp_path: Path) -> None:
     html = render(_sample_result(), tmp_path / "report.html").read_text(encoding="utf-8")
     assert 'id="ineligible-heading"' not in html
+
+
+def test_kit_renders_with_copy_buttons_and_escaped_text(tmp_path: Path) -> None:
+    match = _match("High", 90).model_copy(
+        update={
+            "kit": ApplicationKit(
+                cv_variant="java",
+                note="Tengo 8 años con <b>Spring</b>.",
+                recruiter_message="Hola, vi la búsqueda.",
+            )
+        }
+    )
+    result = RunResult(run_id=3, started_at="2026-10-01", matches=[match, _match("Mid", 75)])
+
+    html = render(result, tmp_path / "r.html").read_text(encoding="utf-8")
+
+    assert html.count('class="kit"') == 1
+    assert "java" in html
+    assert "Tengo 8 años con &lt;b&gt;Spring&lt;/b&gt;." in html
+    assert "Hola, vi la búsqueda." in html
+    assert html.count('class="copy"') == 2
+    assert "navigator.clipboard.writeText" in html

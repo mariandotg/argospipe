@@ -6,6 +6,7 @@ from argospipe.core.models import JobRecord
 from argospipe.llm.provider import Usage
 
 PROMPT_VERSION = "match_v2"
+KIT_PROMPT_VERSION = "kit_v1"
 MAX_JOB_CHARS = 6000
 
 
@@ -19,21 +20,31 @@ def load_prompt(name: str) -> str:
     return files("argospipe.llm").joinpath("prompts", f"{name}.md").read_text(encoding="utf-8")
 
 
-def build_match_content(profile: CandidateProfile, preferences: Preferences, job: JobRecord) -> str:
-    description = (job.description or "")[:MAX_JOB_CHARS]
+def _posting_text(job: JobRecord) -> str:
     posting = {
         "title": job.title,
         "company": job.company,
         "location": job.location,
-        "description": description,
+        "description": (job.description or "")[:MAX_JOB_CHARS],
     }
-    posting_text = json.dumps(posting, ensure_ascii=False).replace(
-        "</job_posting>", "&lt;/job_posting&gt;"
-    )
+    return json.dumps(posting, ensure_ascii=False).replace("</job_posting>", "&lt;/job_posting&gt;")
+
+
+def build_match_content(profile: CandidateProfile, preferences: Preferences, job: JobRecord) -> str:
     return (
         f"<profile>\n{profile.model_dump_json()}\n</profile>\n"
         f"<preferences>\n{preferences.model_dump_json()}\n</preferences>\n"
-        f"<job_posting>\n{posting_text}\n</job_posting>"
+        f"<job_posting>\n{_posting_text(job)}\n</job_posting>"
+    )
+
+
+def build_kit_content(
+    profile: CandidateProfile, cv_variants: dict[str, list[str]], job: JobRecord
+) -> str:
+    return (
+        f"<profile>\n{profile.model_dump_json()}\n</profile>\n"
+        f"<cv_variants>\n{json.dumps(cv_variants, ensure_ascii=False)}\n</cv_variants>\n"
+        f"<job_posting>\n{_posting_text(job)}\n</job_posting>"
     )
 
 

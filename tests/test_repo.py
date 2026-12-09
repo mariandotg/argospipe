@@ -74,7 +74,7 @@ def test_source_run_and_stale_job_persistence(conn: sqlite3.Connection) -> None:
 
     run_id = start_run(conn, "2026-10-02")
     record_run_job(conn, run_id, "job-1", "prefiltered_out", ["wrong location"])
-    finish_run(conn, run_id, "2026-10-03", "completed", {"discarded": 1}, 10, 2, 0.01)
+    finish_run(conn, run_id, "2026-10-03", "completed", {"discarded": 1}, 10, 2, 0.01, 0.0)
     run = conn.execute("SELECT * FROM runs WHERE id = ?", (run_id,)).fetchone()
     assert run["status"] == "completed"
     assert json.loads(run["stats"]) == {"discarded": 1}
