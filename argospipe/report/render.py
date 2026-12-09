@@ -62,15 +62,18 @@ def _safe_url(url: str | None) -> str | None:
     return None
 
 
-def _credits(result: RunResult) -> dict[str, tuple[str, str]]:
+def _credits(result: RunResult) -> dict[str, list[tuple[str, str]]]:
     """Boards whose terms require a credit link; their external_id is the offer page URL."""
-    credits: dict[str, tuple[str, str]] = {}
+    found: dict[str, dict[str, tuple[str, str]]] = {}
     for link in result.links:
         label = _CREDITS.get(link.source)
         url = _safe_url(link.external_id)
         if label and url:
-            credits.setdefault(link.fingerprint, (label, url))
-    return credits
+            found.setdefault(link.fingerprint, {}).setdefault(link.source, (label, url))
+    return {
+        fingerprint: [by_source[source] for source in _CREDITS if source in by_source]
+        for fingerprint, by_source in found.items()
+    }
 
 
 def _environment() -> Environment:

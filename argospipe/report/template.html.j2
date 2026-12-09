@@ -139,7 +139,7 @@
             <span class="badge">{{ match.result.score }}</span>
             <span class="company">{{ match.job.company }}</span>
             {% if match.job.location %}<span class="location">{{ match.job.location }}</span>{% endif %}{% if match.job.posted_at %} <span class="location">· {{ match.job.posted_at }}</span>{% endif %}
-            {% set credit = credits.get(match.job.fingerprint) %}{% if credit %}<span class="location">· via <a href="{{ credit[1] }}">{{ credit[0] }}</a></span>{% endif %}
+            {% for credit in credits.get(match.job.fingerprint, []) %}<span class="location">· via <a href="{{ credit[1] }}">{{ credit[0] }}</a></span>{% endfor %}
             {% if match.result.remote_eligible == "unclear" %}<span class="badge badge-warn">Location unclear</span>{% endif %}
           </header>
           {% if match.result.location_restriction %}<p><strong>Location:</strong> {{ match.result.location_restriction }}</p>{% endif %}
@@ -185,7 +185,7 @@
             <span class="badge">{{ match.result.score }}</span>
             <span class="company">{{ match.job.company }}</span>
             {% if match.job.location %}<span class="location">{{ match.job.location }}</span>{% endif %}{% if match.job.posted_at %} <span class="location">· {{ match.job.posted_at }}</span>{% endif %}
-            {% set credit = credits.get(match.job.fingerprint) %}{% if credit %}<span class="location">· via <a href="{{ credit[1] }}">{{ credit[0] }}</a></span>{% endif %}
+            {% for credit in credits.get(match.job.fingerprint, []) %}<span class="location">· via <a href="{{ credit[1] }}">{{ credit[0] }}</a></span>{% endfor %}
             {% if match.result.remote_eligible == "unclear" %}<span class="badge badge-warn">Location unclear</span>{% endif %}
           </header>
           {% if match.result.location_restriction %}<p><strong>Location:</strong> {{ match.result.location_restriction }}</p>{% endif %}
@@ -222,7 +222,7 @@
           <li>
             {% set link = match.job.url | safe_url %}{% if link %}<a href="{{ link }}">{{ match.job.title }}</a>{% else %}{{ match.job.title }}{% endif %}
             — {{ match.job.company }}{% if match.result.location_restriction %} · {{ match.result.location_restriction }}{% endif %}
-            {% set credit = credits.get(match.job.fingerprint) %}{% if credit %}· via <a href="{{ credit[1] }}">{{ credit[0] }}</a>{% endif %}
+            {% for credit in credits.get(match.job.fingerprint, []) %}· via <a href="{{ credit[1] }}">{{ credit[0] }}</a> {% endfor %}
           </li>
         {% endfor %}
       </ul>

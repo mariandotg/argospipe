@@ -216,3 +216,25 @@ def test_jobicy_offers_credit_the_board_with_a_link(tmp_path: Path) -> None:
     html = render(result, tmp_path / "r.html").read_text(encoding="utf-8")
 
     assert f'via <a href="{page}">Jobicy</a>' in html
+
+
+def test_offer_from_two_credited_boards_shows_both_credits_in_stable_order(
+    tmp_path: Path,
+) -> None:
+    himalayas = "https://himalayas.app/companies/acme/jobs/high"
+    jobicy = "https://jobicy.com/jobs/1-high"
+    result = RunResult(
+        run_id=7,
+        started_at="2026-10-01",
+        matches=[_match("High", 90)],
+        links=[
+            OfferLink(fingerprint="fp-High", source="jobicy", external_id=jobicy),
+            OfferLink(fingerprint="fp-High", source="himalayas", external_id=himalayas),
+        ],
+    )
+    html = render(result, tmp_path / "r.html").read_text(encoding="utf-8")
+
+    first = f'via <a href="{himalayas}">Himalayas</a>'
+    second = f'via <a href="{jobicy}">Jobicy</a>'
+    assert first in html and second in html
+    assert html.index(first) < html.index(second)
