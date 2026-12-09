@@ -99,7 +99,7 @@ class OpenAIProvider:
         raise LLMOutputError(usage)
 
     async def extract_profile(self, cv_text: str) -> tuple[ProfileExtraction, Usage]:
-        return await self._structured(load_prompt("profile_v1"), cv_text, ProfileExtraction)
+        return await self._structured(load_prompt("profile_v2"), cv_text, ProfileExtraction)
 
     async def match(
         self,

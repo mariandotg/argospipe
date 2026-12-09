@@ -1,0 +1,7 @@
+Jane Example
+Senior Backend Engineer. 4+ years remote.
+
+Experience
+- Backend Engineer, Acme Corp — Mar 2014 to Feb 2018
+- Freelance Python Developer — Jun 2017 to May 2020
+- Senior Backend Engineer, Example Labs — Jan 2021 to present

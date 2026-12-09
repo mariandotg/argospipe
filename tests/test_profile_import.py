@@ -1,5 +1,7 @@
 import asyncio
+import json
 import re
+from datetime import date
 from pathlib import Path
 
 import pytest
@@ -10,29 +12,32 @@ from typer.testing import CliRunner
 from argospipe import cli
 from argospipe.config import Config, ModelPrice, Preferences, load_profile, save_config
 from argospipe.llm.provider import Usage
-from argospipe.llm.schemas import ProfileExtraction
-from argospipe.profile_import import import_profile, read_cv_text
+from argospipe.llm.schemas import Position, ProfileExtraction
+from argospipe.profile_import import import_profile, read_cv_text, years_from_positions
+
+FIXTURES = Path(__file__).parent / "fixtures" / "profile"
 
 runner = CliRunner()
 
 
+DEFAULT_EXTRACTION = ProfileExtraction(
+    roles=["Tech Lead"],
+    seniority="lead",
+    years_experience=10,
+    stack=["Python"],
+    languages=["English"],
+    highlights=["Built APIs"],
+)
+
+
 class FakeProvider:
-    def __init__(self) -> None:
+    def __init__(self, extraction: ProfileExtraction = DEFAULT_EXTRACTION) -> None:
         self.calls: list[str] = []
+        self.extraction = extraction
 
     async def extract_profile(self, cv_text: str) -> tuple[ProfileExtraction, Usage]:
         self.calls.append(cv_text)
-        return (
-            ProfileExtraction(
-                roles=["Tech Lead"],
-                seniority="lead",
-                years_experience=10,
-                stack=["Python"],
-                languages=["English"],
-                highlights=["Built APIs"],
-            ),
-            Usage(tokens_in=100, tokens_out=20),
-        )
+        return self.extraction, Usage(tokens_in=100, tokens_out=20)
 
 
 def _text_cv(tmp_path: Path) -> Path:
@@ -169,3 +174,174 @@ def test_cli_corrupt_pdf_exits_cleanly(tmp_path: Path, monkeypatch: pytest.Monke
     assert result.exit_code == 1
     assert "Profile import failed" in result.output
     assert not (tmp_path / "home" / "profile.yaml").exists()
+
+
+def test_years_from_dated_positions_merge_overlap_and_ignore_explicit_number(
+    tmp_path: Path,
+) -> None:
+    extraction = ProfileExtraction.model_validate(
+        json.loads((FIXTURES / "cv_overlap.json").read_text(encoding="utf-8"))
+    )
+    provider = FakeProvider(extraction)
+    warnings: list[str] = []
+
+    profile = asyncio.run(
+        import_profile(
+            FIXTURES / "cv_overlap.txt",
+            provider,  # type: ignore[arg-type]
+            tmp_path / "profile.yaml",
+            False,
+            today=date(2026, 12, 9),
+            on_warning=warnings.append,
+        )
+    )
+
+    # 2014-03..2020-05 (75 months, overlap counted once) + 2021-01..2026-11 (71 months)
+    assert profile.profile.years_experience == 12
+    assert warnings == []
+    assert "positions" not in (tmp_path / "profile.yaml").read_text(encoding="utf-8")
+
+
+def test_years_from_positions_floors_partial_years() -> None:
+    positions = [Position(title="Dev", start="2020-01", end="2021-11")]
+    assert years_from_positions(positions, date(2026, 1, 1)) == (1, [])
+
+
+def test_closed_job_counts_end_month() -> None:
+    positions = [Position(title="Dev", start="2026-01", end="2026-12")]
+    assert years_from_positions(positions, date(2027, 1, 1)) == (1, [])
+
+
+def test_closed_job_ending_in_future_is_clamped_to_today() -> None:
+    positions = [Position(title="Dev", start="2020-01", end="2027-12")]
+    # clamped to 2020-01..2026-11 (83 months), not 2020-01..2027-12 (96 months)
+    assert years_from_positions(positions, date(2026, 12, 9)) == (6, [])
+    same_month = [Position(title="Dev", start="2026-01", end="2026-12")]
+    assert years_from_positions(same_month, date(2026, 12, 9)) == (0, [])
+    with_future = [
+        Position(title="Dev", start="2020-12", end=None),
+        Position(title="Next", start="2027-03", end="2028-03"),
+    ]
+    assert years_from_positions(with_future, date(2026, 12, 9)) == (6, [])
+
+
+def test_current_job_excludes_incomplete_current_month() -> None:
+    positions = [Position(title="Dev", start="2026-01", end=None)]
+    assert years_from_positions(positions, date(2026, 12, 9)) == (0, [])
+    assert years_from_positions(positions, date(2027, 1, 1)) == (1, [])
+
+
+def test_years_from_positions_without_dates_is_none() -> None:
+    positions = [Position(title="Dev", start="", end=None)]
+    assert years_from_positions(positions, date(2026, 1, 1)) == (None, ["Dev"])
+
+
+def test_year_only_dates_count_from_january() -> None:
+    positions = [Position(title="Dev", start="2014", end="2018")]
+    assert years_from_positions(positions, date(2026, 12, 9)) == (4, [])
+
+
+def test_year_only_and_month_dates_overlap_merge() -> None:
+    positions = [
+        Position(title="Dev", start="2014", end="2018"),
+        Position(title="Lead", start="2017-06", end="2020-05"),
+    ]
+    # 2014-01..2020-05 is 77 months; summing without merge would give 85 (7 years)
+    assert years_from_positions(positions, date(2026, 12, 9)) == (6, [])
+
+
+def _import_with_warnings(
+    tmp_path: Path, extraction: ProfileExtraction
+) -> tuple[int | None, list[str]]:
+    warnings: list[str] = []
+    profile = asyncio.run(
+        import_profile(
+            _text_cv(tmp_path),
+            FakeProvider(extraction),  # type: ignore[arg-type]
+            tmp_path / "profile.yaml",
+            False,
+            today=date(2026, 12, 9),
+            on_warning=warnings.append,
+        )
+    )
+    return profile.profile.years_experience, warnings
+
+
+def test_all_positions_invalid_names_them_and_uses_stated_number(tmp_path: Path) -> None:
+    positions = [Position(title="Backend Engineer", start="circa 2014", end=None)]
+    years, warnings = _import_with_warnings(
+        tmp_path, DEFAULT_EXTRACTION.model_copy(update={"positions": positions})
+    )
+    assert years == 10
+    assert len(warnings) == 1
+    assert "Backend Engineer" in warnings[0]
+    assert "stated in the CV" in warnings[0]
+
+
+def test_all_positions_invalid_without_stated_number_still_warns(tmp_path: Path) -> None:
+    positions = [Position(title="Backend Engineer", start="", end=None)]
+    years, warnings = _import_with_warnings(
+        tmp_path,
+        DEFAULT_EXTRACTION.model_copy(update={"positions": positions, "years_experience": None}),
+    )
+    assert years is None
+    assert len(warnings) == 1
+    assert "Backend Engineer" in warnings[0]
+    assert "unknown" in warnings[0]
+
+
+def test_undated_position_is_skipped_with_warning(tmp_path: Path) -> None:
+    positions = [
+        Position(title="Backend Engineer", start="2014-13", end="2018-02"),
+        Position(title="Senior Engineer", start="2020-01", end="2023-12"),
+    ]
+    provider = FakeProvider(DEFAULT_EXTRACTION.model_copy(update={"positions": positions}))
+    warnings: list[str] = []
+
+    profile = asyncio.run(
+        import_profile(
+            _text_cv(tmp_path),
+            provider,  # type: ignore[arg-type]
+            tmp_path / "profile.yaml",
+            False,
+            today=date(2026, 12, 9),
+            on_warning=warnings.append,
+        )
+    )
+
+    assert profile.profile.years_experience == 4
+    assert len(warnings) == 1
+    assert "Backend Engineer" in warnings[0]
+    assert "too low" in warnings[0]
+
+
+def test_cv_without_dates_uses_explicit_number_and_warns(tmp_path: Path) -> None:
+    provider = FakeProvider(DEFAULT_EXTRACTION.model_copy(update={"positions": []}))
+    warnings: list[str] = []
+
+    profile = asyncio.run(
+        import_profile(
+            _text_cv(tmp_path),
+            provider,  # type: ignore[arg-type]
+            tmp_path / "profile.yaml",
+            False,
+            on_warning=warnings.append,
+        )
+    )
+
+    assert profile.profile.years_experience == 10
+    assert len(warnings) == 1
+    assert "dates" in warnings[0]
+
+
+def test_cli_prints_warning_when_cv_has_no_dates(
+    tmp_path: Path, monkeypatch: pytest.MonkeyPatch
+) -> None:
+    monkeypatch.setenv("ARGOSPIPE_HOME", str(tmp_path / "data"))
+    monkeypatch.setenv("OPENAI_API_KEY", "test-key")
+    monkeypatch.setattr(cli, "make_provider", lambda config: FakeProvider())
+
+    result = runner.invoke(cli.app, ["profile", "import", str(_text_cv(tmp_path))])
+
+    assert result.exit_code == 0, result.output
+    assert "no position dates" in result.output

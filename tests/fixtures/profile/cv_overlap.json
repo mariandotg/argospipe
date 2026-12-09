@@ -1,0 +1,13 @@
+{
+  "roles": ["Senior Backend Engineer"],
+  "seniority": "senior",
+  "years_experience": 4,
+  "positions": [
+    {"title": "Backend Engineer", "start": "2014-03", "end": "2018-02"},
+    {"title": "Freelance Python Developer", "start": "2017-06", "end": "2020-05"},
+    {"title": "Senior Backend Engineer", "start": "2021-01", "end": null}
+  ],
+  "stack": ["Python"],
+  "languages": ["English"],
+  "highlights": []
+}
