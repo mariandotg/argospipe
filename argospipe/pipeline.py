@@ -279,6 +279,8 @@ async def _kit_all(
         result.tokens_out += usage.tokens_out
         result.cost_usd += cost
         result.kit_cost_usd += cost
+        if result.cost_usd >= config.max_cost_per_run_usd:
+            result.cost_cap_reached = True
 
     async def kit_one(run_match: RunMatch) -> None:
         job = run_match.job

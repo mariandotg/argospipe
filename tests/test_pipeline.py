@@ -619,3 +619,14 @@ def test_concurrent_kits_never_exceed_cost_cap(conn: sqlite3.Connection) -> None
 
     assert len(provider.kit_calls) == 1
     assert result.cost_cap_reached is True
+
+
+def test_last_kit_that_reaches_cap_marks_cost_cap_reached(conn: sqlite3.Connection) -> None:
+    provider = FakeProvider(scores=KIT_SCORES)
+    config = Config(max_cost_per_run_usd=0.00025)
+
+    result = run(conn, provider, [FakeSource(KIT_JOBS[:1])], config, profile=KIT_PROFILE)
+
+    assert len(provider.kit_calls) == 1
+    assert result.cost_usd >= config.max_cost_per_run_usd
+    assert result.cost_cap_reached is True

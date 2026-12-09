@@ -326,3 +326,15 @@ def test_kit_prompt_states_the_rules() -> None:
     assert "Never invent experience" in prompt
     assert "same language as the job posting" in prompt
     assert "cv_variants" in prompt
+
+
+@pytest.mark.parametrize("field", ["note", "recruiter_message"])
+def test_kit_rejects_blank_text_then_retries(field: str) -> None:
+    client = FakeClient([{**_kit("java"), field: "  \n "}, _kit("ts")])
+    provider = AnthropicProvider("test-model", client=client)  # type: ignore[arg-type]
+
+    kit, _ = asyncio.run(provider.kit(CandidateProfile(), CV_VARIANTS, KIT_JOB))
+
+    assert kit.cv_variant == "ts"
+    assert len(client.messages.calls) == 2
+    assert "minLength" not in json.dumps(client.messages.calls[0]["tools"][0]["input_schema"])

@@ -42,3 +42,10 @@ class ApplicationKit(BaseModel):
         if allowed is not None and value not in allowed:
             raise ValueError(f"cv_variant must be one of {sorted(allowed)}")
         return value
+
+    @field_validator("note", "recruiter_message")
+    @classmethod
+    def _not_blank(cls, value: str) -> str:
+        if not value.strip():
+            raise ValueError("must not be blank")
+        return value
