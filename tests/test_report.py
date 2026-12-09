@@ -165,6 +165,23 @@ def test_ineligible_matches_leave_the_lists_and_get_counted(tmp_path: Path) -> N
     assert re.search(r"<strong>1</strong><span>Not eligible by location</span>", html)
 
 
+def test_ineligible_list_credits_himalayas_with_a_link(tmp_path: Path) -> None:
+    page = "https://himalayas.app/companies/acme/jobs/us-only"
+    us_only = _match("US Only", 95, url="https://example.com/us")
+    us_only.result.remote_eligible = "no"
+    result = RunResult(
+        run_id=6,
+        started_at="2026-10-01",
+        matches=[us_only],
+        links=[OfferLink(fingerprint="fp-US Only", source="himalayas", external_id=page)],
+    )
+
+    html = render(result, tmp_path / "r.html").read_text(encoding="utf-8")
+
+    ineligible = html.split('id="ineligible-heading"')[1].split("</section>")[0]
+    assert f'via <a href="{page}">Himalayas</a>' in ineligible
+
+
 def test_report_without_ineligible_matches_has_no_ineligible_section(tmp_path: Path) -> None:
     html = render(_sample_result(), tmp_path / "report.html").read_text(encoding="utf-8")
     assert 'id="ineligible-heading"' not in html

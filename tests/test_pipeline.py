@@ -666,3 +666,24 @@ def test_kit_retry_skips_ineligible_matches(conn: sqlite3.Connection) -> None:
 
     assert [job.company for job in second.kit_calls] == ["Acme"]
     assert [match.job.company for match in result.matches] == ["Acme"]
+
+
+def test_max_applications_from_config_decides_who_is_ranked_out(
+    conn: sqlite3.Connection,
+) -> None:
+    crowded = raw("Senior Backend Engineer", "Crowded").model_copy(
+        update={"applications_count": 200}
+    )
+    quiet = raw("Senior Data Platform Engineer", "Quiet").model_copy(
+        update={"applications_count": 50}
+    )
+
+    strict = FakeProvider()
+    run(
+        conn,
+        strict,
+        [FakeSource([crowded, quiet])],
+        Config(max_applications=100),
+        max_matches=1,
+    )
+    assert [job.company for job in strict.calls] == ["Quiet"]
