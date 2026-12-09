@@ -11,7 +11,6 @@ from argospipe.sources.http import SourceHTTPClient
 
 API = "https://himalayas.app/jobs/api/search"
 logger = logging.getLogger(__name__)
-MAX_PAGES = 50
 PAGE_PAUSE = 1.0
 
 
@@ -45,7 +44,7 @@ class HimalayasSource:
         jobs: dict[str, RawJob] = {}
         first = True
         for query in self.config.queries:
-            for page in range(1, MAX_PAGES + 1):
+            for page in range(1, self.config.max_pages + 1):
                 if not first:
                     await asyncio.sleep(PAGE_PAUSE)
                 first = False
@@ -61,10 +60,10 @@ class HimalayasSource:
                 if not items:
                     break
             else:
-                logger.warning(
-                    "Himalayas: query %r stopped after %d pages; some offers were not fetched",
+                logger.info(
+                    "Himalayas: query %r stopped at max_pages=%d",
                     query,
-                    MAX_PAGES,
+                    self.config.max_pages,
                 )
         return list(jobs.values())
 
