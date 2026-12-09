@@ -120,6 +120,7 @@ class HimalayasSourceConfig(BaseModel):
     type: Literal["himalayas"] = "himalayas"
     country: str = "AR"
     queries: list[str] = ["backend", "java", "node", "python", "tech lead"]
+    max_pages: int = Field(default=5, ge=1, le=50)
 
 
 class JobicySourceConfig(BaseModel):

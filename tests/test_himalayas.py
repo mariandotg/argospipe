@@ -3,6 +3,7 @@ from pathlib import Path
 
 import httpx
 import pytest
+from pydantic import ValidationError
 
 from argospipe.config import Config, HimalayasSourceConfig
 from argospipe.pipeline import build_source
@@ -87,11 +88,7 @@ def test_pages_until_an_empty_page_even_when_total_count_is_stale() -> None:
     assert [job.title for job in jobs] == ["a", "b", "c"]
 
 
-def test_safety_cap_warns(
-    monkeypatch: pytest.MonkeyPatch, caplog: pytest.LogCaptureFixture
-) -> None:
-    monkeypatch.setattr(himalayas, "MAX_PAGES", 2)
-
+def test_stops_at_max_pages(caplog: pytest.LogCaptureFixture) -> None:
     def respond(request: httpx.Request) -> httpx.Response:
         page = request.url.params["page"]
         return httpx.Response(200, json={"offset": 0, "totalCount": 0, "jobs": [_stub(page)]})
@@ -99,14 +96,20 @@ def test_safety_cap_warns(
     async def run() -> list:  # type: ignore[type-arg]
         async with SourceHTTPClient(transport=httpx.MockTransport(respond)) as client:
             return await HimalayasSource(
-                HimalayasSourceConfig(queries=["x"]), client=client
+                HimalayasSourceConfig(queries=["x"], max_pages=2), client=client
             ).fetch()
 
-    with caplog.at_level("WARNING"):
+    with caplog.at_level("INFO"):
         jobs = asyncio.run(run())
 
     assert len(jobs) == 2
     assert "Himalayas" in caplog.text
+
+
+def test_max_pages_default_and_bounds() -> None:
+    assert HimalayasSourceConfig().max_pages == 5
+    with pytest.raises(ValidationError):
+        HimalayasSourceConfig(max_pages=0)
 
 
 def test_default_queries() -> None:
