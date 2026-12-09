@@ -16,6 +16,7 @@ from argospipe.db.repo import (
     record_run_job,
     save_match,
     start_run,
+    strong_matches_without_kit,
     upsert_job,
 )
 from argospipe.llm.schemas import MatchResult
@@ -185,3 +186,29 @@ def test_posted_at_persists_and_is_not_erased_by_an_undated_update(
 
     [job] = open_jobs_without_match(conn, "profile", "prompt", "model", "anthropic")
     assert job.posted_at == "2026-12-08"
+
+
+def test_strong_matches_without_kit_filters_by_eligibility(conn: sqlite3.Connection) -> None:
+    for verdict in ("yes", "unclear", "no"):
+        upsert_job(conn, _job(f"job-{verdict}"), "2026-10-01")
+        result = _result().model_copy(update={"remote_eligible": verdict})
+        save_match(
+            conn, f"job-{verdict}", "hash-1", "pv1", "match_v2", "m", "p", result, 1, 1, "now"
+        )
+    upsert_job(conn, _job("job-missing"), "2026-10-01")
+    legacy = _result().model_dump(exclude={"remote_eligible"})
+    conn.execute(
+        """
+        INSERT INTO matches (fingerprint, text_hash, profile_version, prompt_version, model,
+            provider, score, result, created_at)
+        VALUES ('job-missing', 'hash-1', 'pv1', 'match_v2', 'm', 'p', 85, ?, 'now')
+        """,
+        (json.dumps(legacy),),
+    )
+
+    found = strong_matches_without_kit(conn, "pv1", "match_v2", "m", "p", "kit_v1", 80)
+
+    assert [(job.fingerprint, match.remote_eligible) for job, match in found] == [
+        ("job-unclear", "unclear"),
+        ("job-yes", "yes"),
+    ]

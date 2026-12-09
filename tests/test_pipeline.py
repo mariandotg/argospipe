@@ -630,3 +630,14 @@ def test_last_kit_that_reaches_cap_marks_cost_cap_reached(conn: sqlite3.Connecti
     assert len(provider.kit_calls) == 1
     assert result.cost_usd >= config.max_cost_per_run_usd
     assert result.cost_cap_reached is True
+
+
+def test_kit_retry_skips_ineligible_matches(conn: sqlite3.Connection) -> None:
+    first = FakeProvider(scores=KIT_SCORES, ineligible=("Umbrella",), kit_fail_for="Acme")
+    run(conn, first, [FakeSource(KIT_JOBS)], profile=KIT_PROFILE)
+
+    second = FakeProvider(scores=KIT_SCORES, ineligible=("Umbrella",))
+    result = run(conn, second, [FakeSource(KIT_JOBS)], profile=KIT_PROFILE)
+
+    assert [job.company for job in second.kit_calls] == ["Acme"]
+    assert [match.job.company for match in result.matches] == ["Acme"]
