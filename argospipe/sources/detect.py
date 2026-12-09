@@ -12,10 +12,11 @@ _ATS_HOSTS = {
     "jobs.lever.co": "lever",
     "jobs.eu.lever.co": "lever",
     "jobs.ashbyhq.com": "ashby",
+    "careers-page.com": "manatal",
 }
 
 
-def detect(url: str) -> tuple[Literal["greenhouse", "lever", "ashby"], str]:
+def detect(url: str) -> tuple[Literal["greenhouse", "lever", "ashby", "manatal"], str]:
     """Return the ATS and board slug from a supported careers URL."""
     candidate = url.strip()
     if not candidate:
@@ -43,4 +44,4 @@ def detect(url: str) -> tuple[Literal["greenhouse", "lever", "ashby"], str]:
             f"Unsupported careers URL: {url!r}. Use a job board on {supported_hosts}."
         )
 
-    return cast(Literal["greenhouse", "lever", "ashby"], ats), slug
+    return cast(Literal["greenhouse", "lever", "ashby", "manatal"], ats), slug

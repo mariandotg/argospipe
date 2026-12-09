@@ -42,6 +42,8 @@ companies:
   - {name: CookUnity,     ats: greenhouse, slug: cookunity,     regions: [latam]}              # 3
   - {name: Canals,        ats: ashby,      slug: canals,        regions: [latam]}              # 1
   - {name: Siena,         ats: ashby,      slug: siena,         regions: [latam]}              # 1
+  - {name: Darwoft,       ats: manatal,    slug: darwoft,       regions: [latam]}              # 9
+  - {name: Inclusion Cloud, ats: manatal,  slug: inclusioncloud, regions: [latam]}             # 114
   - {name: TrueML,        ats: lever,      slug: trueml,        regions: [latam]}              # 1
   - {name: Emi Labs,      ats: lever,      slug: emilabs,       regions: [latam]}              # 1
   # --- España ---

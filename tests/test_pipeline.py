@@ -30,6 +30,7 @@ from argospipe.sources.ashby import AshbySource
 from argospipe.sources.base import RawJob, Source
 from argospipe.sources.greenhouse import GreenhouseSource
 from argospipe.sources.lever import LeverSource
+from argospipe.sources.manatal import ManatalSource
 
 DESCRIPTION = "We build backend services in Python and PostgreSQL. Fully remote team."
 PROFILE = Profile(
@@ -232,10 +233,15 @@ def test_failing_source_does_not_stop_the_run(conn: sqlite3.Connection) -> None:
 
 @pytest.mark.parametrize(
     ("ats", "expected"),
-    [("greenhouse", GreenhouseSource), ("lever", LeverSource), ("ashby", AshbySource)],
+    [
+        ("greenhouse", GreenhouseSource),
+        ("lever", LeverSource),
+        ("ashby", AshbySource),
+        ("manatal", ManatalSource),
+    ],
 )
 def test_build_source_builds_every_ats(
-    ats: Literal["greenhouse", "lever", "ashby"], expected: type[Source]
+    ats: Literal["greenhouse", "lever", "ashby", "manatal"], expected: type[Source]
 ) -> None:
     source = pipeline.build_source(AtsSourceConfig(ats=ats, slug="acme", name="Acme"))
 

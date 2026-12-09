@@ -1,0 +1,35 @@
+{
+ "count": 114,
+ "next": null,
+ "previous": "https://www.careers-page.com/api/v1.0/c/inclusioncloud/jobs/",
+ "results": [
+  {
+   "id": 1423128,
+   "hash": "QY8947YV",
+   "position_name": "Azure Data Engineer",
+   "description": "<p>The consultants will work as Azure Data Engineer as stated below. </p>\n<ul><li>End to end development lifecycle, including the following environments Development, QA, Preproduction and Cutover activities</li><li>End to end data flow development  including: SAP and Non-SAP Extraction, Ingestion, Data Landing, Data Vault, Data Mart and reporting layer backend.</li><li>End to end data flow development  including: Extraction, Ingestion, Bronze, Silver, Gold, Data Mart and reporting layer backend for Lakehouse development.</li><li>Technical design and architecture </li><li>Code review, performance tuning and code optimization </li><li>Assist/Develop Data Models </li><li>Development, unit test and document results </li><li>Technical solutions and quality check </li><li>Data validation and verification </li><li>Support SIT, Regression and performance testing </li><li>Assist UAT testing </li><li>Provide technical documentation that can be used for KT session to the Support team </li></ul>\n<p><strong>Required Qualifications</strong><strong>:</strong></p>",
+   "country": "",
+   "state": "",
+   "city": "",
+   "address": "",
+   "zipcode": "",
+   "location_display": "",
+   "is_salary_visible": false,
+   "is_pinned_in_career_page": false
+  },
+  {
+   "id": 1299960,
+   "hash": "LR9VX7W6",
+   "position_name": "Back End .NET Developer (C#, VB.NET, Visual Studio, SQL databases)",
+   "description": "<h2>Skills &amp; Competencies </h2>\n<ul><li>Advanced to Expert knowledge with C#, .NET Core, .NET Internals, and Visual Studio  </li><li>Intermediate to Advanced programming experience with T-SQL to read and write data from SQL Server, including the design, development, and implementation of tables, views, and stored procedures </li><li>Intermediate to Advanced programming experience identifying and tuning slow-run queries</li><li>Intermediate to advanced knowledge testing frameworks</li><li>Strong communication skills including the ability to effectively communicate complex technical concepts to non-technical audiences</li><li>Good understanding of design patterns and SOLID principles</li><li>Knowledge of DevOps, Git, test automation, and CI/CD best practices</li><li>Knowledge or desire to learn VB.NET and WPF to support existing applications</li><li>Knowledge of web technologies including ASP.Net, CSS, JS, and Azure is a plus</li><li>Passion for learning new languages/technologies and staying on top of the technology wave</li></ul>\n<h2> </h2>\n<h2>Education or Prior Work Experience</h2>\n<ul><li>Bachelor's degree in CS</li><li>8+ years of experience as a Software Engineer </li><li>",
+   "country": "",
+   "state": "",
+   "city": "",
+   "address": "",
+   "zipcode": "",
+   "location_display": "",
+   "is_salary_visible": false,
+   "is_pinned_in_career_page": false
+  }
+ ]
+}

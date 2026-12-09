@@ -62,6 +62,7 @@ from argospipe.sources.greenhouse import GreenhouseSource
 from argospipe.sources.himalayas import HimalayasSource
 from argospipe.sources.jobicy import JobicySource
 from argospipe.sources.lever import LeverSource
+from argospipe.sources.manatal import ManatalSource
 from argospipe.sources.notion import NotionSource
 
 
@@ -88,6 +89,8 @@ def build_source(source: SourceConfig) -> Source:
             return LeverSource(source.slug, source.name)
         if source.ats == "ashby":
             return AshbySource(source.slug, source.name)
+        if source.ats == "manatal":
+            return ManatalSource(source.slug, source.name)
         assert_never(source.ats)
     if isinstance(source, GetOnBoardSourceConfig):
         return GetOnBoardSource(source)
