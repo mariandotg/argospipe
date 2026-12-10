@@ -139,7 +139,10 @@ def test_http_offer_urls_are_linked(tmp_path: Path) -> None:
         matches=[_match("Good", 90, url="https://jobs.example/1")],
     )
     html = render(result, tmp_path / "r.html").read_text(encoding="utf-8")
-    assert '<a href="https://jobs.example/1">Good</a>' in html
+    assert (
+        '<a href="https://jobs.example/1" target="_blank" rel="noopener noreferrer">Good</a>'
+        in html
+    )
 
 
 def test_ineligible_matches_leave_the_lists_and_get_counted(tmp_path: Path) -> None:
@@ -179,7 +182,10 @@ def test_ineligible_list_credits_himalayas_with_a_link(tmp_path: Path) -> None:
     html = render(result, tmp_path / "r.html").read_text(encoding="utf-8")
 
     ineligible = html.split('id="ineligible-heading"')[1].split("</section>")[0]
-    assert f'via <a href="{page}">Himalayas</a>' in ineligible
+    assert (
+        f'via <a href="{page}" target="_blank" rel="noopener noreferrer">Himalayas</a>'
+        in ineligible
+    )
 
 
 def test_report_without_ineligible_matches_has_no_ineligible_section(tmp_path: Path) -> None:
@@ -205,8 +211,10 @@ def test_himalayas_offers_credit_the_board_with_a_link(tmp_path: Path) -> None:
     )
     html = render(result, tmp_path / "r.html").read_text(encoding="utf-8")
 
-    assert f'via <a href="{page}">Himalayas</a>' in html
-    assert f'via <a href="{page}-low">Himalayas</a>' in html
+    assert f'via <a href="{page}" target="_blank" rel="noopener noreferrer">Himalayas</a>' in html
+    assert (
+        f'via <a href="{page}-low" target="_blank" rel="noopener noreferrer">Himalayas</a>' in html
+    )
     assert html.count("via <a") == 2
     assert 'href="https://acme.example/apply"' in html
 
@@ -233,7 +241,7 @@ def test_jobicy_offers_credit_the_board_with_a_link(tmp_path: Path) -> None:
     )
     html = render(result, tmp_path / "r.html").read_text(encoding="utf-8")
 
-    assert f'via <a href="{page}">Jobicy</a>' in html
+    assert f'via <a href="{page}" target="_blank" rel="noopener noreferrer">Jobicy</a>' in html
 
 
 def test_offer_from_two_credited_boards_shows_both_credits_in_stable_order(
@@ -252,8 +260,8 @@ def test_offer_from_two_credited_boards_shows_both_credits_in_stable_order(
     )
     html = render(result, tmp_path / "r.html").read_text(encoding="utf-8")
 
-    first = f'via <a href="{himalayas}">Himalayas</a>'
-    second = f'via <a href="{jobicy}">Jobicy</a>'
+    first = f'via <a href="{himalayas}" target="_blank" rel="noopener noreferrer">Himalayas</a>'
+    second = f'via <a href="{jobicy}" target="_blank" rel="noopener noreferrer">Jobicy</a>'
     assert first in html and second in html
     assert html.index(first) < html.index(second)
 
@@ -423,3 +431,19 @@ def test_report_shows_contact_emails_from_the_description(tmp_path: Path) -> Non
 
     assert 'href="mailto:talent@tryjeeves.com"' in html
     assert html.count("mailto:") == 1
+
+
+def test_cards_are_collapsed_with_a_scannable_summary(tmp_path: Path) -> None:
+    html = render(_sample_result(), tmp_path / "r.html").read_text()
+
+    card = html.split('<details class="card">')[1]
+    head, body = card.split("</summary>", 1)
+    assert "85" in head and "High" in head and "Summary for High" in head
+    assert "Stack" in body
+    assert "toggleCards(true)" in html
+
+
+def test_offer_links_open_in_a_new_tab(tmp_path: Path) -> None:
+    html = render(_sample_result(), tmp_path / "r.html").read_text()
+
+    assert '<a href="https://example.com/high" target="_blank" rel="noopener noreferrer">' in html

@@ -69,13 +69,35 @@
       padding: 1rem 1.1rem;
       margin-bottom: 0.85rem;
     }
-    .card header {
+    details.card { padding: 0; margin: 0 0 0.5rem; }
+    details.card > summary {
+      list-style: none;
+      padding: 0.7rem 1rem;
+      font-weight: normal;
+      color: var(--text);
+    }
+    details.card > summary::-webkit-details-marker { display: none; }
+    details.card > summary:hover { background: var(--bg); border-radius: 8px; }
+    details.card[open] > summary { border-bottom: 1px solid var(--border); }
+    .card-head, .card-meta {
       display: flex;
       flex-wrap: wrap;
       align-items: baseline;
-      gap: 0.5rem 0.75rem;
-      margin-bottom: 0.5rem;
+      gap: 0.35rem 0.6rem;
     }
+    .card-meta { margin-top: 0.2rem; }
+    .card-hint {
+      margin: 0.3rem 0 0;
+      color: var(--muted);
+      font-size: 0.88rem;
+      white-space: nowrap;
+      overflow: hidden;
+      text-overflow: ellipsis;
+    }
+    details.card[open] .card-hint { white-space: normal; }
+    .card-body { padding: 0.25rem 1rem 0.9rem; }
+    .score { min-width: 2.2rem; text-align: center; }
+    .toolbar { display: flex; gap: 0.5rem; margin-bottom: 0.75rem; }
     .card h3 { margin: 0; font-size: 1rem; color: var(--text); }
     .card h3 a { color: var(--accent); text-decoration: none; }
     .card h3 a:hover { text-decoration: underline; }
@@ -110,7 +132,7 @@
     .kit { border-top: 1px solid var(--border); margin-top: 0.75rem; padding-top: 0.5rem; }
     .kit-text { white-space: pre-wrap; margin: 0.25rem 0; }
     .job-id { color: var(--muted); font-size: 0.8rem; user-select: all; }
-    .copy { font: inherit; font-size: 0.8rem; cursor: pointer; }
+    .copy, .toggle { font: inherit; font-size: 0.8rem; cursor: pointer; }
   </style>
 </head>
 <body>
@@ -126,49 +148,53 @@
     </div>
   {% endmacro %}
   {% macro card(match) %}
-    <article class="card">
-      <header>
-        <h3>
-          {% if match.job.url %}
-            {% set link = match.job.url | safe_url %}{% if link %}<a href="{{ link }}">{{ match.job.title }}</a>{% else %}{{ match.job.title }}{% endif %}
-          {% else %}
-            {{ match.job.title }}
-          {% endif %}
-        </h3>
-        <span class="badge">{{ match.result.score }}</span>
-        {% if match.job.fingerprint in new %}<span class="badge">nuevo</span>{% endif %}
-        <span class="company">{{ match.job.company }}</span>
-        {% if match.job.location %}<span class="location">{{ match.job.location }}</span>{% endif %} <span class="location">· {{ dates[match.job.fingerprint] }}</span>
-        {% if match.job.lang %}<span class="location">· {{ match.job.lang }}</span>{% endif %}
-        {% for credit in credits.get(match.job.fingerprint, []) %}<span class="location">· via <a href="{{ credit[1] }}">{{ credit[0] }}</a></span>{% endfor %}
-        {% for email in emails[match.job.fingerprint] %}<span class="chip"><a href="mailto:{{ email }}">{{ email }}</a></span>{% endfor %}
-        {% if match.job.applications_count is not none %}<span class="chip">{{ match.job.applications_count }} applicants</span>{% endif %}
-        {% if match.job.salary_min is not none and match.job.salary_max is not none %}<span class="chip">{% if match.job.salary_currency %}{{ match.job.salary_currency }} {% endif %}{{ match.job.salary_min }}-{{ match.job.salary_max }}{% if match.job.salary_period %} / {{ match.job.salary_period }}{% endif %}</span>{% endif %}
-        {% if match.result.remote_eligible == "unclear" %}<span class="badge badge-warn">Location unclear</span>{% endif %}
-        {% if statuses.get(match.job.fingerprint) %}<span class="badge badge-warn">{{ statuses[match.job.fingerprint] }}</span>{% endif %}
-        <code class="job-id">{{ match.job.fingerprint | short_id }}</code>
-      </header>
-      {% if match.result.location_restriction %}<p><strong>Location:</strong> {{ match.result.location_restriction }}</p>{% endif %}
-      <p class="summary">{{ match.result.summary }}</p>
-      {% if match.result.fit_reasons %}
-        <p><strong>Fit</strong></p>
-        <ul>
-          {% for fit in match.result.fit_reasons %}
-            <li>{{ fit.reason }} <span class="evidence">— {{ fit.evidence }}</span></li>
-          {% endfor %}
-        </ul>
-      {% endif %}
-      {% if match.result.gaps %}
-        <p><strong>Gaps</strong></p>
-        <ul>{% for gap in match.result.gaps %}<li>{{ gap }}</li>{% endfor %}</ul>
-      {% endif %}
-      {% if match.result.red_flags %}
-        <p class="flags"><strong>Red flags</strong></p>
-        <ul class="flags">{% for flag in match.result.red_flags %}<li>{{ flag }}</li>{% endfor %}</ul>
-      {% endif %}
-      <p><strong>Seniority:</strong> {{ match.result.seniority_match }}</p>
-      {% if match.kit %}{{ kit_block(match.kit) }}{% endif %}
-    </article>
+    <details class="card">
+      <summary>
+        <div class="card-head">
+          <span class="badge score">{{ match.result.score }}</span>
+          <h3>
+            {% set link = match.job.url | safe_url %}{% if link %}<a href="{{ link }}" target="_blank" rel="noopener noreferrer">{{ match.job.title }}</a>{% else %}{{ match.job.title }}{% endif %}
+          </h3>
+          {% if match.job.fingerprint in new %}<span class="badge">nuevo</span>{% endif %}
+          <span class="company">{{ match.job.company }}</span>
+          {% if match.kit %}<span class="chip">kit · {{ match.kit.cv_variant }}</span>{% endif %}
+          {% if match.result.remote_eligible == "unclear" %}<span class="badge badge-warn">Location unclear</span>{% endif %}
+          {% if statuses.get(match.job.fingerprint) %}<span class="badge badge-warn">{{ statuses[match.job.fingerprint] }}</span>{% endif %}
+        </div>
+        <div class="card-meta">
+          <span class="location">{{ dates[match.job.fingerprint] }}</span>
+          {% if match.job.location %}<span class="location">· {{ match.job.location }}</span>{% endif %}
+          {% if match.job.lang %}<span class="location">· {{ match.job.lang }}</span>{% endif %}
+          {% for credit in credits.get(match.job.fingerprint, []) %}<span class="location">· via <a href="{{ credit[1] }}" target="_blank" rel="noopener noreferrer">{{ credit[0] }}</a></span>{% endfor %}
+          {% for email in emails[match.job.fingerprint] %}<span class="chip"><a href="mailto:{{ email }}">{{ email }}</a></span>{% endfor %}
+          {% if match.job.applications_count is not none %}<span class="chip">{{ match.job.applications_count }} applicants</span>{% endif %}
+          {% if match.job.salary_min is not none and match.job.salary_max is not none %}<span class="chip">{% if match.job.salary_currency %}{{ match.job.salary_currency }} {% endif %}{{ match.job.salary_min }}-{{ match.job.salary_max }}{% if match.job.salary_period %} / {{ match.job.salary_period }}{% endif %}</span>{% endif %}
+          <code class="job-id">{{ match.job.fingerprint | short_id }}</code>
+        </div>
+        <p class="card-hint">{{ match.result.summary }}</p>
+      </summary>
+      <div class="card-body">
+        {% if match.result.location_restriction %}<p><strong>Location:</strong> {{ match.result.location_restriction }}</p>{% endif %}
+        {% if match.result.fit_reasons %}
+          <p><strong>Fit</strong></p>
+          <ul>
+            {% for fit in match.result.fit_reasons %}
+              <li>{{ fit.reason }} <span class="evidence">— {{ fit.evidence }}</span></li>
+            {% endfor %}
+          </ul>
+        {% endif %}
+        {% if match.result.gaps %}
+          <p><strong>Gaps</strong></p>
+          <ul>{% for gap in match.result.gaps %}<li>{{ gap }}</li>{% endfor %}</ul>
+        {% endif %}
+        {% if match.result.red_flags %}
+          <p class="flags"><strong>Red flags</strong></p>
+          <ul class="flags">{% for flag in match.result.red_flags %}<li>{{ flag }}</li>{% endfor %}</ul>
+        {% endif %}
+        <p><strong>Seniority:</strong> {{ match.result.seniority_match }}</p>
+        {% if match.kit %}{{ kit_block(match.kit) }}{% endif %}
+      </div>
+    </details>
   {% endmacro %}
   <header>
     <h1>argospipe run #{{ result.run_id }}</h1>
@@ -187,6 +213,10 @@
   <section aria-labelledby="recommended-heading">
     <h2 id="recommended-heading">Recommended (score ≥ {{ threshold }})</h2>
     {% if recommended %}
+      <div class="toolbar">
+        <button type="button" class="toggle" onclick="toggleCards(true)">Expandir todo</button>
+        <button type="button" class="toggle" onclick="toggleCards(false)">Colapsar todo</button>
+      </div>
       {% for match in recommended %}
         {{ card(match) }}
       {% endfor %}
@@ -213,9 +243,9 @@
       <ul>
         {% for match in ineligible %}
           <li>
-            {% set link = match.job.url | safe_url %}{% if link %}<a href="{{ link }}">{{ match.job.title }}</a>{% else %}{{ match.job.title }}{% endif %}
+            {% set link = match.job.url | safe_url %}{% if link %}<a href="{{ link }}" target="_blank" rel="noopener noreferrer">{{ match.job.title }}</a>{% else %}{{ match.job.title }}{% endif %}
             — {{ match.job.company }}{% if match.result.location_restriction %} · {{ match.result.location_restriction }}{% endif %}
-            {% for credit in credits.get(match.job.fingerprint, []) %}· via <a href="{{ credit[1] }}">{{ credit[0] }}</a> {% endfor %}
+            {% for credit in credits.get(match.job.fingerprint, []) %}· via <a href="{{ credit[1] }}" target="_blank" rel="noopener noreferrer">{{ credit[0] }}</a> {% endfor %}
             {% if statuses.get(match.job.fingerprint) %}<span class="badge badge-warn">{{ statuses[match.job.fingerprint] }}</span>{% endif %}
             <code class="job-id">{{ match.job.fingerprint | short_id }}</code>
           </li>
@@ -283,6 +313,9 @@
     {% endif %}
   </section>
   <script>
+    function toggleCards(open) {
+      document.querySelectorAll("details.card").forEach(function (card) { card.open = open; });
+    }
     function copyKit(button) {
       navigator.clipboard.writeText(button.previousElementSibling.textContent).then(function () {
         button.textContent = "Copied";
