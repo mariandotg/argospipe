@@ -4,7 +4,7 @@ from pydantic import BaseModel
 
 from argospipe.config import CandidateProfile, ModelPrice, Preferences
 from argospipe.core.models import JobRecord
-from argospipe.llm.schemas import ApplicationKit, MatchResult, ProfileExtraction
+from argospipe.llm.schemas import ApplicationKit, FillAnswers, MatchResult, ProfileExtraction
 
 
 class Usage(BaseModel):
@@ -25,6 +25,16 @@ class LLMProvider(Protocol):
     async def kit(
         self, profile: CandidateProfile, cv_variants: dict[str, list[str]], job: JobRecord
     ) -> tuple[ApplicationKit, Usage]: ...
+
+
+class FillProvider(Protocol):
+    async def fill(
+        self,
+        profile: CandidateProfile,
+        facts: dict[str, str],
+        job: JobRecord,
+        fields: list[dict[str, object]],
+    ) -> tuple[FillAnswers, Usage]: ...
 
 
 def cost_usd(usage: Usage, price: ModelPrice) -> float:

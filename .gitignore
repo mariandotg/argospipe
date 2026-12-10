@@ -16,3 +16,4 @@ reports/
 .claude/worktrees/
 .linear.json
 docs/agent-briefs/
+node_modules/

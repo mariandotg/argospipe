@@ -27,7 +27,8 @@ argospipe run     # fetch, filter, match new offers, open the HTML report
 - **`run`** — Read your sources, match new offers, and open the report. Flags: `--dry-run` (skip the LLM), `--json` (print JSON; the report file is still written), `--max-matches <int>` (cap LLM matches), `--no-open` (do not open the report), `--all` (also show applied and discarded offers), `--notion-writeback`.
 - **`report`** — Open the inbox: every open offer that still meets your threshold and `max_age_days`, from all past runs. It reads only the local database (no sources, no LLM). Flags: `--all`, `--no-open`. The report of `run` shows the same inbox and marks the matches of that run as `nuevo`.
 - **`mark <job-id> <applied|interview|discarded>`** — Record what you did with an offer. Use the id shown in the report (a prefix is enough). Flag: `--note <str>`.
-- **`stats`** — Show run count, matching cost, kit cost, and applied and interview counts.
+- **`stats`** — Show run count, matching cost, kit cost, fill cost, applied and interview counts, and the median minutes per application.
+- **`serve`** — Run the local API for the browser extension on `127.0.0.1` only. It prints the token to pair the extension. Flags: `--port <int>` (default `8765`), `--rotate-token`.
 - **`profile import <cv>`** — Extract your profile from a CV (PDF or text) into `profile.yaml`. Flags: `--force`, `--model <str>` (model; provider from config).
 - **`sources add <url>`** — Add a Greenhouse, Lever, Ashby, BambooHR, or Recruitee job board from its careers URL. Flag: `--name <str>` (company name).
 - **`sources list`** — List configured sources.
@@ -97,6 +98,50 @@ preferences:
   preferred_languages: [es, en]
 ```
 
+## Assisted apply (Chrome extension)
+
+The extension in `extension/` fills job application forms with answers from your local argospipe. It never submits a form: you review and send.
+
+1. Build it: `cd extension && npm ci && npm run build`. In Chrome, open `chrome://extensions`, turn on developer mode, and load `extension/dist` unpacked.
+2. Run `argospipe serve`. Open the extension options and paste the token.
+3. Write your answers in `answers.yaml` in the data directory. It stays on your machine and is never in the repo.
+4. On an application form, click the extension icon.
+
+```yaml
+# answers.yaml
+facts:
+  email: you@example.com
+  phone: "+54 11 0000 0000"
+  linkedin: https://www.linkedin.com/in/you
+  salary_expectation_usd_month: "0000"
+```
+
+`answers.yaml` also accepts `eligibility_patterns`: regular expressions, matched case-insensitively against each field label. A matching field never goes to the LLM. Its card says "Respondé vos" and shows no answer. The defaults cover work authorization, visa, current or former employee of the company, relatives, demographic questions, consent and relocation, in English and Spanish. A list in the file replaces the defaults.
+
+What the extension does:
+
+- It reads every visible form control, also inside iframes, with its label, type and options.
+- `POST /fill` sends the non-eligibility fields to one LLM call with your facts and profile. Answers are cached per offer and form.
+- Native fields are filled and highlighted in yellow. Custom widgets and long texts get an inline card with a copy button.
+- A floating box shows the offer (found by URL, or picked from the inbox), the kit, a CV download, a timer and "Lo envié". "Lo envié" marks the offer as applied with the minutes spent.
+
+The CV download needs a map from CV variant to file in your profile. argospipe reads the file when the extension asks and does not copy it:
+
+```yaml
+# profile.yaml
+cv_variants:
+  java: [Java, Spring]
+cv_files:
+  java: ~/cvs/cv-java.pdf
+```
+
+Fills use `fill_model` (default: your matching `model`). A cheap model is enough:
+
+```yaml
+# config.yaml
+fill_model: claude-haiku-4-5
+```
+
 ## What we do not scrape
 
 argospipe reads public APIs and JSON endpoints only. It does not parse HTML pages.
@@ -112,6 +157,8 @@ argospipe reads public APIs and JSON endpoints only. It does not parse HTML page
 - Your CV file is not stored—only the extracted profile in `profile.yaml`.
 - API keys are read from `OPENAI_API_KEY` / `ANTHROPIC_API_KEY` or the OS keyring (`argospipe` / `openai` or `anthropic`); they are never logged or written to config.
 - Matching calls send only your profile, preferences, and the job text to the configured LLM provider—not your full CV on each run.
+- `argospipe serve` listens on `127.0.0.1` only. Every request needs the token in `serve_token` (data directory, mode 600). Requests from web pages are rejected; only the extension origin gets CORS headers. Any local process that can read your data directory can read the token.
+- Fill calls send your facts from `answers.yaml`, your profile, the job text and the form labels to the LLM provider. Eligibility fields are never sent.
 
 ## Cost per run
 
