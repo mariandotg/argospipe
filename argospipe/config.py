@@ -68,7 +68,13 @@ class Profile(BaseModel):
     profile: CandidateProfile = CandidateProfile()
     preferences: Preferences = Preferences()
     cv_variants: dict[str, list[str]] = {}
-    cv_files: dict[str, Path] = {}
+    cv_files: dict[str, Path | dict[str, Path]] = {}
+
+    def cv_path(self, variant: str, lang: str | None = None) -> Path | None:
+        entry = self.cv_files.get(variant)
+        if entry is None or isinstance(entry, Path):
+            return entry
+        return entry.get(lang or "en") or entry.get("en") or next(iter(entry.values()), None)
 
 
 class NotionFields(BaseModel):

@@ -164,15 +164,18 @@ describe("mountBox", () => {
     title: "Backend",
     url: null,
     score: 85,
+    lang: "en",
     kit: { cv_variant: "java", note: "Fits.", recruiter_message: "Hola Acme." },
     cv: "java",
+    cv_file: "cv-java-en.pdf",
   };
 
   function deps(now: { t: number }) {
     return {
       listJobs: vi.fn(async (q: string) => [job].filter((j) => j.company.toLowerCase().includes(q.toLowerCase()))),
       chooseJob: vi.fn(),
-      cvUrl: vi.fn(async () => "data:application/pdf;base64,AA=="),
+      attachCv: vi.fn(),
+      revealCv: vi.fn(async () => undefined),
       markApplied: vi.fn(async () => undefined),
       now: () => now.t,
     };
@@ -186,7 +189,8 @@ describe("mountBox", () => {
 
     expect(root.textContent).toContain("Acme — Backend");
     expect(root.textContent).toContain("Hola Acme.");
-    expect(root.textContent).toContain("Descargar CV (java)");
+    expect(root.textContent).toContain("CV: cv-java-en.pdf");
+    expect(root.querySelector("a[download]")).toBeNull();
     now.t = 7.5 * 60000;
     box.tick();
     expect(root.querySelector(".timer")!.textContent).toBe("07:30");
@@ -216,5 +220,19 @@ describe("mountBox", () => {
     expect(rows[0].querySelector("button")).not.toBeNull();
     expect(rows[1].textContent).toContain("Respondé vos");
     expect(rows[1].querySelector("button")).toBeNull();
+  });
+
+  it("attaches, reveals and reports the attached CV", async () => {
+    const d = deps({ t: 0 });
+    const box = mountBox(document, job, d);
+    const root = box.host.shadowRoot!;
+
+    (root.querySelector(".attach-cv") as HTMLButtonElement).click();
+    (root.querySelector(".reveal-cv") as HTMLButtonElement).click();
+    box.cvAttached("cv-java-en.pdf");
+
+    expect(d.attachCv).toHaveBeenCalledOnce();
+    expect(d.revealCv).toHaveBeenCalledWith(job);
+    expect(root.querySelector(".cv-status")!.textContent).toContain("Adjuntado: cv-java-en.pdf");
   });
 });

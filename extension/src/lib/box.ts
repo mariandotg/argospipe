@@ -4,7 +4,8 @@ import type { FieldResult, Job } from "./types";
 export interface BoxDeps {
   listJobs(query: string): Promise<Job[]>;
   chooseJob(job: Job): void;
-  cvUrl(variant: string): Promise<string | null>;
+  attachCv(): void;
+  revealCv(job: Job): Promise<unknown>;
   markApplied(jobId: string, minutes: number): Promise<void>;
   now(): number;
 }
@@ -13,6 +14,7 @@ export interface Box {
   host: HTMLElement;
   setJob(job: Job): void;
   addAnswers(results: FieldResult[]): void;
+  cvAttached(name: string): void;
   minutes(): number;
   tick(): void;
 }
@@ -57,6 +59,7 @@ export function mountBox(doc: Document, job: Job | null, deps: BoxDeps): Box {
   const timer = el(doc, "span", "00:00", "timer");
   const answers = el(doc, "div", undefined, "section answers");
   const body = el(doc, "div");
+  const cvStatus = el(doc, "div", "", "muted cv-status");
 
   const header = el(doc, "div", undefined, "row");
   const close = el(doc, "button", "×");
@@ -115,21 +118,20 @@ export function mountBox(doc: Document, job: Job | null, deps: BoxDeps): Box {
       body.append(kit);
     }
     if (next.cv) {
-      const variant = next.cv;
-      const link = el(doc, "a", `Descargar CV (${variant})`, "cv");
-      link.href = "#";
-      link.addEventListener("click", (event) => {
-        event.preventDefault();
-        void deps.cvUrl(variant).then((url) => {
-          if (!url) return;
-          const download = el(doc, "a");
-          download.href = url;
-          download.download = `cv-${variant}.pdf`;
-          download.click();
+      const chosen = next;
+      const attach = el(doc, "button", "Adjuntar CV", "attach-cv");
+      attach.type = "button";
+      attach.addEventListener("click", () => deps.attachCv());
+      const reveal = el(doc, "button", "Mostrar en Finder", "reveal-cv");
+      reveal.type = "button";
+      reveal.addEventListener("click", () => {
+        deps.revealCv(chosen).catch((error: Error) => {
+          cvStatus.textContent = `No pude abrir el CV: ${error.message}`;
         });
       });
-      const section = el(doc, "div", undefined, "section");
-      section.append(link);
+      cvStatus.textContent = "Si no se adjunta solo, usá Mostrar en Finder y arrastralo.";
+      const section = el(doc, "div", undefined, "section cv");
+      section.append(el(doc, "div", `CV: ${next.cv_file ?? next.cv}`), attach, reveal, cvStatus);
       body.append(section);
     }
     const sent = el(doc, "button", "Lo envié", "sent");
@@ -166,7 +168,11 @@ export function mountBox(doc: Document, job: Job | null, deps: BoxDeps): Box {
     }
   }
 
+  function cvAttached(name: string): void {
+    cvStatus.textContent = `Adjuntado: ${name}. Revisá que el formulario lo muestre.`;
+  }
+
   if (job) setJob(job);
   else renderPicker();
-  return { host, setJob, addAnswers, minutes, tick };
+  return { host, setJob, addAnswers, cvAttached, minutes, tick };
 }

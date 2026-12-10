@@ -123,16 +123,21 @@ What the extension does:
 - It reads every visible form control, also inside iframes, with its label, type and options.
 - `POST /fill` sends the non-eligibility fields to one LLM call with your facts and profile. Answers are cached per offer and form.
 - Native fields are filled and highlighted in yellow. Custom widgets and long texts get an inline card with a copy button.
-- A floating box shows the offer (found by URL, or picked from the inbox), the kit, a CV download, a timer and "Lo envié". "Lo envié" marks the offer as applied with the minutes spent.
+- The CV of the kit variant is attached to the resume or CV file input, in the offer language, with no download. It does not replace a file you already chose.
+- A floating box shows the offer (found by URL, or picked from the inbox), the kit, "Adjuntar CV", "Mostrar en Finder", a timer and "Lo envié". "Mostrar en Finder" selects the PDF in your file manager, so you can drag it where the attach does not work. "Lo envié" marks the offer as applied with the minutes spent.
 
-The CV download needs a map from CV variant to file in your profile. argospipe reads the file when the extension asks and does not copy it:
+The CV attach needs a map from CV variant to file in your profile: one path, or one path per language. The extension uses the offer language, then `en`. argospipe reads the file when the extension asks and does not copy it:
 
 ```yaml
 # profile.yaml
 cv_variants:
   java: [Java, Spring]
+  arch: [Architecture]
 cv_files:
-  java: ~/cvs/cv-java.pdf
+  java:
+    en: ~/Documents/CVs/cv-java-en.pdf
+    es: ~/Documents/CVs/cv-java-es.pdf
+  arch: ~/Documents/CVs/cv-arch-es.pdf
 ```
 
 Fills use `fill_model` (default: your matching `model`). A cheap model is enough:

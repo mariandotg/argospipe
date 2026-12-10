@@ -1,4 +1,4 @@
-import type { FieldResult, Job, WireField } from "./lib/types";
+import type { CvFile, FieldResult, Job, WireField } from "./lib/types";
 
 export type Message =
   | { type: "health" }
@@ -7,10 +7,13 @@ export type Message =
   | { type: "setJob"; job: Job }
   | { type: "currentJob" }
   | { type: "fill"; jobId: string; fields: WireField[] }
-  | { type: "cv"; variant: string }
+  | { type: "cv"; variant: string; lang: string | null }
+  | { type: "reveal"; variant: string; lang: string | null }
+  | { type: "attachCv" }
+  | { type: "attached"; name: string }
   | { type: "applied"; jobId: string; minutes: number };
 
-const tabJobs = new Map<number, string>();
+const tabJobs = new Map<number, Job>();
 
 async function call<T>(path: string, init: RequestInit = {}): Promise<T> {
   const { port = 8765, token = "" } = await chrome.storage.local.get(["port", "token"]);
@@ -30,7 +33,8 @@ async function call<T>(path: string, init: RequestInit = {}): Promise<T> {
     const bytes = new Uint8Array(await response.arrayBuffer());
     let binary = "";
     for (const byte of bytes) binary += String.fromCharCode(byte);
-    return `data:application/pdf;base64,${btoa(binary)}` as T;
+    const name = decodeURIComponent(response.headers.get("X-Filename") ?? "cv.pdf");
+    return { dataUrl: `data:application/pdf;base64,${btoa(binary)}`, name } as T;
   }
   return (await response.json()) as T;
 }
@@ -46,8 +50,8 @@ async function handle(message: Message, sender: chrome.runtime.MessageSender): P
       return (await call<{ jobs: Job[] }>(`/jobs?q=${encodeURIComponent(message.q)}`)).jobs;
     case "setJob":
       if (tabId === undefined) return null;
-      tabJobs.set(tabId, message.job.id);
-      await chrome.tabs.sendMessage(tabId, { type: "job", jobId: message.job.id });
+      tabJobs.set(tabId, message.job);
+      await chrome.tabs.sendMessage(tabId, { type: "job", job: message.job });
       return null;
     case "currentJob":
       return tabId === undefined ? null : (tabJobs.get(tabId) ?? null);
@@ -63,8 +67,25 @@ async function handle(message: Message, sender: chrome.runtime.MessageSender): P
       }
       return fields;
     }
-    case "cv":
-      return call<string>(`/cv/${encodeURIComponent(message.variant)}`).catch(() => null);
+    case "cv": {
+      const lang = message.lang ? `?lang=${encodeURIComponent(message.lang)}` : "";
+      return call<CvFile>(`/cv/${encodeURIComponent(message.variant)}${lang}`).catch(() => null);
+    }
+    case "reveal":
+      return call("/reveal", {
+        method: "POST",
+        body: JSON.stringify({ variant: message.variant, lang: message.lang }),
+      });
+    case "attachCv":
+      if (tabId !== undefined) await chrome.tabs.sendMessage(tabId, { type: "attachCv" });
+      return null;
+    case "attached":
+      if (tabId !== undefined) {
+        await chrome.tabs
+          .sendMessage(tabId, { type: "attached", name: message.name }, { frameId: 0 })
+          .catch(() => undefined);
+      }
+      return null;
     case "applied":
       return call("/applied", {
         method: "POST",
