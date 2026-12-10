@@ -73,7 +73,7 @@ def load_pairs(path: Path) -> list[EvalPair]:
 
 def _record(job: EvalJob) -> JobRecord:
     return JobRecord(
-        fingerprint=fingerprint(job.company, job.title, job.location),
+        fingerprint=fingerprint(job.company, job.title),
         company=job.company,
         title=job.title,
         location=job.location,

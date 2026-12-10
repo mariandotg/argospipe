@@ -188,7 +188,7 @@ La tabla `matches` es también el **cache**: si existe una fila con la misma cla
 
 1. **Cargar** perfil y config. Si falta algo, sugerir `argospipe init`.
 2. **Ingesta:** para cada fuente, en paralelo con semáforo por fuente, pedir las ofertas y convertirlas a `RawJob`.
-3. **Normalizar y deduplicar:** normalizar empresa, título y ubicación; calcular `fingerprint = sha256(empresa|título|ubicación normalizados)`; `text_hash` de la descripción; upsert en `jobs` y `job_sources`.
+3. **Normalizar y deduplicar:** normalizar empresa, título y ubicación; calcular `fingerprint = sha256(empresa|título normalizados)` (la ubicación se guarda pero no cuenta); `text_hash` de la descripción; upsert en `jobs` y `job_sources`.
 4. **Extraer campos sin LLM:** seniority, modalidad, país, stack (diccionario de tecnologías), idioma.
 5. **Seleccionar nuevas:** ofertas abiertas que no tienen match para la versión actual de perfil y prompt.
 6. **Prefiltro:** reglas duras contra preferencias. Cada descarte guarda su motivo en `run_jobs`.
@@ -198,7 +198,7 @@ La tabla `matches` es también el **cache**: si existe una fila con la misma cla
    - prompt `match_v2` con perfil y oferta delimitada como dato,
    - salida validada contra `MatchResult`; si no valida, un reintento; si falla de nuevo, se marca fallida,
    - se acumulan tokens y costo; si se supera `max_cost_per_run_usd`, se detiene el matching y se reporta.
-9. **Salida:** reporte HTML con las ofertas con `score >= threshold` ordenadas, más el resumen: fuentes OK/fallidas, ofertas nuevas, descartadas por motivo, matcheadas, costo. Se abre en el navegador (salvo `--no-open`). Con `--notion-writeback`, actualiza cada fila de Notion con `score`, `resumen`, `gaps` y `estado` (`recomendada`, `descartada: <motivo>`).
+9. **Salida:** reporte HTML tipo bandeja: las ofertas abiertas con `score >= threshold` y dentro de `max_age_days`, de esta corrida o anteriores (las de esta marcadas `nuevo`), sin las aplicadas ni descartadas, ordenadas, más el resumen: fuentes OK/fallidas, ofertas nuevas, descartadas por motivo, matcheadas, costo. Se abre en el navegador (salvo `--no-open`; con `--json` solo se escribe). `argospipe report [--all] [--no-open]` arma la misma bandeja desde SQLite, sin fuentes ni LLM. Con `--notion-writeback`, actualiza cada fila de Notion con `score`, `resumen`, `gaps` y `estado` (`recomendada`, `descartada: <motivo>`).
 10. **Cerrar** la corrida con sus estadísticas. Ofertas no vistas en N días → `closed`.
 
 Flags útiles: `--dry-run` (sin LLM), `--json` (salida en JSON para que la usen otros agentes), `--max-matches`, `--no-open`, `--notion-writeback`.

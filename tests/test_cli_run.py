@@ -11,6 +11,7 @@ from argospipe import config, pipeline
 from argospipe.cli import app
 from argospipe.config import Config, NotionFields, NotionSourceConfig
 from argospipe.core.models import RunResult
+from argospipe.db import connect
 from argospipe.output.notion import NotionWritebackError, WritebackReport
 from tests.test_pipeline import JOBS, PROFILE, FakeProvider
 
@@ -125,14 +126,85 @@ def test_run_no_open_skips_browser(home: Path, monkeypatch: pytest.MonkeyPatch) 
     assert list((home / "reports").glob("*.html"))
 
 
-def test_run_json_writes_no_report(home: Path, monkeypatch: pytest.MonkeyPatch) -> None:
+def test_run_json_writes_a_report_without_opening_it(
+    home: Path, monkeypatch: pytest.MonkeyPatch
+) -> None:
     configure(home)
     monkeypatch.setattr(pipeline, "make_provider", lambda config: FakeProvider())
+    monkeypatch.setattr(webbrowser, "open", lambda url: (_ for _ in ()).throw(AssertionError(url)))
 
-    result = runner.invoke(app, ["run", "--json", "--no-open"])
+    result = runner.invoke(app, ["run", "--json"])
 
     assert result.exit_code == 0, result.output
-    assert not (home / "reports").exists()
+    RunResult.model_validate_json(result.output)
+    assert len(list((home / "reports").glob("*.html"))) == 1
+
+
+def _report_html(home: Path, *args: str) -> str:
+    for old in (home / "reports").glob("*.html"):
+        old.unlink()
+    result = runner.invoke(app, [*args, "--no-open"])
+    assert result.exit_code == 0, result.output
+    (report,) = (home / "reports").glob("*.html")
+    return report.read_text(encoding="utf-8")
+
+
+def test_second_run_keeps_earlier_matches_in_the_report(
+    home: Path, monkeypatch: pytest.MonkeyPatch
+) -> None:
+    configure(home)
+    monkeypatch.setattr(pipeline, "make_provider", lambda config: FakeProvider())
+    first = _report_html(home, "run")
+    second = _report_html(home, "run")
+
+    assert first.count(">nuevo<") == 2
+    assert second.count('class="card"') == 2
+    assert ">nuevo<" not in second
+
+
+def test_report_builds_the_inbox_without_sources_or_llm(
+    home: Path, monkeypatch: pytest.MonkeyPatch
+) -> None:
+    configure(home)
+    monkeypatch.setattr(pipeline, "make_provider", lambda config: FakeProvider())
+    from_run = _report_html(home, "run")
+
+    def forbidden(*args: object, **kwargs: object) -> None:
+        raise AssertionError("report must not use sources or the LLM")
+
+    monkeypatch.setattr(pipeline, "make_provider", forbidden)
+    monkeypatch.setattr(pipeline, "run", forbidden)
+    monkeypatch.delenv("OPENAI_API_KEY")
+
+    html = _report_html(home, "report")
+
+    assert "argospipe run #1" in html
+    assert html.count('class="card"') == from_run.count('class="card"') == 2
+    assert html.count(">nuevo<") == 2
+    assert "Company Evil Corp is excluded" in html
+
+    conn = connect(config.db_path())
+    (fingerprint,) = conn.execute("SELECT fingerprint FROM matches LIMIT 1").fetchone()
+    conn.close()
+    assert runner.invoke(app, ["mark", fingerprint, "applied"]).exit_code == 0
+
+    assert _report_html(home, "report").count('class="card"') == 1
+    assert _report_html(home, "report", "--all").count('class="card"') == 2
+
+
+def test_report_without_any_run_opens_an_empty_inbox(
+    home: Path, monkeypatch: pytest.MonkeyPatch
+) -> None:
+    configure(home)
+    opened: list[str] = []
+    monkeypatch.setattr(webbrowser, "open", opened.append)
+
+    result = runner.invoke(app, ["report"])
+
+    assert result.exit_code == 0, result.output
+    (report,) = (home / "reports").glob("*.html")
+    assert "No offers met the threshold." in report.read_text(encoding="utf-8")
+    assert opened == [report.as_uri()]
 
 
 def test_notion_writeback_only_with_flag_and_sources(

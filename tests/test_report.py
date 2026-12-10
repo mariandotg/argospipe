@@ -378,3 +378,17 @@ def test_salary_chip_omits_missing_currency_and_period(tmp_path: Path) -> None:
     assert '<span class="chip">1500-2500</span>' in html
     assert "None 1500" not in html
     assert "2500 / None" not in html
+
+
+def test_older_match_renders_and_only_current_one_is_marked_new(tmp_path: Path) -> None:
+    result = RunResult(
+        run_id=9,
+        started_at="2026-10-01",
+        matches=[_match("Older", 90), _match("Current", 80)],
+    )
+
+    html = render(result, tmp_path / "r.html", new={"fp-Current"}).read_text(encoding="utf-8")
+
+    older, current = html.split('class="card"')[1:3]
+    assert "Older" in older and ">nuevo<" not in older
+    assert "Current" in current and ">nuevo<" in current

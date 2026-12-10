@@ -24,7 +24,8 @@ argospipe run     # fetch, filter, match new offers, open the HTML report
 ## Commands
 
 - **`init`** — Interactive setup: CV, profile, preferences, API key, and sources. Flag: `--force` (overwrite existing files).
-- **`run`** — Read your sources, match new offers, and open the report. Flags: `--dry-run` (skip the LLM), `--json`, `--max-matches <int>` (cap LLM matches), `--no-open` (do not open the report), `--all` (also show applied and discarded offers), `--notion-writeback`.
+- **`run`** — Read your sources, match new offers, and open the report. Flags: `--dry-run` (skip the LLM), `--json` (print JSON; the report file is still written), `--max-matches <int>` (cap LLM matches), `--no-open` (do not open the report), `--all` (also show applied and discarded offers), `--notion-writeback`.
+- **`report`** — Open the inbox: every open offer that still meets your threshold and `max_age_days`, from all past runs. It reads only the local database (no sources, no LLM). Flags: `--all`, `--no-open`. The report of `run` shows the same inbox and marks the matches of that run as `nuevo`.
 - **`mark <job-id> <applied|interview|discarded>`** — Record what you did with an offer. Use the id shown in the report (a prefix is enough). Flag: `--note <str>`.
 - **`stats`** — Show run count, matching cost, kit cost, and applied and interview counts.
 - **`profile import <cv>`** — Extract your profile from a CV (PDF or text) into `profile.yaml`. Flags: `--force`, `--model <str>` (model; provider from config).
