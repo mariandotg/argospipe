@@ -153,7 +153,7 @@
         <div class="card-head">
           <span class="badge score">{{ match.result.score }}</span>
           <h3>
-            {% set link = match.job.url | safe_url %}{% if link %}<a href="{{ link }}">{{ match.job.title }}</a>{% else %}{{ match.job.title }}{% endif %}
+            {% set link = match.job.url | safe_url %}{% if link %}<a href="{{ link }}" target="_blank" rel="noopener noreferrer">{{ match.job.title }}</a>{% else %}{{ match.job.title }}{% endif %}
           </h3>
           {% if match.job.fingerprint in new %}<span class="badge">nuevo</span>{% endif %}
           <span class="company">{{ match.job.company }}</span>
@@ -165,7 +165,7 @@
           <span class="location">{{ dates[match.job.fingerprint] }}</span>
           {% if match.job.location %}<span class="location">· {{ match.job.location }}</span>{% endif %}
           {% if match.job.lang %}<span class="location">· {{ match.job.lang }}</span>{% endif %}
-          {% for credit in credits.get(match.job.fingerprint, []) %}<span class="location">· via <a href="{{ credit[1] }}">{{ credit[0] }}</a></span>{% endfor %}
+          {% for credit in credits.get(match.job.fingerprint, []) %}<span class="location">· via <a href="{{ credit[1] }}" target="_blank" rel="noopener noreferrer">{{ credit[0] }}</a></span>{% endfor %}
           {% for email in emails[match.job.fingerprint] %}<span class="chip"><a href="mailto:{{ email }}">{{ email }}</a></span>{% endfor %}
           {% if match.job.applications_count is not none %}<span class="chip">{{ match.job.applications_count }} applicants</span>{% endif %}
           {% if match.job.salary_min is not none and match.job.salary_max is not none %}<span class="chip">{% if match.job.salary_currency %}{{ match.job.salary_currency }} {% endif %}{{ match.job.salary_min }}-{{ match.job.salary_max }}{% if match.job.salary_period %} / {{ match.job.salary_period }}{% endif %}</span>{% endif %}
@@ -243,9 +243,9 @@
       <ul>
         {% for match in ineligible %}
           <li>
-            {% set link = match.job.url | safe_url %}{% if link %}<a href="{{ link }}">{{ match.job.title }}</a>{% else %}{{ match.job.title }}{% endif %}
+            {% set link = match.job.url | safe_url %}{% if link %}<a href="{{ link }}" target="_blank" rel="noopener noreferrer">{{ match.job.title }}</a>{% else %}{{ match.job.title }}{% endif %}
             — {{ match.job.company }}{% if match.result.location_restriction %} · {{ match.result.location_restriction }}{% endif %}
-            {% for credit in credits.get(match.job.fingerprint, []) %}· via <a href="{{ credit[1] }}">{{ credit[0] }}</a> {% endfor %}
+            {% for credit in credits.get(match.job.fingerprint, []) %}· via <a href="{{ credit[1] }}" target="_blank" rel="noopener noreferrer">{{ credit[0] }}</a> {% endfor %}
             {% if statuses.get(match.job.fingerprint) %}<span class="badge badge-warn">{{ statuses[match.job.fingerprint] }}</span>{% endif %}
             <code class="job-id">{{ match.job.fingerprint | short_id }}</code>
           </li>
