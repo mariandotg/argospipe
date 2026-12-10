@@ -392,3 +392,34 @@ def test_older_match_renders_and_only_current_one_is_marked_new(tmp_path: Path) 
     older, current = html.split('class="card"')[1:3]
     assert "Older" in older and ">nuevo<" not in older
     assert "Current" in current and ">nuevo<" in current
+
+
+def test_report_labels_post_date_and_falls_back_to_first_seen(tmp_path: Path) -> None:
+    from datetime import date
+
+    dated = _match("Dated", 85)
+    dated.job.posted_at = "2026-12-04T17:09:57-05:00"
+    undated = _match("Undated", 80)
+    undated.job.first_seen = "2026-12-08T10:00:00+00:00"
+    result = RunResult(run_id=1, started_at="2026-12-09", matches=[dated, undated])
+
+    html = render(result, tmp_path / "r.html", today=date(2026, 12, 9)).read_text()
+
+    assert "Publicada 2026-12-04 · hace 5 días" in html
+    assert "T17:09:57" not in html
+    assert "Sin fecha de publicación · vista por primera vez 2026-12-08" in html
+
+
+def test_report_shows_contact_emails_from_the_description(tmp_path: Path) -> None:
+    match = _match("Mail", 85)
+    match.job.description = (
+        "Write to Talent@TryJeeves.com or talent@tryjeeves.com. "
+        "Accommodations: candidate_accessibility@elastic.co, noreply@acme.com. "
+        "Follow youtube.com/@acme and allow emails from @acme.com."
+    )
+    result = RunResult(run_id=1, started_at="2026-12-09", matches=[match])
+
+    html = render(result, tmp_path / "r.html").read_text()
+
+    assert 'href="mailto:talent@tryjeeves.com"' in html
+    assert html.count("mailto:") == 1
