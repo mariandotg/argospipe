@@ -423,3 +423,13 @@ def test_report_shows_contact_emails_from_the_description(tmp_path: Path) -> Non
 
     assert 'href="mailto:talent@tryjeeves.com"' in html
     assert html.count("mailto:") == 1
+
+
+def test_cards_are_collapsed_with_a_scannable_summary(tmp_path: Path) -> None:
+    html = render(_sample_result(), tmp_path / "r.html").read_text()
+
+    card = html.split('<details class="card">')[1]
+    head, body = card.split("</summary>", 1)
+    assert "85" in head and "High" in head and "Summary for High" in head
+    assert "Stack" in body
+    assert "toggleCards(true)" in html
