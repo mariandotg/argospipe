@@ -1,12 +1,14 @@
 from __future__ import annotations
 
 from collections import defaultdict
+from datetime import date
 from pathlib import Path
 from typing import Literal, TypedDict
 
 from jinja2 import Environment, PackageLoader, select_autoescape
 
-from argospipe.core.models import Discard, RunMatch, RunResult
+from argospipe.core.models import Discard, JobRecord, RunMatch, RunResult
+from argospipe.core.prefilter import age_days
 
 _TEMPLATE = "template.html.j2"
 _CREDITS = {"himalayas": "Himalayas", "jobicy": "Jobicy"}
@@ -78,6 +80,20 @@ def _credits(result: RunResult) -> dict[str, list[tuple[str, str]]]:
     }
 
 
+def _ago(days: int) -> str:
+    if days <= 0:
+        return "hoy"
+    return "hace 1 día" if days == 1 else f"hace {days} días"
+
+
+def _date_label(job: JobRecord, today: date) -> str:
+    age = age_days(job.posted_at, today)
+    if job.posted_at and age is not None:
+        return f"Publicada {job.posted_at[:10]} · {_ago(age)}"
+    seen = f"vista por primera vez {job.first_seen[:10]}"
+    return f"Sin fecha de publicación · {seen}"
+
+
 def _environment() -> Environment:
     environment = Environment(
         loader=PackageLoader("argospipe.report", ""),
@@ -96,6 +112,7 @@ def render(
     statuses: dict[str, str] | None = None,
     show_all: bool = False,
     new: set[str] | None = None,
+    today: date | None = None,
 ) -> Path:
     statuses = statuses or {}
     matches = result.matches
@@ -113,6 +130,7 @@ def render(
             credits=_credits(result),
             statuses=statuses,
             new=new or set(),
+            dates={m.job.fingerprint: _date_label(m.job, today or date.today()) for m in matches},
             recommended=recommended,
             below_threshold=below_threshold,
             ineligible=ineligible,

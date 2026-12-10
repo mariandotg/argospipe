@@ -138,7 +138,7 @@
         <span class="badge">{{ match.result.score }}</span>
         {% if match.job.fingerprint in new %}<span class="badge">nuevo</span>{% endif %}
         <span class="company">{{ match.job.company }}</span>
-        {% if match.job.location %}<span class="location">{{ match.job.location }}</span>{% endif %}{% if match.job.posted_at %} <span class="location">· {{ match.job.posted_at }}</span>{% endif %}
+        {% if match.job.location %}<span class="location">{{ match.job.location }}</span>{% endif %} <span class="location">· {{ dates[match.job.fingerprint] }}</span>
         {% if match.job.lang %}<span class="location">· {{ match.job.lang }}</span>{% endif %}
         {% for credit in credits.get(match.job.fingerprint, []) %}<span class="location">· via <a href="{{ credit[1] }}">{{ credit[0] }}</a></span>{% endfor %}
         {% if match.job.applications_count is not none %}<span class="chip">{{ match.job.applications_count }} applicants</span>{% endif %}
