@@ -408,3 +408,18 @@ def test_report_labels_post_date_and_falls_back_to_first_seen(tmp_path: Path) ->
     assert "Publicada 2026-12-04 · hace 5 días" in html
     assert "T17:09:57" not in html
     assert "Sin fecha de publicación · vista por primera vez 2026-12-08" in html
+
+
+def test_report_shows_contact_emails_from_the_description(tmp_path: Path) -> None:
+    match = _match("Mail", 85)
+    match.job.description = (
+        "Write to Talent@TryJeeves.com or talent@tryjeeves.com. "
+        "Accommodations: candidate_accessibility@elastic.co, noreply@acme.com. "
+        "Follow youtube.com/@acme and allow emails from @acme.com."
+    )
+    result = RunResult(run_id=1, started_at="2026-12-09", matches=[match])
+
+    html = render(result, tmp_path / "r.html").read_text()
+
+    assert 'href="mailto:talent@tryjeeves.com"' in html
+    assert html.count("mailto:") == 1

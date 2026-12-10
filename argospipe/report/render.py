@@ -1,5 +1,6 @@
 from __future__ import annotations
 
+import re
 from collections import defaultdict
 from datetime import date
 from pathlib import Path
@@ -14,6 +15,16 @@ _TEMPLATE = "template.html.j2"
 _CREDITS = {"himalayas": "Himalayas", "jobicy": "Jobicy"}
 JOB_ID_LENGTH = 8
 HIDDEN_STATUSES = frozenset({"applied", "discarded"})
+_EMAIL = re.compile(r"(?<![\w./])[\w.%+-]+@[A-Za-z0-9-]+(?:\.[A-Za-z0-9-]+)*\.[A-Za-z]{2,}")
+_NOT_CONTACT = (
+    "accessib",
+    "accessiblity",
+    "noreply",
+    "no-reply",
+    "donotreply",
+    "privacy",
+    "belonging",
+)
 
 
 class _DiscardGroup(TypedDict):
@@ -94,6 +105,11 @@ def _date_label(job: JobRecord, today: date) -> str:
     return f"Sin fecha de publicación · {seen}"
 
 
+def _contact_emails(job: JobRecord) -> list[str]:
+    found = dict.fromkeys(e.lower() for e in _EMAIL.findall(job.description or ""))
+    return [e for e in found if not any(word in e.split("@")[0] for word in _NOT_CONTACT)]
+
+
 def _environment() -> Environment:
     environment = Environment(
         loader=PackageLoader("argospipe.report", ""),
@@ -130,6 +146,7 @@ def render(
             credits=_credits(result),
             statuses=statuses,
             new=new or set(),
+            emails={m.job.fingerprint: _contact_emails(m.job) for m in matches},
             dates={m.job.fingerprint: _date_label(m.job, today or date.today()) for m in matches},
             recommended=recommended,
             below_threshold=below_threshold,
