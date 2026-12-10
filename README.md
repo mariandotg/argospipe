@@ -124,7 +124,7 @@ What the extension does:
 - `POST /fill` sends the non-eligibility fields to one LLM call with your facts and profile. Answers are cached per offer and form.
 - Native fields are filled and highlighted in yellow. Custom widgets and long texts get an inline card with a copy button.
 - The CV of the kit variant is attached to the resume or CV file input, in the offer language, with no download. It does not replace a file you already chose.
-- A floating box shows the offer (found by URL, or picked from the inbox), the kit, "Adjuntar CV", "Mostrar en Finder", a timer and "Lo envié". "Mostrar en Finder" selects the PDF in your file manager, so you can drag it where the attach does not work. "Lo envié" marks the offer as applied with the minutes spent.
+- A floating box shows the offer (found by URL, or picked from the inbox), the kit, "Adjuntar CV", "Mostrar en Finder", a timer and "Lo envié". "Mostrar en Finder" selects the PDF in your file manager, so you can drag it where the attach does not work. "Lo envié" marks the offer as applied with the minutes spent. If the page redirects after you send, the box comes back in the same tab with the same timer, until "Lo envié", the close button or two hours.
 
 The CV attach needs a map from CV variant to file in your profile: one path, or one path per language. The extension uses the offer language, then `en`. argospipe reads the file when the extension asks and does not copy it:
 
