@@ -7,6 +7,7 @@ export interface BoxDeps {
   attachCv(): void;
   revealCv(job: Job): Promise<unknown>;
   markApplied(jobId: string, minutes: number): Promise<void>;
+  endSession(): void;
   now(): number;
 }
 
@@ -46,7 +47,7 @@ function el<K extends keyof HTMLElementTagNameMap>(
   return node;
 }
 
-export function mountBox(doc: Document, job: Job | null, deps: BoxDeps): Box {
+export function mountBox(doc: Document, job: Job | null, deps: BoxDeps, startedAt?: number): Box {
   const { host, root } = uiHost(doc);
   const style = doc.createElement("style");
   style.textContent = BOX_CSS;
@@ -54,7 +55,7 @@ export function mountBox(doc: Document, job: Job | null, deps: BoxDeps): Box {
   root.append(style, box);
   doc.body.append(host);
 
-  const started = deps.now();
+  const started = startedAt ?? deps.now();
   let current: Job | null = null;
   const timer = el(doc, "span", "00:00", "timer");
   const answers = el(doc, "div", undefined, "section answers");
@@ -64,7 +65,11 @@ export function mountBox(doc: Document, job: Job | null, deps: BoxDeps): Box {
   const header = el(doc, "div", undefined, "row");
   const close = el(doc, "button", "×");
   close.type = "button";
-  close.addEventListener("click", () => host.remove());
+  close.title = "Cerrar y olvidar esta postulación";
+  close.addEventListener("click", () => {
+    deps.endSession();
+    host.remove();
+  });
   header.append(el(doc, "strong", "argospipe"), timer, close);
   box.append(header, body, answers);
 

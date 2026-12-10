@@ -2,6 +2,7 @@ import type { Message } from "./background";
 import { assist } from "./lib/assist";
 import { type Box, mountBox } from "./lib/box";
 import { attachCv, dataUrlToFile, resumeInputs } from "./lib/cv";
+import type { Session } from "./lib/session";
 import type { Api, CvFile, FieldResult, Job } from "./lib/types";
 
 async function send<T>(message: Message): Promise<T> {
@@ -60,19 +61,22 @@ function start(): void {
   );
 
   if (window === window.top) {
-    void send<Job | null>({ type: "lookup", url: location.href }).then((job) => {
+    void (async () => {
+      const session = await send<Session | null>({ type: "session" });
+      const job = session?.job ?? (await send<Job | null>({ type: "lookup", url: location.href }));
       box = mountBox(document, job, {
         listJobs: (q) => send<Job[]>({ type: "jobs", q }),
         chooseJob: (chosen) => void send({ type: "setJob", job: chosen }),
         attachCv: () => void send({ type: "attachCv" }),
         revealCv: (chosen) => send({ type: "reveal", variant: chosen.cv ?? "", lang: chosen.lang }),
         markApplied: (jobId, minutes) => send({ type: "applied", jobId, minutes }),
+        endSession: () => void send({ type: "endSession" }),
         now: () => Date.now(),
-      });
+      }, session?.startedAt);
       const active = box;
       const timer = setInterval(() => (active.host.isConnected ? active.tick() : clearInterval(timer)), 1000);
       if (job) void send({ type: "setJob", job });
-    });
+    })();
   } else {
     void send<Job | null>({ type: "currentJob" }).then((job) => job && run(job));
   }

@@ -1,3 +1,4 @@
+import { isActive, nextSession, type Session } from "./lib/session";
 import type { CvFile, FieldResult, Job, WireField } from "./lib/types";
 
 export type Message =
@@ -6,6 +7,8 @@ export type Message =
   | { type: "jobs"; q: string }
   | { type: "setJob"; job: Job }
   | { type: "currentJob" }
+  | { type: "session" }
+  | { type: "endSession" }
   | { type: "fill"; jobId: string; fields: WireField[] }
   | { type: "cv"; variant: string; lang: string | null }
   | { type: "reveal"; variant: string; lang: string | null }
@@ -13,7 +16,22 @@ export type Message =
   | { type: "attached"; name: string }
   | { type: "applied"; jobId: string; minutes: number };
 
-const tabJobs = new Map<number, Job>();
+const key = (tabId: number): string => `tab:${tabId}`;
+
+async function getSession(tabId: number): Promise<Session | undefined> {
+  const stored = (await chrome.storage.session.get(key(tabId)))[key(tabId)] as Session | undefined;
+  return isActive(stored, Date.now()) ? stored : undefined;
+}
+
+async function endSession(tabId: number): Promise<void> {
+  await chrome.storage.session.remove(key(tabId));
+}
+
+function inject(tabId: number): void {
+  void chrome.scripting
+    .executeScript({ target: { tabId, allFrames: true }, files: ["content.js"] })
+    .catch(() => undefined);
+}
 
 async function call<T>(path: string, init: RequestInit = {}): Promise<T> {
   const { port = 8765, token = "" } = await chrome.storage.local.get(["port", "token"]);
@@ -50,11 +68,18 @@ async function handle(message: Message, sender: chrome.runtime.MessageSender): P
       return (await call<{ jobs: Job[] }>(`/jobs?q=${encodeURIComponent(message.q)}`)).jobs;
     case "setJob":
       if (tabId === undefined) return null;
-      tabJobs.set(tabId, message.job);
+      await chrome.storage.session.set({
+        [key(tabId)]: nextSession(await getSession(tabId), message.job, Date.now()),
+      });
       await chrome.tabs.sendMessage(tabId, { type: "job", job: message.job });
       return null;
     case "currentJob":
-      return tabId === undefined ? null : (tabJobs.get(tabId) ?? null);
+      return tabId === undefined ? null : ((await getSession(tabId))?.job ?? null);
+    case "session":
+      return tabId === undefined ? null : ((await getSession(tabId)) ?? null);
+    case "endSession":
+      if (tabId !== undefined) await endSession(tabId);
+      return null;
     case "fill": {
       const { fields } = await call<{ fields: FieldResult[] }>("/fill", {
         method: "POST",
@@ -86,11 +111,14 @@ async function handle(message: Message, sender: chrome.runtime.MessageSender): P
           .catch(() => undefined);
       }
       return null;
-    case "applied":
-      return call("/applied", {
+    case "applied": {
+      const result = await call("/applied", {
         method: "POST",
         body: JSON.stringify({ job_id: message.jobId, minutes: message.minutes }),
       });
+      if (tabId !== undefined) await endSession(tabId);
+      return result;
+    }
   }
 }
 
@@ -103,11 +131,12 @@ chrome.runtime.onMessage.addListener((message: Message, sender, sendResponse) =>
 });
 
 chrome.action.onClicked.addListener((tab) => {
-  if (tab.id === undefined) return;
-  void chrome.scripting.executeScript({
-    target: { tabId: tab.id, allFrames: true },
-    files: ["content.js"],
-  });
+  if (tab.id !== undefined) inject(tab.id);
 });
 
-chrome.tabs.onRemoved.addListener((tabId) => tabJobs.delete(tabId));
+chrome.tabs.onUpdated.addListener((tabId, info) => {
+  if (info.status !== "complete") return;
+  void getSession(tabId).then((session) => session && inject(tabId));
+});
+
+chrome.tabs.onRemoved.addListener((tabId) => void endSession(tabId));
