@@ -7,6 +7,7 @@ from argospipe.llm.provider import Usage
 
 PROMPT_VERSION = "match_v2"
 KIT_PROMPT_VERSION = "kit_v1"
+FILL_PROMPT_VERSION = "fill_v1"
 MAX_JOB_CHARS = 6000
 LLM_TIMEOUT_S = 60.0
 LLM_MAX_RETRIES = 1
@@ -49,6 +50,23 @@ def build_kit_content(
         f"<cv_variants>\n{json.dumps(cv_variants, ensure_ascii=False)}\n</cv_variants>\n"
         f"{language}"
         f"<job_posting>\n{_posting_text(job)}\n</job_posting>"
+    )
+
+
+def build_fill_content(
+    profile: CandidateProfile,
+    facts: dict[str, str],
+    job: JobRecord,
+    fields: list[dict[str, object]],
+) -> str:
+    fields_json = json.dumps(fields, ensure_ascii=False).replace(
+        "</form_fields>", "&lt;/form_fields&gt;"
+    )
+    return (
+        f"<facts>\n{json.dumps(facts, ensure_ascii=False)}\n</facts>\n"
+        f"<profile>\n{profile.model_dump_json()}\n</profile>\n"
+        f"<job_posting>\n{_posting_text(job)}\n</job_posting>\n"
+        f"<form_fields>\n{fields_json}\n</form_fields>"
     )
 
 

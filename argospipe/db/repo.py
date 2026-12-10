@@ -463,19 +463,113 @@ def resolve_job_id(conn: sqlite3.Connection, prefix: str) -> str:
 
 
 def set_job_status(
-    conn: sqlite3.Connection, fingerprint: str, status: str, note: str | None, now: str
+    conn: sqlite3.Connection,
+    fingerprint: str,
+    status: str,
+    note: str | None,
+    now: str,
+    minutes: float | None = None,
 ) -> None:
     conn.execute(
         """
-        INSERT INTO job_status (fingerprint, status, note, updated_at)
-        VALUES (?, ?, ?, ?)
+        INSERT INTO job_status (fingerprint, status, note, updated_at, minutes)
+        VALUES (?, ?, ?, ?, ?)
         ON CONFLICT (fingerprint) DO UPDATE SET
             status = excluded.status,
             note = excluded.note,
-            updated_at = excluded.updated_at
+            updated_at = excluded.updated_at,
+            minutes = COALESCE(excluded.minutes, job_status.minutes)
         """,
-        (fingerprint, status, note, now),
+        (fingerprint, status, note, now, minutes),
     )
+
+
+def applied_minutes(conn: sqlite3.Connection) -> list[float]:
+    rows = conn.execute(
+        "SELECT minutes FROM job_status WHERE minutes IS NOT NULL AND status != 'discarded'"
+    ).fetchall()
+    return [float(row["minutes"]) for row in rows]
+
+
+def find_job_by_url(conn: sqlite3.Connection, url: str) -> str | None:
+    """Exact job URL first, then any source URL that points to the same offer."""
+    for query in (
+        "SELECT fingerprint FROM jobs WHERE url = ? ORDER BY last_seen DESC LIMIT 1",
+        "SELECT fingerprint FROM job_sources WHERE url = ? LIMIT 1",
+    ):
+        row = conn.execute(query, (url,)).fetchone()
+        if row is not None:
+            return str(row["fingerprint"])
+    return None
+
+
+def get_job(conn: sqlite3.Connection, fingerprint: str) -> JobRecord | None:
+    row = conn.execute("SELECT * FROM jobs WHERE fingerprint = ?", (fingerprint,)).fetchone()
+    if row is None:
+        return None
+    data = dict(row)
+    return JobRecord.model_validate({**data, "stack": json.loads(data["stack"])})
+
+
+def get_cached_fill(
+    conn: sqlite3.Connection,
+    fingerprint: str,
+    fields_hash: str,
+    answers_version: str,
+    prompt_version: str,
+    model: str,
+) -> str | None:
+    row = conn.execute(
+        """
+        SELECT result FROM fills
+        WHERE fingerprint = ? AND fields_hash = ? AND answers_version = ?
+            AND prompt_version = ? AND model = ?
+        """,
+        (fingerprint, fields_hash, answers_version, prompt_version, model),
+    ).fetchone()
+    return str(row["result"]) if row is not None else None
+
+
+def save_fill(
+    conn: sqlite3.Connection,
+    fingerprint: str,
+    fields_hash: str,
+    answers_version: str,
+    prompt_version: str,
+    model: str,
+    result: str,
+    tokens_in: int,
+    tokens_out: int,
+    cost_usd: float,
+    created_at: str,
+) -> None:
+    conn.execute(
+        """
+        INSERT INTO fills (
+            fingerprint, fields_hash, answers_version, prompt_version, model, result,
+            tokens_in, tokens_out, cost_usd, created_at
+        ) VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?, ?)
+        ON CONFLICT (fingerprint, fields_hash, answers_version, prompt_version, model)
+        DO NOTHING
+        """,
+        (
+            fingerprint,
+            fields_hash,
+            answers_version,
+            prompt_version,
+            model,
+            result,
+            tokens_in,
+            tokens_out,
+            cost_usd,
+            created_at,
+        ),
+    )
+
+
+def fill_cost_total(conn: sqlite3.Connection) -> float:
+    row = conn.execute("SELECT COALESCE(SUM(cost_usd), 0) AS total FROM fills").fetchone()
+    return float(row["total"])
 
 
 def job_statuses(conn: sqlite3.Connection) -> dict[str, str]:

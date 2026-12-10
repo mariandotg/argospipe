@@ -58,3 +58,13 @@ class ApplicationKit(BaseModel):
         if not value.strip():
             raise ValueError("must not be blank")
         return value
+
+
+class FieldAnswer(BaseModel):
+    id: str
+    value: str | None
+    source: Literal["fact", "profile", "llm"]
+
+
+class FillAnswers(BaseModel):
+    answers: list[FieldAnswer] = Field(default_factory=list)

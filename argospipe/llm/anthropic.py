@@ -8,17 +8,24 @@ from argospipe.config import CandidateProfile, Preferences
 from argospipe.core.models import JobRecord
 from argospipe.credentials import get_api_key
 from argospipe.llm.common import (
+    FILL_PROMPT_VERSION,
     KIT_PROMPT_VERSION,
     LLM_MAX_RETRIES,
     LLM_TIMEOUT_S,
     PROMPT_VERSION,
     LLMOutputError,
+    build_fill_content,
     build_kit_content,
     build_match_content,
     load_prompt,
 )
 from argospipe.llm.provider import Usage
-from argospipe.llm.schemas import ApplicationKit, MatchResult, ProfileExtraction
+from argospipe.llm.schemas import (
+    ApplicationKit,
+    FillAnswers,
+    MatchResult,
+    ProfileExtraction,
+)
 
 _Output = TypeVar("_Output", bound=BaseModel)
 
@@ -99,3 +106,13 @@ class AnthropicProvider:
             ApplicationKit,
             context={"cv_variants": set(cv_variants)},
         )
+
+    async def fill(
+        self,
+        profile: CandidateProfile,
+        facts: dict[str, str],
+        job: JobRecord,
+        fields: list[dict[str, object]],
+    ) -> tuple[FillAnswers, Usage]:
+        content = build_fill_content(profile, facts, job, fields)
+        return await self._structured(load_prompt(FILL_PROMPT_VERSION), content, FillAnswers)

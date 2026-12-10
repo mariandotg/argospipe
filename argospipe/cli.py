@@ -1,6 +1,7 @@
 import asyncio
 import re
 import sqlite3
+import statistics
 import webbrowser
 from datetime import UTC, datetime
 from enum import StrEnum
@@ -20,6 +21,7 @@ from rich.table import Table
 
 from argospipe import pipeline
 from argospipe import schedule as scheduler
+from argospipe.answers import load_answers
 from argospipe.config import (
     AtsSourceConfig,
     Config,
@@ -30,6 +32,7 @@ from argospipe.config import (
     JobicySourceConfig,
     NotionSourceConfig,
     Profile,
+    answers_path,
     config_path,
     data_dir,
     db_path,
@@ -46,6 +49,8 @@ from argospipe.credentials import PROVIDER_ENV, get_api_key
 from argospipe.db import connect, migrate
 from argospipe.db.repo import (
     JobIdError,
+    applied_minutes,
+    fill_cost_total,
     inbox_matches,
     job_source_links,
     job_statuses,
@@ -71,6 +76,7 @@ from argospipe.llm.provider import LLMProvider, Usage, cost_usd
 from argospipe.output.notion import NotionWritebackError, writeback
 from argospipe.profile_import import import_profile
 from argospipe.report.render import render
+from argospipe.serve import DEFAULT_PORT, default_context, load_or_create_token, make_server
 from argospipe.sources.detect import UnsupportedURLError, detect
 from argospipe.sources.notion_setup import (
     DuplicateNotionSourceError,
@@ -439,14 +445,54 @@ def stats() -> None:
     try:
         migrate(conn)
         runs, matching_cost, kit_cost = run_cost_totals(conn)
+        fill_cost = fill_cost_total(conn)
         counts = status_counts(conn)
+        minutes = applied_minutes(conn)
     finally:
         conn.close()
     typer.echo(f"Runs: {runs}")
     typer.echo(f"Matching cost: ${matching_cost:.4f}")
     typer.echo(f"Kit cost: ${kit_cost:.4f}")
+    typer.echo(f"Fill cost: ${fill_cost:.4f}")
     typer.echo(f"Applied: {counts.get('applied', 0)}")
     typer.echo(f"Interviews: {counts.get('interview', 0)}")
+    if minutes:
+        typer.echo(
+            f"Minutes per application: {statistics.median(minutes):.1f} (median of {len(minutes)})"
+        )
+
+
+@app.command()
+def serve(
+    port: Annotated[int, typer.Option("--port", help="Local port.")] = DEFAULT_PORT,
+    rotate_token: Annotated[
+        bool, typer.Option("--rotate-token", help="Make a new token. Re-pair the extension.")
+    ] = False,
+) -> None:
+    """Run the local API for the browser extension, on 127.0.0.1 only."""
+    _require_setup()
+    try:
+        config = load_config()
+        profile = load_profile()
+        load_answers()
+    except (OSError, ValueError) as exc:
+        typer.echo(f"Serve failed: {exc}", err=True)
+        raise typer.Exit(1) from exc
+    token = load_or_create_token(rotate=rotate_token)
+    try:
+        server = make_server(default_context(token, config, profile), port)
+    except OSError as exc:
+        typer.echo(f"Cannot listen on 127.0.0.1:{port}: {exc}", err=True)
+        raise typer.Exit(1) from exc
+    typer.echo(f"Listening on http://127.0.0.1:{port}")
+    typer.echo(f"Token for the extension: {token}")
+    typer.echo(f"Answers file: {answers_path()}")
+    try:
+        server.serve_forever()
+    except KeyboardInterrupt:
+        pass
+    finally:
+        server.server_close()
 
 
 @app.command()

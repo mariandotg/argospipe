@@ -1,0 +1,23 @@
+<!doctype html>
+<html lang="es">
+  <head>
+    <meta charset="utf-8" />
+    <title>argospipe: vincular</title>
+    <style>
+      body { font: 14px/1.4 system-ui, sans-serif; max-width: 480px; margin: 24px; }
+      label { display: block; margin: 12px 0 4px; }
+      input { width: 100%; box-sizing: border-box; font: inherit; }
+    </style>
+  </head>
+  <body>
+    <h1>Vincular con argospipe serve</h1>
+    <p>Corré <code>argospipe serve</code> y pegá el token que muestra.</p>
+    <label for="port">Puerto</label>
+    <input id="port" type="number" />
+    <label for="token">Token</label>
+    <input id="token" type="password" autocomplete="off" />
+    <p><button id="save" type="button">Guardar y probar</button></p>
+    <p id="status"></p>
+    <script src="options.js"></script>
+  </body>
+</html>

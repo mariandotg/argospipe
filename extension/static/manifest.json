@@ -1,0 +1,11 @@
+{
+  "manifest_version": 3,
+  "name": "argospipe: apply asistido",
+  "version": "0.1.0",
+  "description": "Fills job application forms with answers from your local argospipe. Never submits.",
+  "permissions": ["storage", "scripting", "activeTab"],
+  "host_permissions": ["<all_urls>"],
+  "background": { "service_worker": "background.js" },
+  "action": { "default_title": "argospipe: completar este formulario" },
+  "options_page": "options.html"
+}

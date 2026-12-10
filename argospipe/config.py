@@ -36,6 +36,14 @@ def reports_dir() -> Path:
     return data_dir() / "reports"
 
 
+def serve_token_path() -> Path:
+    return data_dir() / "serve_token"
+
+
+def answers_path() -> Path:
+    return data_dir() / "answers.yaml"
+
+
 class CandidateProfile(BaseModel):
     roles: list[str] = []
     seniority: Seniority | None = None
@@ -60,6 +68,7 @@ class Profile(BaseModel):
     profile: CandidateProfile = CandidateProfile()
     preferences: Preferences = Preferences()
     cv_variants: dict[str, list[str]] = {}
+    cv_files: dict[str, Path] = {}
 
 
 class NotionFields(BaseModel):
@@ -155,6 +164,8 @@ class Config(BaseModel):
     max_cost_per_run_usd: float = 1.0
     kit_threshold: int = Field(default=80, ge=0, le=100)
     max_applications: int = Field(default=300, gt=0)
+    fill_provider: Literal["anthropic", "openai"] | None = None
+    fill_model: str | None = None
     match_concurrency: int = 4
     close_after_days: int = 14
     source_timeout_s: float = Field(default=120.0, gt=0)
