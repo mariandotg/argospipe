@@ -4,13 +4,15 @@ import json
 import os
 import secrets
 import sqlite3
+import subprocess
+import sys
 from collections.abc import Callable
-from dataclasses import dataclass
+from dataclasses import dataclass, field
 from datetime import UTC, datetime
 from http.server import BaseHTTPRequestHandler, ThreadingHTTPServer
 from pathlib import Path
 from typing import Any
-from urllib.parse import parse_qs, unquote, urlsplit, urlunsplit
+from urllib.parse import parse_qs, quote, unquote, urlsplit, urlunsplit
 
 from pydantic import BaseModel, Field, ValidationError
 
@@ -64,6 +66,11 @@ def load_or_create_token(path: Path | None = None, rotate: bool = False) -> str:
     return token
 
 
+class RevealRequest(BaseModel):
+    variant: str
+    lang: str | None = None
+
+
 class AppliedRequest(BaseModel):
     job_id: str = Field(min_length=1)
     minutes: float = Field(ge=0, le=24 * 60)
@@ -86,6 +93,14 @@ class ServeContext:
     config: Config
     profile: Profile
     fill_provider: Callable[[], FillProvider]
+    reveal: Callable[[Path], None] = field(default_factory=lambda: reveal_in_file_manager)
+
+
+def reveal_in_file_manager(path: Path) -> None:
+    if sys.platform == "darwin":
+        subprocess.run(["open", "-R", str(path)], check=False)
+    else:
+        subprocess.run(["xdg-open", str(path.parent)], check=False)
 
 
 def _url_candidates(url: str) -> list[str]:
@@ -123,6 +138,7 @@ class Api:
     def _entry(self, job: JobRecord, match: RunMatch | None) -> dict[str, Any]:
         kit = match.kit if match else None
         cv = kit.cv_variant if kit and kit.cv_variant in self.ctx.profile.cv_files else None
+        cv_path = self.ctx.profile.cv_path(cv, job.lang) if cv else None
         return {
             "id": job.fingerprint,
             "company": job.company,
@@ -132,6 +148,7 @@ class Api:
             "score": match.result.score if match else None,
             "kit": kit.model_dump() if kit else None,
             "cv": cv,
+            "cv_file": cv_path.name if cv_path else None,
         }
 
     def jobs(self, query: str) -> dict[str, Any]:
@@ -187,14 +204,25 @@ class Api:
         except JobIdError as exc:
             raise HttpError(404, str(exc)) from exc
 
-    def cv(self, variant: str) -> bytes:
-        path = self.ctx.profile.cv_files.get(variant)
+    def _cv_path(self, variant: str, lang: str | None) -> Path:
+        path = self.ctx.profile.cv_path(variant, lang)
         if path is None:
             raise HttpError(404, f"No cv_files entry for variant {variant!r} in profile.yaml.")
+        path = path.expanduser()
+        if not path.is_file():
+            raise HttpError(404, f"Cannot read the CV file for {variant!r}.")
+        return path
+
+    def cv(self, variant: str, lang: str | None) -> tuple[bytes, str]:
+        path = self._cv_path(variant, lang)
         try:
-            return path.expanduser().read_bytes()
+            return path.read_bytes(), path.name
         except OSError as exc:
             raise HttpError(404, f"Cannot read the CV file for {variant!r}.") from exc
+
+    def reveal(self, body: RevealRequest) -> dict[str, Any]:
+        self.ctx.reveal(self._cv_path(body.variant, body.lang))
+        return {"ok": True}
 
     def applied(self, body: AppliedRequest) -> dict[str, Any]:
         conn = self._connect()
@@ -285,12 +313,21 @@ def _make_handler(ctx: ServeContext, port: int) -> type[BaseHTTPRequestHandler]:
         def _origin(self) -> str | None:
             return self.headers.get("Origin")
 
-        def _send(self, status: int, body: bytes, content_type: str) -> None:
+        def _send(
+            self,
+            status: int,
+            body: bytes,
+            content_type: str,
+            extra: dict[str, str] | None = None,
+        ) -> None:
             self.send_response(status)
             origin = self._origin()
             if origin and origin.startswith("chrome-extension://"):
                 self.send_header("Access-Control-Allow-Origin", origin)
+                self.send_header("Access-Control-Expose-Headers", "X-Filename")
                 self.send_header("Vary", "Origin")
+            for name, value in (extra or {}).items():
+                self.send_header(name, value)
             self.send_header("Content-Type", content_type)
             self.send_header("Content-Length", str(len(body)))
             self.send_header("Cache-Control", "no-store")
@@ -359,7 +396,9 @@ def _make_handler(ctx: ServeContext, port: int) -> type[BaseHTTPRequestHandler]:
             elif path == "/job" and "id" in query:
                 self._json(200, api.job_by_id(query["id"][0]))
             elif path.startswith("/cv/"):
-                self._send(200, api.cv(unquote(path.removeprefix("/cv/"))), "application/pdf")
+                lang = query.get("lang", [None])[0]
+                data, name = api.cv(unquote(path.removeprefix("/cv/")), lang)
+                self._send(200, data, "application/pdf", {"X-Filename": quote(name)})
             else:
                 raise HttpError(404, "Not found.")
 
@@ -369,6 +408,8 @@ def _make_handler(ctx: ServeContext, port: int) -> type[BaseHTTPRequestHandler]:
                 self._json(200, api.applied(self._body(AppliedRequest)))
             elif path == "/fill":
                 self._json(200, api.fill(self._body(FillRequest)))
+            elif path == "/reveal":
+                self._json(200, api.reveal(self._body(RevealRequest)))
             else:
                 raise HttpError(404, "Not found.")
 

@@ -28,8 +28,15 @@ export interface Job {
   title: string;
   url: string | null;
   score: number | null;
+  lang: string | null;
   kit: Kit | null;
   cv: string | null;
+  cv_file: string | null;
+}
+
+export interface CvFile {
+  dataUrl: string;
+  name: string;
 }
 
 export interface Api {

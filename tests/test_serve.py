@@ -67,10 +67,16 @@ def home(tmp_path: Path, monkeypatch: pytest.MonkeyPatch) -> Path:
 def _profile(tmp_path: Path) -> Profile:
     cv = tmp_path / "cv-java.pdf"
     cv.write_bytes(b"%PDF-1.4 fake")
+    for lang in ("en", "es"):
+        (tmp_path / f"cv-arch-{lang}.pdf").write_bytes(f"%PDF arch {lang}".encode())
     return Profile(
         profile=CandidateProfile(roles=["Backend"]),
         cv_variants={"java": ["Java"]},
-        cv_files={"java": cv},
+        cv_files={
+            "java": cv,
+            "arch": {"en": tmp_path / "cv-arch-en.pdf", "es": tmp_path / "cv-arch-es.pdf"},
+            "gone": tmp_path / "missing.pdf",
+        },
     )
 
 
@@ -126,11 +132,22 @@ def provider() -> FakeFillProvider:
 
 
 @pytest.fixture
-def client(home: Path, provider: FakeFillProvider) -> Iterator[httpx.Client]:
+def revealed() -> list[Path]:
+    return []
+
+
+@pytest.fixture
+def client(home: Path, provider: FakeFillProvider, revealed: list[Path]) -> Iterator[httpx.Client]:
     profile = _profile(home)
     config = Config()
     _seed(profile, config)
-    ctx = ServeContext(token=TOKEN, config=config, profile=profile, fill_provider=lambda: provider)
+    ctx = ServeContext(
+        token=TOKEN,
+        config=config,
+        profile=profile,
+        fill_provider=lambda: provider,
+        reveal=revealed.append,
+    )
     server = make_server(ctx, 0)
     port = server.server_address[1]
     thread = threading.Thread(target=server.serve_forever, daemon=True)
@@ -193,7 +210,33 @@ def test_cv_serves_the_configured_file(client: httpx.Client) -> None:
 
     assert response.content == b"%PDF-1.4 fake"
     assert response.headers["Content-Type"] == "application/pdf"
+    assert response.headers["X-Filename"] == "cv-java.pdf"
     assert client.get("/cv/ts").status_code == 404
+    assert client.get("/cv/gone").status_code == 404
+
+
+def test_cv_picks_the_file_for_the_offer_language(client: httpx.Client) -> None:
+    assert client.get("/cv/arch?lang=es").content == b"%PDF arch es"
+    assert client.get("/cv/arch?lang=en").content == b"%PDF arch en"
+    assert client.get("/cv/arch?lang=pt").content == b"%PDF arch en"
+    assert client.get("/cv/arch").headers["X-Filename"] == "cv-arch-en.pdf"
+
+
+def test_job_entry_names_the_cv_file(client: httpx.Client) -> None:
+    assert client.get("/job", params={"id": JOB_ID}).json()["cv_file"] == "cv-java.pdf"
+
+
+def test_reveal_opens_only_configured_existing_files(
+    client: httpx.Client, home: Path, revealed: list[Path]
+) -> None:
+    ok = client.post("/reveal", json={"variant": "arch", "lang": "es"})
+    missing = client.post("/reveal", json={"variant": "gone"})
+    unknown = client.post("/reveal", json={"variant": "../../etc/passwd"})
+
+    assert ok.json() == {"ok": True}
+    assert revealed == [home / "cv-arch-es.pdf"]
+    assert missing.status_code == 404
+    assert unknown.status_code == 404
 
 
 def test_applied_marks_and_stats_shows_median_minutes(client: httpx.Client) -> None:
