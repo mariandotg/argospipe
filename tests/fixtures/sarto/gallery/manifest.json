@@ -1,0 +1,48 @@
+{
+  "version": 1,
+  "entries": [
+    {
+      "slug": "a-backend-offer",
+      "kind": "offer",
+      "title": "Backend Engineer",
+      "company": "Arce Sistemas",
+      "url": "https://example.com/jobs/backend",
+      "stack": ["Go"],
+      "variant": "backend",
+      "cvs": [{"lang": "en", "yaml": "offer-en.yaml", "pdf": "offer-en.pdf"}]
+    },
+    {
+      "slug": "backend",
+      "kind": "role",
+      "title": "Backend Engineer",
+      "company": null,
+      "url": null,
+      "stack": ["Python", "PostgreSQL"],
+      "variant": "backend",
+      "cvs": [{"lang": "es", "yaml": "backend/es.yaml", "pdf": "backend/es.pdf"}]
+    },
+    {
+      "slug": "platform",
+      "kind": "role",
+      "title": "Platform Engineer",
+      "company": null,
+      "url": null,
+      "stack": [],
+      "variant": "platform",
+      "cvs": [
+        {"lang": "es", "yaml": "platform/es.yaml", "pdf": "platform/es.pdf"},
+        {"lang": "en", "yaml": "platform/en.yaml", "pdf": "platform/en.pdf"}
+      ]
+    },
+    {
+      "slug": "untagged",
+      "kind": "role",
+      "title": "Data Engineer",
+      "company": null,
+      "url": null,
+      "stack": ["SQL"],
+      "variant": null,
+      "cvs": [{"lang": "es", "yaml": "data-es.yaml", "pdf": "data-es.pdf"}]
+    }
+  ]
+}
