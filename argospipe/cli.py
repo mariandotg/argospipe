@@ -2,12 +2,15 @@ import asyncio
 import re
 import sqlite3
 import statistics
+import sys
 import webbrowser
-from datetime import UTC, datetime
+from contextlib import closing
+from datetime import UTC, date, datetime
 from enum import StrEnum
 from importlib.metadata import version as package_version
+from os.path import expanduser
 from pathlib import Path
-from typing import Annotated
+from typing import Annotated, cast
 
 import anthropic
 import httpx
@@ -18,8 +21,9 @@ from pypdf.errors import PdfReadError
 from rich.console import Console
 from rich.markup import escape
 from rich.table import Table
+from typer._click.exceptions import BadOptionUsage, UsageError
 
-from argospipe import pipeline
+from argospipe import jsonout, pipeline, sarto
 from argospipe import schedule as scheduler
 from argospipe.answers import load_answers
 from argospipe.config import (
@@ -44,13 +48,15 @@ from argospipe.config import (
     reports_dir,
     save_config,
 )
-from argospipe.core.models import RunResult
+from argospipe.core.models import JobRecord, RunMatch, RunResult
 from argospipe.credentials import PROVIDER_ENV, get_api_key
 from argospipe.db import connect, migrate
 from argospipe.db.repo import (
     JobIdError,
     applied_minutes,
     fill_cost_total,
+    get_job,
+    get_job_status,
     inbox_matches,
     job_source_links,
     job_statuses,
@@ -101,6 +107,23 @@ eval_app = typer.Typer(
     invoke_without_command=True,
 )
 app.add_typer(eval_app, name="eval")
+
+
+def entrypoint() -> int | None:
+    if "--json" not in sys.argv[1:]:
+        app()
+        return None
+
+    try:
+        return cast(int | None, app(standalone_mode=False))
+    except UsageError as exc:
+        field = None
+        if isinstance(exc, typer.BadParameter) and exc.param is not None:
+            field = exc.param.name
+        elif isinstance(exc, BadOptionUsage):
+            field = exc.option_name.lstrip("-").replace("-", "_")
+        jsonout.failure(exc.format_message(), field=field)
+        return exc.exit_code
 
 
 def _print_version(value: bool) -> None:
@@ -198,19 +221,50 @@ def profile_import(
     console.print("Edit profile.yaml to fill in preferences by hand.")
 
 
-def _require_setup() -> None:
+def _command_error(
+    message: str, json_output: bool, *, field: str | None = None, file: str | None = None
+) -> typer.Exit:
+    if json_output:
+        jsonout.failure(message, field=field, file=file)
+    else:
+        typer.echo(message, err=True)
+    return typer.Exit(1)
+
+
+def _require_setup(json_output: bool = False) -> None:
     if not profile_path().exists():
-        typer.echo(
+        raise _command_error(
             f"No profile found at {profile_path()}. Run `argospipe profile import <cv>` first.",
-            err=True,
+            json_output,
+            file=str(profile_path()),
         )
-        raise typer.Exit(1)
     if not config_path().exists():
-        typer.echo(
+        raise _command_error(
             f"No config found at {config_path()}. Run `argospipe sources add <url>` first.",
-            err=True,
+            json_output,
+            file=str(config_path()),
         )
-        raise typer.Exit(1)
+
+
+def _load_profile(config: Config) -> tuple[Profile, list[str]]:
+    return sarto.resolve_cvs(load_profile(), config)
+
+
+def _print_warnings(warnings: list[str]) -> None:
+    for warning in warnings:
+        typer.echo(f"Warning: {warning}", err=True)
+
+
+def _load_inbox_setup(json_output: bool) -> tuple[Config, Profile, list[str]]:
+    _require_setup(json_output)
+    file = config_path()
+    try:
+        config = load_config()
+        file = profile_path()
+        profile, warnings = _load_profile(config)
+    except (OSError, ValueError, yaml.YAMLError) as exc:
+        raise _command_error(f"Could not load {file.name}.", json_output, file=str(file)) from exc
+    return config, profile, warnings
 
 
 def execute_run(
@@ -224,7 +278,9 @@ def execute_run(
     _require_setup()
     try:
         config = load_config()
-        profile = load_profile()
+        profile, warnings = _load_profile(config)
+        if not json_output:
+            _print_warnings(warnings)
         if not dry_run and not get_api_key(config.provider):
             typer.echo(
                 f"An API key for {config.provider} is required to match offers. "
@@ -253,7 +309,10 @@ def execute_run(
         config, profile, result, _report_filename_stem(result.started_at), show_all
     )
     if json_output:
-        typer.echo(result.model_dump_json(indent=2))
+        if warnings:
+            jsonout.write({**result.model_dump(mode="json"), "warnings": warnings}, indent=2)
+        else:
+            typer.echo(result.model_dump_json(indent=2))
         return
     _announce_report(report_path, no_open)
 
@@ -292,6 +351,36 @@ def execute_run(
                 typer.echo(error, err=True)
 
 
+def _latest_matches(conn: sqlite3.Connection, config: Config, profile: Profile) -> list[RunMatch]:
+    version = profile_version(profile)
+    return latest_open_matches(
+        conn,
+        version,
+        PROMPT_VERSION,
+        config.model,
+        config.provider,
+        kit_version(version, profile.cv_variants),
+        KIT_PROMPT_VERSION,
+    )
+
+
+def _select_inbox(
+    conn: sqlite3.Connection,
+    latest: list[RunMatch],
+    profile: Profile,
+    today: date,
+    show_all: bool = False,
+) -> list[RunMatch]:
+    return inbox_matches(
+        conn,
+        latest,
+        threshold=profile.preferences.threshold,
+        max_age_days=profile.preferences.max_age_days,
+        today=today,
+        show_all=show_all,
+    )
+
+
 def _write_report(
     config: Config, profile: Profile, run_result: RunResult | None, stem: str, show_all: bool
 ) -> Path:
@@ -300,28 +389,12 @@ def _write_report(
     Without a run result (the `report` command) the latest stored run provides them.
     """
     threshold = profile.preferences.threshold
-    version = profile_version(profile)
     now = datetime.now(UTC)
     conn = connect(db_path())
     try:
         migrate(conn)
-        latest = latest_open_matches(
-            conn,
-            version,
-            PROMPT_VERSION,
-            config.model,
-            config.provider,
-            kit_version(version, profile.cv_variants),
-            KIT_PROMPT_VERSION,
-        )
-        inbox = inbox_matches(
-            conn,
-            latest,
-            threshold=threshold,
-            max_age_days=profile.preferences.max_age_days,
-            today=now.date(),
-            show_all=show_all,
-        )
+        latest = _latest_matches(conn, config, profile)
+        inbox = _select_inbox(conn, latest, profile, now.date(), show_all)
         result = (
             run_result
             or latest_run(conn)
@@ -401,9 +474,12 @@ def report(
     """Open the inbox of open matches. No sources, no LLM."""
     _require_setup()
     try:
+        config = load_config()
+        profile, warnings = _load_profile(config)
+        _print_warnings(warnings)
         path = _write_report(
-            load_config(),
-            load_profile(),
+            config,
+            profile,
             None,
             _report_filename_stem(datetime.now(UTC).isoformat()),
             show_all,
@@ -412,6 +488,143 @@ def report(
         typer.echo(f"Report failed: {exc}", err=True)
         raise typer.Exit(1) from exc
     _announce_report(path, no_open)
+
+
+def _cv_details(profile: Profile, variant: str, lang: str | None) -> dict[str, object] | None:
+    files = profile.cv_files.get(variant)
+    if files is None:
+        return None
+    cv_path = profile.cv_path(variant, lang)
+    path = expanduser(cv_path) if cv_path is not None else None
+    return {
+        "variant": variant,
+        "langs": sorted(files) if isinstance(files, dict) else [],
+        "path": path,
+        "exists": path is not None and Path(path).is_file(),
+    }
+
+
+def _job_entry(
+    conn: sqlite3.Connection,
+    profile: Profile,
+    job: JobRecord,
+    match: RunMatch | None,
+    *,
+    include_description: bool = False,
+) -> dict[str, object]:
+    kit = match.kit if match else None
+    excluded = {"text_hash"} if include_description else {"description", "text_hash"}
+    return {
+        "id": job.fingerprint,
+        "job": job.model_dump(mode="json", exclude=excluded),
+        "result": match.result.model_dump(mode="json") if match else None,
+        "kit": kit.model_dump(mode="json") if kit else None,
+        "cv": _cv_details(profile, kit.cv_variant, job.lang) if kit else None,
+        "status": get_job_status(conn, job.fingerprint),
+    }
+
+
+@app.command()
+def inbox(
+    json_output: Annotated[bool, typer.Option("--json", help="Print the inbox as JSON.")] = False,
+    show_all: Annotated[
+        bool, typer.Option("--all", help="Show applied and discarded offers.")
+    ] = False,
+    limit: Annotated[
+        int | None, typer.Option("--limit", min=0, help="Maximum number of offers to show.")
+    ] = None,
+) -> None:
+    """List offers in the inbox."""
+    config, profile, warnings = _load_inbox_setup(json_output)
+    try:
+        with closing(connect(db_path())) as conn:
+            migrate(conn)
+            latest = _latest_matches(conn, config, profile)
+            matches = _select_inbox(conn, latest, profile, datetime.now(UTC).date(), show_all)[
+                :limit
+            ]
+            entries = (
+                [_job_entry(conn, profile, match.job, match) for match in matches]
+                if json_output
+                else []
+            )
+    except (OSError, ValueError, sqlite3.Error) as exc:
+        raise _command_error("Could not read the inbox database.", json_output) from exc
+    if json_output:
+        jsonout.success(
+            warnings,
+            threshold=profile.preferences.threshold,
+            count=len(matches),
+            jobs=entries,
+        )
+        return
+    _print_warnings(warnings)
+    table = Table("ID", "Score", "Company", "Title")
+    for match in matches:
+        table.add_row(
+            match.job.fingerprint[:8],
+            str(match.result.score),
+            escape(match.job.company),
+            escape(match.job.title),
+        )
+    Console().print(table)
+
+
+@app.command()
+def job(
+    job_id: Annotated[str, typer.Argument(help="Job id shown in the inbox (prefix is enough).")],
+    json_output: Annotated[bool, typer.Option("--json", help="Print the offer as JSON.")] = False,
+) -> None:
+    """Show a stored offer, including its full description."""
+    entry = None
+    try:
+        with closing(connect(db_path())) as conn:
+            migrate(conn)
+            fingerprint = resolve_job_id(conn, job_id)
+            offer = get_job(conn, fingerprint)
+            if offer is None:
+                raise JobIdError(f"No job matches id {job_id!r}.")
+            config, profile, warnings = _load_inbox_setup(json_output)
+            latest = _latest_matches(conn, config, profile) if offer.status == "open" else []
+            match = next((item for item in latest if item.job.fingerprint == fingerprint), None)
+            if json_output:
+                entry = _job_entry(conn, profile, offer, match, include_description=True)
+                entry["sources"] = [
+                    link.model_dump(exclude={"fingerprint"})
+                    for link in job_source_links(conn, [fingerprint])
+                ]
+                entry["in_inbox"] = match is not None and any(
+                    item.job.fingerprint == fingerprint
+                    for item in _select_inbox(conn, latest, profile, datetime.now(UTC).date())
+                )
+    except JobIdError as exc:
+        raise _command_error(str(exc), json_output, field="job_id") from exc
+    except (OSError, ValueError, sqlite3.Error) as exc:
+        raise _command_error("Could not read the offer database.", json_output) from exc
+
+    if offer.description is None:
+        warnings.append("This offer has no description.")
+    if entry is not None:
+        jsonout.success(warnings, **entry)
+        return
+
+    _print_warnings(warnings)
+    typer.echo(f"{offer.title} · {offer.company}")
+    typer.echo(f"ID: {offer.fingerprint}")
+    for label, value in (
+        ("Status", offer.status),
+        ("Score", match.result.score if match else None),
+        ("URL", offer.url),
+        ("Location", offer.location),
+        ("Modality", offer.modality),
+        ("Seniority", offer.seniority),
+        ("Language", offer.lang),
+        ("Stack", ", ".join(offer.stack)),
+    ):
+        if value is not None and value != "":
+            typer.echo(f"{label}: {value}")
+    if offer.description is not None:
+        typer.echo(f"\n{offer.description}")
 
 
 @app.command()
@@ -473,7 +686,8 @@ def serve(
     _require_setup()
     try:
         config = load_config()
-        profile = load_profile()
+        profile, warnings = _load_profile(config)
+        _print_warnings(warnings)
         load_answers()
     except (OSError, ValueError) as exc:
         typer.echo(f"Serve failed: {exc}", err=True)

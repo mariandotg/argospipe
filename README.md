@@ -26,6 +26,8 @@ argospipe run     # fetch, filter, match new offers, open the HTML report
 - **`init`** — Interactive setup: CV, profile, preferences, API key, and sources. Flag: `--force` (overwrite existing files).
 - **`run`** — Read your sources, match new offers, and open the report. Flags: `--dry-run` (skip the LLM), `--json` (print JSON; the report file is still written), `--max-matches <int>` (cap LLM matches), `--no-open` (do not open the report), `--all` (also show applied and discarded offers), `--notion-writeback`.
 - **`report`** — Open the inbox: every open offer that still meets your threshold and `max_age_days`, from all past runs. It reads only the local database (no sources, no LLM). Flags: `--all`, `--no-open`. The report of `run` shows the same inbox and marks the matches of that run as `nuevo`.
+- **`inbox`** — List the same inbox as a table. Use `--all` to include applied and discarded offers, `--limit <int>` to cap the results, and `--json` for structured output.
+- **`job <id>`** — Show a stored offer and its full description, including offers outside the inbox. Accepts a unique ID prefix and `--json`.
 - **`mark <job-id> <applied|interview|discarded>`** — Record what you did with an offer. Use the id shown in the report (a prefix is enough). Flag: `--note <str>`.
 - **`stats`** — Show run count, matching cost, kit cost, fill cost, applied and interview counts, and the median minutes per application.
 - **`serve`** — Run the local API for the browser extension on `127.0.0.1` only. It prints the token to pair the extension. Flags: `--port <int>` (default `8765`), `--rotate-token`.
@@ -34,6 +36,20 @@ argospipe run     # fetch, filter, match new offers, open the HTML report
 - **`sources list`** — List configured sources.
 - **`eval --model <str>`** — Compare models against your own scores: agreement and cost. Repeat `--model` to compare several. Flags: `--pairs <path>` (default `eval/pairs.yaml`; start from `eval/pairs.example.yaml`), `--threshold <int>`, `--json`. Use **`eval sample`** to build `eval/pairs.yaml` from your local database (`--n`, `--out`, `--force`, `--seed`).
 - **`schedule`** — Run argospipe every day (launchd on macOS, cron on Linux). Flags: `--at <HH:MM>` (default `09:00`), `--remove`.
+
+## JSON contract
+
+`inbox --json` and `job <id> --json` write one JSON object on one line to stdout. Successful responses include `ok: true` and a `warnings` array. The inbox includes `threshold`, `count` after the limit, and `jobs`.
+
+```json
+{"ok":true,"warnings":[],"threshold":70,"count":0,"jobs":[]}
+```
+
+Each entry has `id`, `job`, `result`, `kit`, `cv`, and `status`. Missing results, kits, CVs, and application statuses are `null`. The CV includes `variant`, configured language keys in `langs`, the selected `path`, and whether the file `exists`. A single-file CV has an empty `langs` array. The application status includes `status`, `note`, `updated_at`, and `minutes`.
+
+`job <id> --json` adds the entry fields at the top level, includes `job.description`, and adds `sources` with `source` and `external_id`. Its `in_inbox` field uses the default inbox filters. A null description adds a warning.
+
+Exit code `0` means success, `1` means validation or execution failed, and `2` means a usage error. Failures include `ok: false` and an `errors` array. Each error has a `message` and, where applicable, `field` or `file`. Unknown or ambiguous IDs use `field: "job_id"`. The CLI uses this error format for usage errors when the arguments include `--json`.
 
 ## Sources
 
