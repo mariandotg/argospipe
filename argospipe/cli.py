@@ -124,6 +124,9 @@ def entrypoint() -> int | None:
             field = exc.option_name.lstrip("-").replace("-", "_")
         jsonout.failure(exc.format_message(), field=field)
         return exc.exit_code
+    except Exception:
+        jsonout.failure("Could not complete the command.")
+        return 1
 
 
 def _print_version(value: bool) -> None:
@@ -152,21 +155,24 @@ def profile_import(
         str | None,
         typer.Option("--model", help="Model to use (provider from config)."),
     ] = None,
+    json_output: Annotated[bool, typer.Option("--json", help="Print the result as JSON.")] = False,
 ) -> None:
     """Extract your profile from a CV into profile.yaml."""
     out_path = profile_path()
     if out_path.exists() and not force:
-        typer.echo(f"Profile already exists: {out_path}. Use --force to overwrite it.", err=True)
-        raise typer.Exit(1)
+        raise _command_error(
+            f"Profile already exists: {out_path}. Use --force to overwrite it.",
+            json_output,
+            file=str(out_path),
+        )
     try:
         config = load_config() if config_path().exists() else Config()
         if not get_api_key(config.provider):
-            typer.echo(
+            raise _command_error(
                 f"An API key for {config.provider} is required to import a profile. "
                 f"Set {PROVIDER_ENV[config.provider]}, run `argospipe init`.",
-                err=True,
+                json_output,
             )
-            raise typer.Exit(1)
         selected_model = model or config.model
         provider_config = config.model_copy(update={"model": selected_model})
         price = config.pricing.get(selected_model)
@@ -195,8 +201,30 @@ def profile_import(
         openai.APIError,
         LLMOutputError,
     ) as exc:
-        typer.echo(f"Profile import failed: {exc}", err=True)
-        raise typer.Exit(1) from exc
+        message = (
+            "Could not import the profile." if json_output else f"Profile import failed: {exc}"
+        )
+        raise _command_error(message, json_output, file=str(cv)) from exc
+    except yaml.YAMLError as exc:
+        if not json_output:
+            raise
+        raise _command_error("Could not load the config.", json_output) from exc
+
+    if json_output:
+        jsonout.success(
+            warnings,
+            profile_path=str(out_path),
+            profile=profile.profile.model_dump(mode="json"),
+            usage=(
+                {
+                    **usage.model_dump(mode="json"),
+                    "cost_usd": cost_usd(usage, price) if price else None,
+                }
+                if usage is not None
+                else None
+            ),
+        )
+        return
 
     console = Console()
     console.print(f"Profile saved to {out_path}")
@@ -275,19 +303,27 @@ def execute_run(
     notion_writeback: bool = False,
     show_all: bool = False,
 ) -> None:
-    _require_setup()
+    if json_output and notion_writeback:
+        jsonout.failure(
+            "--notion-writeback cannot be used with --json.", field="--notion-writeback"
+        )
+        raise typer.Exit(2)
+    if not json_output:
+        _require_setup()
     try:
-        config = load_config()
-        profile, warnings = _load_profile(config)
-        if not json_output:
+        if json_output:
+            config, profile, warnings = _load_inbox_setup(json_output)
+        else:
+            config = load_config()
+            profile, warnings = _load_profile(config)
             _print_warnings(warnings)
-        if not dry_run and not get_api_key(config.provider):
-            typer.echo(
+        api_key = None if dry_run else get_api_key(config.provider)
+        if not dry_run and not api_key:
+            raise _command_error(
                 f"An API key for {config.provider} is required to match offers. "
                 f"Set {PROVIDER_ENV[config.provider]}, run `argospipe init`, or use --dry-run.",
-                err=True,
+                json_output,
             )
-            raise typer.Exit(1)
         result = asyncio.run(
             pipeline.run(config, profile, dry_run=dry_run, max_matches=max_matches)
         )
@@ -298,21 +334,30 @@ def execute_run(
         anthropic.AnthropicError,
         openai.OpenAIError,
     ) as exc:
-        typer.echo(f"Run failed: {exc}", err=True)
-        raise typer.Exit(1) from exc
+        message = "Could not complete the run." if json_output else f"Run failed: {exc}"
+        raise _command_error(message, json_output) from exc
 
     threshold = profile.preferences.threshold
     if not json_output:
         _print_run_summary(result, threshold, dry_run)
 
-    report_path = _write_report(
-        config, profile, result, _report_filename_stem(result.started_at), show_all
-    )
+    if json_output and api_key:
+        for item in result.unscored:
+            item.reasons = [reason.replace(api_key, "[redacted]") for reason in item.reasons]
+        for source_status in result.sources:
+            if source_status.error:
+                source_status.error = source_status.error.replace(api_key, "[redacted]")
+
+    try:
+        report_path, _ = _write_report(
+            config, profile, result, _report_filename_stem(result.started_at), show_all
+        )
+    except (OSError, ValueError, sqlite3.Error) as exc:
+        if not json_output:
+            raise
+        raise _command_error("Could not write the report.", json_output) from exc
     if json_output:
-        if warnings:
-            jsonout.write({**result.model_dump(mode="json"), "warnings": warnings}, indent=2)
-        else:
-            typer.echo(result.model_dump_json(indent=2))
+        jsonout.success(warnings, report_path=str(report_path), **result.model_dump(mode="json"))
         return
     _announce_report(report_path, no_open)
 
@@ -383,7 +428,7 @@ def _select_inbox(
 
 def _write_report(
     config: Config, profile: Profile, run_result: RunResult | None, stem: str, show_all: bool
-) -> Path:
+) -> tuple[Path, int]:
     """Render the inbox plus the run's own below-threshold and ineligible matches.
 
     Without a run result (the `report` command) the latest stored run provides them.
@@ -415,7 +460,7 @@ def _write_report(
         statuses = job_statuses(conn)
     finally:
         conn.close()
-    return render(
+    path = render(
         result.model_copy(update={"matches": matches, "links": result.links + links}),
         reports_dir() / f"{stem}.html",
         threshold=threshold,
@@ -423,6 +468,7 @@ def _write_report(
         show_all=show_all,
         new=new,
     )
+    return path, len(inbox)
 
 
 def _announce_report(path: Path, no_open: bool) -> None:
@@ -470,14 +516,19 @@ def report(
         bool, typer.Option("--all", help="Show applied and discarded offers.")
     ] = False,
     no_open: Annotated[bool, typer.Option("--no-open", help="Do not open the report.")] = False,
+    json_output: Annotated[bool, typer.Option("--json", help="Print the result as JSON.")] = False,
 ) -> None:
     """Open the inbox of open matches. No sources, no LLM."""
-    _require_setup()
+    if not json_output:
+        _require_setup()
     try:
-        config = load_config()
-        profile, warnings = _load_profile(config)
-        _print_warnings(warnings)
-        path = _write_report(
+        if json_output:
+            config, profile, warnings = _load_inbox_setup(json_output)
+        else:
+            config = load_config()
+            profile, warnings = _load_profile(config)
+            _print_warnings(warnings)
+        path, count = _write_report(
             config,
             profile,
             None,
@@ -485,9 +536,12 @@ def report(
             show_all,
         )
     except (OSError, ValueError, sqlite3.Error) as exc:
-        typer.echo(f"Report failed: {exc}", err=True)
-        raise typer.Exit(1) from exc
-    _announce_report(path, no_open)
+        message = "Could not write the report." if json_output else f"Report failed: {exc}"
+        raise _command_error(message, json_output) from exc
+    if json_output:
+        jsonout.success(warnings, report_path=str(path), count=count)
+    else:
+        _announce_report(path, no_open)
 
 
 def _cv_details(profile: Profile, variant: str, lang: str | None) -> dict[str, object] | None:
@@ -634,35 +688,57 @@ def mark(
         JobStatus, typer.Argument(help="applied, interview or discarded.", case_sensitive=False)
     ],
     note: Annotated[str | None, typer.Option("--note", help="Free-text note.")] = None,
+    json_output: Annotated[bool, typer.Option("--json", help="Print the result as JSON.")] = False,
 ) -> None:
     """Mark an offer as applied, interview or discarded."""
-    conn = connect(db_path())
     try:
-        migrate(conn)
-        try:
+        with closing(connect(db_path())) as conn:
+            migrate(conn)
             fingerprint = resolve_job_id(conn, job_id)
-        except JobIdError as exc:
-            typer.echo(str(exc), err=True)
-            raise typer.Exit(1) from exc
-        set_job_status(conn, fingerprint, status.value, note, datetime.now(UTC).isoformat())
-        conn.commit()
-    finally:
-        conn.close()
-    typer.echo(f"Marked {fingerprint[:8]} as {status.value}.")
+            set_job_status(conn, fingerprint, status.value, note, datetime.now(UTC).isoformat())
+            conn.commit()
+    except JobIdError as exc:
+        raise _command_error(str(exc), json_output, field="job_id") from exc
+    except (OSError, sqlite3.Error) as exc:
+        if not json_output:
+            raise
+        raise _command_error("Could not update the offer database.", json_output) from exc
+    if json_output:
+        jsonout.success([], id=fingerprint, status=status.value, note=note)
+    else:
+        typer.echo(f"Marked {fingerprint[:8]} as {status.value}.")
 
 
 @app.command()
-def stats() -> None:
+def stats(
+    json_output: Annotated[bool, typer.Option("--json", help="Print the result as JSON.")] = False,
+) -> None:
     """Show run count and LLM cost, split into matching and application kits."""
-    conn = connect(db_path())
     try:
-        migrate(conn)
-        runs, matching_cost, kit_cost = run_cost_totals(conn)
-        fill_cost = fill_cost_total(conn)
-        counts = status_counts(conn)
-        minutes = applied_minutes(conn)
-    finally:
-        conn.close()
+        with closing(connect(db_path())) as conn:
+            migrate(conn)
+            runs, matching_cost, kit_cost = run_cost_totals(conn)
+            fill_cost = fill_cost_total(conn)
+            counts = status_counts(conn)
+            minutes = applied_minutes(conn)
+    except (OSError, ValueError, sqlite3.Error) as exc:
+        if not json_output:
+            raise
+        raise _command_error("Could not read statistics from the database.", json_output) from exc
+    if json_output:
+        jsonout.success(
+            [],
+            runs=runs,
+            matching_cost_usd=matching_cost,
+            kit_cost_usd=kit_cost,
+            fill_cost_usd=fill_cost,
+            applied=counts.get("applied", 0),
+            interviews=counts.get("interview", 0),
+            discarded=counts.get("discarded", 0),
+            minutes_per_application_median=statistics.median(minutes) if minutes else None,
+            applications_timed=len(minutes),
+        )
+        return
     typer.echo(f"Runs: {runs}")
     typer.echo(f"Matching cost: ${matching_cost:.4f}")
     typer.echo(f"Kit cost: ${kit_cost:.4f}")
@@ -756,26 +832,36 @@ def _print_run_summary(result: RunResult, threshold: int, dry_run: bool) -> None
 def sources_add(
     url: Annotated[str, typer.Argument(help="Careers URL for a supported ATS.")],
     name: Annotated[str | None, typer.Option("--name", help="Company name.")] = None,
+    json_output: Annotated[bool, typer.Option("--json", help="Print the result as JSON.")] = False,
 ) -> None:
     """Add a Greenhouse, Lever, Ashby, BambooHR, or Recruitee job board."""
     try:
         ats, slug = detect(url)
     except UnsupportedURLError as exc:
-        typer.echo(str(exc), err=True)
-        raise typer.Exit(code=1) from exc
+        raise _command_error(str(exc), json_output, field="url") from exc
 
     path = config_path()
-    config = load_config(path) if path.exists() else Config()
-    if any(
-        isinstance(source, AtsSourceConfig) and source.ats == ats and source.slug == slug
-        for source in config.sources
-    ):
-        typer.echo(f"Source already configured: {ats}/{slug}", err=True)
-        raise typer.Exit(code=1)
+    try:
+        config = load_config(path) if path.exists() else Config()
+        if any(
+            isinstance(source, AtsSourceConfig) and source.ats == ats and source.slug == slug
+            for source in config.sources
+        ):
+            raise _command_error(
+                f"Source already configured: {ats}/{slug}", json_output, field="url"
+            )
 
-    config.sources.append(AtsSourceConfig(ats=ats, slug=slug, name=name))
-    save_config(config, path)
-    typer.echo(f"Added {name or slug} ({ats}: {slug}).")
+        new_source = AtsSourceConfig(ats=ats, slug=slug, name=name)
+        config.sources.append(new_source)
+        save_config(config, path)
+    except (OSError, ValueError, yaml.YAMLError) as exc:
+        if not json_output:
+            raise
+        raise _command_error("Could not update the config.", json_output, file=str(path)) from exc
+    if json_output:
+        jsonout.success([], source=new_source.model_dump(mode="json"))
+    else:
+        typer.echo(f"Added {name or slug} ({ats}: {slug}).")
 
 
 @sources_app.command("add-notion")
@@ -799,10 +885,20 @@ def sources_add_notion(
 
 
 @sources_app.command("list")
-def sources_list() -> None:
+def sources_list(
+    json_output: Annotated[bool, typer.Option("--json", help="Print the result as JSON.")] = False,
+) -> None:
     """List configured sources."""
     path = config_path()
-    config = load_config(path) if path.exists() else Config()
+    try:
+        config = load_config(path) if path.exists() else Config()
+    except (OSError, ValueError, yaml.YAMLError) as exc:
+        if not json_output:
+            raise
+        raise _command_error("Could not load the config.", json_output, file=str(path)) from exc
+    if json_output:
+        jsonout.success([], sources=[source.model_dump(mode="json") for source in config.sources])
+        return
     if not config.sources:
         typer.echo("No sources configured.")
         return
@@ -845,32 +941,43 @@ def eval_command(
         return
     models = model or []
     if not models:
-        typer.echo("Pass at least one --model, or run `argospipe eval sample`.", err=True)
-        raise typer.Exit(1)
+        raise _command_error(
+            "Pass at least one --model, or run `argospipe eval sample`.",
+            json_output,
+            field="model",
+        )
     if not pairs.exists():
-        typer.echo(
+        raise _command_error(
             f"Pairs file not found: {pairs}. Copy eval/pairs.example.yaml to {pairs} and edit it.",
-            err=True,
+            json_output,
+            file=str(pairs),
         )
-        raise typer.Exit(1)
-    eval_config = load_config() if config_path().exists() else Config()
-    if not get_api_key(eval_config.provider):
-        typer.echo(
-            f"No API key for {eval_config.provider}. "
-            f"Set {PROVIDER_ENV[eval_config.provider]} or run `argospipe init`.",
-            err=True,
+    try:
+        config = load_config() if config_path().exists() else Config()
+    except (OSError, ValueError, yaml.YAMLError) as exc:
+        if not json_output:
+            raise
+        raise _command_error(
+            "Could not load the config.", json_output, file=str(config_path())
+        ) from exc
+    api_key = get_api_key(config.provider)
+    if not api_key:
+        raise _command_error(
+            f"No API key for {config.provider}. "
+            f"Set {PROVIDER_ENV[config.provider]} or run `argospipe init`.",
+            json_output,
         )
-        raise typer.Exit(1)
 
     try:
         loaded = load_pairs(pairs)
-        config = load_config() if config_path().exists() else Config()
         default_profile = load_profile() if profile_path().exists() else None
         for model_name in models:
             require_model_pricing(model_name, config.pricing)
     except (OSError, ValueError, yaml.YAMLError) as exc:
-        typer.echo(f"Eval failed: {exc}", err=True)
-        raise typer.Exit(1) from exc
+        message = f"Eval failed: {exc}"
+        if json_output:
+            message = message.replace(api_key, "[redacted]")
+        raise _command_error(message, json_output) from exc
 
     if threshold is None:
         threshold = default_profile.preferences.threshold if default_profile else 70
@@ -878,25 +985,35 @@ def eval_command(
     def eval_provider_factory(model_name: str) -> LLMProvider:
         return make_provider(config.model_copy(update={"model": model_name}))
 
-    result = asyncio.run(
-        run_eval(
-            loaded,
-            models,
-            eval_provider_factory,
-            config,
-            default_profile,
-            threshold,
-            config.match_concurrency,
+    try:
+        result = asyncio.run(
+            run_eval(
+                loaded,
+                models,
+                eval_provider_factory,
+                config,
+                default_profile,
+                threshold,
+                config.match_concurrency,
+            )
         )
-    )
+    except (OSError, ValueError, anthropic.AnthropicError, openai.OpenAIError) as exc:
+        if not json_output:
+            raise
+        raise _command_error("Could not complete the evaluation.", json_output) from exc
     if json_output:
-        typer.echo(result.model_dump_json(indent=2))
+        for model_result in result.models:
+            for row in model_result.rows:
+                if row.error:
+                    row.error = row.error.replace(api_key, "[redacted]")
+        jsonout.success([], **result.model_dump(mode="json"))
     else:
         _print_eval(result)
 
 
 @eval_app.command("sample")
 def eval_sample_command(
+    ctx: typer.Context,
     n: Annotated[int, typer.Option("--n", help="Number of pairs to sample.")] = 40,
     out: Annotated[Path, typer.Option("--out", help="Output pairs file.")] = Path(
         "eval/pairs.yaml"
@@ -905,35 +1022,37 @@ def eval_sample_command(
         bool, typer.Option("--force", help="Overwrite an existing pairs file.")
     ] = False,
     seed: Annotated[int | None, typer.Option("--seed", help="Random seed for sampling.")] = None,
+    json_output: Annotated[bool, typer.Option("--json", help="Print the result as JSON.")] = False,
 ) -> None:
     """Sample offers from your local database into an eval pairs file."""
+    json_output = json_output or bool(ctx.parent and ctx.parent.params.get("json_output"))
     db_file = db_path()
     if not db_file.exists():
-        typer.echo(
+        raise _command_error(
             f"Database not found: {db_file}. Run `argospipe run` to populate it.",
-            err=True,
+            json_output,
+            file=str(db_file),
         )
-        raise typer.Exit(1)
 
-    default_profile = load_profile() if profile_path().exists() else None
-    threshold = eval_threshold_from_profile(
-        default_profile.preferences.threshold if default_profile else None
-    )
-
-    conn = connect(db_file)
     try:
-        try:
-            count = sample_pairs_to_file(conn, out, n, threshold, seed, force)
-        except FileExistsError as exc:
-            typer.echo(str(exc), err=True)
-            raise typer.Exit(1) from exc
-        except ValueError as exc:
-            typer.echo(str(exc), err=True)
-            raise typer.Exit(1) from exc
-    finally:
-        conn.close()
+        default_profile = load_profile() if profile_path().exists() else None
+        threshold = eval_threshold_from_profile(
+            default_profile.preferences.threshold if default_profile else None
+        )
+        with closing(connect(db_file)) as conn:
+            try:
+                count = sample_pairs_to_file(conn, out, n, threshold, seed, force)
+            except (FileExistsError, ValueError) as exc:
+                raise _command_error(str(exc), json_output) from exc
+    except (OSError, ValueError, sqlite3.Error, yaml.YAMLError) as exc:
+        if not json_output:
+            raise
+        raise _command_error("Could not sample offers.", json_output) from exc
 
-    typer.echo(f"Wrote {count} pairs to {out}.")
+    if json_output:
+        jsonout.success([], pairs=count, out=str(out))
+    else:
+        typer.echo(f"Wrote {count} pairs to {out}.")
 
 
 def _print_eval(result: EvalResult) -> None:
@@ -961,11 +1080,14 @@ def _print_eval(result: EvalResult) -> None:
 _TIME_RE = re.compile(r"^(\d{1,2}):(\d{2})$")
 
 
-def _parse_time(value: str) -> tuple[int, int]:
+def _parse_time(value: str, json_output: bool) -> tuple[int, int]:
     match = _TIME_RE.match(value)
     if match and int(match[1]) < 24 and int(match[2]) < 60:
         return int(match[1]), int(match[2])
-    typer.echo(f"Invalid time '{value}'. Use HH:MM (24-hour), for example 09:00.", err=True)
+    message = f"Invalid time '{value}'. Use HH:MM (24-hour), for example 09:00."
+    if json_output:
+        raise _command_error(message, json_output, field="at")
+    typer.echo(message, err=True)
     raise typer.Exit(2)
 
 
@@ -973,36 +1095,49 @@ def _parse_time(value: str) -> tuple[int, int]:
 def schedule(
     at: Annotated[str, typer.Option("--at", help="Daily run time, HH:MM.")] = "09:00",
     remove: Annotated[bool, typer.Option("--remove", help="Remove the schedule.")] = False,
+    json_output: Annotated[bool, typer.Option("--json", help="Print the result as JSON.")] = False,
 ) -> None:
     """Run argospipe every day (launchd on macOS, cron on Linux)."""
-    hour, minute = _parse_time(at)
-    executable = scheduler.resolve_executable()
-    log_dir = data_dir()
-    log_file = log_dir / scheduler.LOG_NAME
-
+    hour, minute = _parse_time(at, json_output)
+    platform = scheduler.current_platform()
+    action = "remove" if remove else "install"
     try:
-        if scheduler.current_platform() == "darwin":
+        executable = scheduler.resolve_executable()
+        log_dir = data_dir()
+        log_file = log_dir / scheduler.LOG_NAME
+        if platform == "darwin":
             if remove:
                 removed = scheduler.remove_macos()
-                typer.echo("Removed the launchd agent." if removed else "No schedule installed.")
-                return
-            plist = scheduler.install_macos(executable, hour, minute, log_dir)
-            typer.echo(f"Installed launchd agent {scheduler.LABEL} at {plist}.")
-        elif scheduler.current_platform().startswith("linux"):
+                detail = "Removed the launchd agent." if removed else "No schedule installed."
+            else:
+                plist = scheduler.install_macos(executable, hour, minute, log_dir)
+                detail = f"Installed launchd agent {scheduler.LABEL} at {plist}."
+        elif platform.startswith("linux"):
             if remove:
                 removed = scheduler.remove_linux()
-                typer.echo("Removed the crontab line." if removed else "No schedule installed.")
-                return
-            line = scheduler.install_linux(executable, hour, minute, log_dir)
-            typer.echo(f"Installed crontab line:\n{line}")
+                detail = "Removed the crontab line." if removed else "No schedule installed."
+            else:
+                line = scheduler.install_linux(executable, hour, minute, log_dir)
+                detail = f"Installed crontab line:\n{line}"
+        elif remove:
+            detail = "Nothing was installed on Windows. Delete the task in Task Scheduler."
         else:
-            if remove:
-                typer.echo("Nothing was installed on Windows. Delete the task in Task Scheduler.")
-                return
-            typer.echo(scheduler.windows_instructions(executable, hour, minute))
-            return
+            action = "instructions"
+            detail = scheduler.windows_instructions(executable, hour, minute)
     except (OSError, RuntimeError) as exc:
-        typer.echo(f"Schedule failed: {exc}", err=True)
-        raise typer.Exit(1) from exc
+        raise _command_error(f"Schedule failed: {exc}", json_output) from exc
 
-    typer.echo(f"Runs daily at {hour:02d}:{minute:02d}. Logs: {log_file}")
+    time = f"{hour:02d}:{minute:02d}"
+    if json_output:
+        jsonout.success(
+            [],
+            action=action,
+            platform=platform,
+            at=None if remove else time,
+            detail=detail,
+            log_file=str(log_file) if action == "install" else None,
+        )
+    else:
+        typer.echo(detail)
+        if action == "install":
+            typer.echo(f"Runs daily at {time}. Logs: {log_file}")
