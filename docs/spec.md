@@ -93,11 +93,14 @@ Para que los agentes no improvisen:
 ~/.local/share/argospipe/     (o equivalente en macOS/Windows)
   argospipe.db                SQLite: ofertas, corridas, matches, cache
   profile.yaml                Perfil + preferencias (editable a mano)
-  config.yaml                 Modelo, límites, fuentes propias
+  config.yaml                 Modelo, límites, fuentes propias y sarto_home opcional
   reports/2026-10-02.html     Un reporte por corrida
 ```
 
 `profile.yaml` es la fuente de verdad del perfil. `profile_version` = hash de su contenido: si lo editás, cambia la versión y el cache viejo deja de aplicar.
+
+`sarto_home` indica el directorio de sarto. Usá una ruta absoluta o con `~/`.
+argospipe lee `gallery/manifest.json` desde ese directorio y aplica sus variantes de rol en memoria.
 
 ## Estructura del repo
 
