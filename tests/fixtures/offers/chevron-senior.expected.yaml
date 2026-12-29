@@ -1,0 +1,5 @@
+seniority: senior
+modality: null  # DUDOSO: no la dice; oficina en Puerto Madero sugiere onsite o hybrid
+country: AR
+stack: [Azure, 'C#', .NET, React, TypeScript, SQL, Terraform, GitHub]  # DUDOSO: Terraform es una de tres opciones (Bicep, ARM, Terraform)
+lang: en

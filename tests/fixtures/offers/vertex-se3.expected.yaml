@@ -1,0 +1,5 @@
+seniority: null  # DUDOSO: 'Software Engineer III' con 7+ años: podría ser senior
+modality: remote  # DUDOSO: el texto dice 'Remote — Argentina, Brazil | Hybrid — Montevideo'
+country: UY  # DUDOSO: depende de la modalidad: UY (híbrido) o AR/BR (remoto)
+stack: [Node.js, TypeScript, Kubernetes, AWS, NestJS, Express, Docker, Python, REST]  # DUDOSO: Nest y Express son alternativas a Fastify (no está en el diccionario)
+lang: en

@@ -1,0 +1,5 @@
+seniority: lead
+modality: remote
+country: null  # DUDOSO: Geo dice Spain, el texto dice 'cualquier punto del mundo libre' con oficinas en Kyiv y Varsovia
+stack: [Kubernetes, Terraform]
+lang: uk  # DUDOSO: ucraniano; extract() solo conoce es/en/pt/fr, quizás el esperado deba ser null

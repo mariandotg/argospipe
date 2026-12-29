@@ -1,0 +1,5 @@
+seniority: senior
+modality: null  # DUDOSO: no la dice; Kraken suele ser remoto
+country: AR  # DUDOSO: solo Geo
+stack: [Rust, Kafka, React, TypeScript]  # DUDOSO: React/TypeScript es nice-to-have
+lang: en

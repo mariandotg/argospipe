@@ -1,0 +1,5 @@
+seniority: principal  # DUDOSO: el título dice Staff, el texto dice 'Senior (L4)'
+modality: remote  # DUDOSO: solo 'remote-first culture' en beneficios
+country: BR  # DUDOSO: solo Geo
+stack: [AWS, .NET, 'C#']  # DUDOSO: AWS y .NET/C# son 'strong plus'
+lang: en
