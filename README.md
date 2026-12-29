@@ -177,6 +177,14 @@ cv_files:
   arch: ~/Documents/CVs/cv-arch-es.pdf
 ```
 
+To use PDFs from sarto's role gallery, set `sarto_home` to the directory that contains `gallery/manifest.json`.
+Use an absolute path or a path starting with `~/`.
+
+```yaml
+# config.yaml
+sarto_home: ~/Documents/resume-workshop
+```
+
 Fills use `fill_model` (default: your matching `model`). A cheap model is enough:
 
 ```yaml
