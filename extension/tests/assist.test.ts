@@ -177,6 +177,7 @@ describe("mountBox", () => {
       attachCv: vi.fn(),
       revealCv: vi.fn(async () => undefined),
       markApplied: vi.fn(async () => undefined),
+      endSession: vi.fn(),
       now: () => now.t,
     };
   }
@@ -234,5 +235,19 @@ describe("mountBox", () => {
     expect(d.attachCv).toHaveBeenCalledOnce();
     expect(d.revealCv).toHaveBeenCalledWith(job);
     expect(root.querySelector(".cv-status")!.textContent).toContain("Adjuntado: cv-java-en.pdf");
+  });
+
+  it("resumes the timer of a session after a redirect and ends it on close", () => {
+    const now = { t: 10 * 60000 };
+    const d = deps(now);
+    const box = mountBox(document, job, d, 4 * 60000);
+
+    box.tick();
+    expect(box.host.shadowRoot!.querySelector(".timer")!.textContent).toBe("06:00");
+    expect(box.minutes()).toBe(6);
+
+    (box.host.shadowRoot!.querySelector(".row button") as HTMLButtonElement).click();
+    expect(d.endSession).toHaveBeenCalledOnce();
+    expect(box.host.isConnected).toBe(false);
   });
 });
