@@ -6,21 +6,21 @@ set -u
 max_blocks=${VERIFY_STOP_MAX_BLOCKS:-8}
 root=${CLAUDE_PROJECT_DIR:-$(cd "$(dirname "${BASH_SOURCE[0]}")/../.." && pwd)}
 
-# Untracked files under docs/ do not count: no check reads them.
+session=$(sed -n 's/.*"session_id"[[:space:]]*:[[:space:]]*"\([A-Za-z0-9_-]*\)".*/\1/p' | head -n 1)
+counter="${TMPDIR:-/tmp}/argospipe-stop-verify-${session:-unknown}"
+
 nothing_to_verify() {
   local tracked untracked ahead
   tracked=$(git -C "$root" status --porcelain --untracked-files=no) || return 1
-  untracked=$(git -C "$root" ls-files --others --exclude-standard -- . ':(exclude)docs') || return 1
-  ahead=$(git -C "$root" rev-list --count origin/main..HEAD 2>/dev/null) || return 1
+  untracked=$(git -C "$root" ls-files --others --exclude-standard) || return 1
+  ahead=$(git -C "$root" rev-list --count refs/remotes/origin/main..HEAD 2>/dev/null) || return 1
   [ -z "$tracked" ] && [ -z "$untracked" ] && [ "$ahead" = 0 ]
 }
 
 if nothing_to_verify; then
+  rm -f "$counter"
   exit 0
 fi
-
-session=$(sed -n 's/.*"session_id"[[:space:]]*:[[:space:]]*"\([A-Za-z0-9_-]*\)".*/\1/p' | head -n 1)
-counter="${TMPDIR:-/tmp}/argospipe-stop-verify-${session:-unknown}"
 
 if out=$("$root/bin/verify" 2>&1); then
   rm -f "$counter"
