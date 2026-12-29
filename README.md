@@ -68,6 +68,10 @@ Each entry has `id`, `job`, `result`, `kit`, `cv`, and `status`. Missing results
 
 Exit code `0` means success, `1` means validation or execution failed, and `2` means a usage error. Failures include `ok: false` and an `errors` array. Each error has a `message` and, where applicable, `field` or `file`. Unknown or ambiguous IDs use `field: "job_id"`. The CLI uses this error format for usage errors when the arguments include `--json`.
 
+## Use it from an agent
+
+Give your agent [`skills/argospipe/SKILL.md`](skills/argospipe/SKILL.md) to run the pipeline, review offers, and propose status changes.
+
 ## Sources
 
 | Source | Modality | Language | Notes |
