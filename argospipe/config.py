@@ -6,7 +6,7 @@ from typing import Annotated, Any, Literal
 
 import yaml
 from platformdirs import user_data_dir
-from pydantic import BaseModel, Field, model_validator
+from pydantic import BaseModel, ConfigDict, Field, model_validator
 
 APP_NAME = "argospipe"
 HOME_ENV = "ARGOSPIPE_HOME"
@@ -163,7 +163,20 @@ class ModelPrice(BaseModel):
     output_per_mtok: float
 
 
+class NotifyConfig(BaseModel):
+    """Mail alerts over SMTP. The password is never here: see `argospipe.notify`."""
+
+    host: str
+    port: int = Field(default=587, ge=1, le=65535)
+    user: str
+    to: str
+    min_score: int | None = Field(default=None, ge=0, le=100)
+
+
 class Config(BaseModel):
+    # A password written here by mistake must not show up in a validation error.
+    model_config = ConfigDict(hide_input_in_errors=True)
+
     provider: Literal["anthropic", "openai"] = "openai"
     model: str = "gpt-6-luna"
     max_matches_per_run: int = 15
@@ -181,6 +194,7 @@ class Config(BaseModel):
         "claude-haiku-4-5": ModelPrice(input_per_mtok=1.0, output_per_mtok=5.0),
     }
     sources: list[SourceConfig] = []
+    notify: NotifyConfig | None = None
 
     @model_validator(mode="before")
     @classmethod
