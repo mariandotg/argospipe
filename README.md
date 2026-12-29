@@ -25,21 +25,38 @@ argospipe run     # fetch, filter, match new offers, open the HTML report
 
 - **`init`** — Interactive setup: CV, profile, preferences, API key, and sources. Flag: `--force` (overwrite existing files).
 - **`run`** — Read your sources, match new offers, and open the report. Flags: `--dry-run` (skip the LLM), `--json` (print JSON; the report file is still written), `--max-matches <int>` (cap LLM matches), `--no-open` (do not open the report), `--all` (also show applied and discarded offers), `--notion-writeback`.
-- **`report`** — Open the inbox: every open offer that still meets your threshold and `max_age_days`, from all past runs. It reads only the local database (no sources, no LLM). Flags: `--all`, `--no-open`. The report of `run` shows the same inbox and marks the matches of that run as `nuevo`.
+- **`report`** — Open the inbox: every open offer that still meets your threshold and `max_age_days`, from all past runs. It reads only the local database (no sources, no LLM). Flags: `--all`, `--no-open`, `--json`. The report of `run` shows the same inbox and marks the matches of that run as `nuevo`.
 - **`inbox`** — List the same inbox as a table. Use `--all` to include applied and discarded offers, `--limit <int>` to cap the results, and `--json` for structured output.
 - **`job <id>`** — Show a stored offer and its full description, including offers outside the inbox. Accepts a unique ID prefix and `--json`.
-- **`mark <job-id> <applied|interview|discarded>`** — Record what you did with an offer. Use the id shown in the report (a prefix is enough). Flag: `--note <str>`.
-- **`stats`** — Show run count, matching cost, kit cost, fill cost, applied and interview counts, and the median minutes per application.
+- **`mark <job-id> <applied|interview|discarded>`** — Record what you did with an offer. Use the id shown in the report (a prefix is enough). Flags: `--note <str>`, `--json`.
+- **`stats`** — Show run count, matching cost, kit cost, fill cost, applied and interview counts, and the median minutes per application. Accepts `--json`.
 - **`serve`** — Run the local API for the browser extension on `127.0.0.1` only. It prints the token to pair the extension. Flags: `--port <int>` (default `8765`), `--rotate-token`.
-- **`profile import <cv>`** — Extract your profile from a CV (PDF or text) into `profile.yaml`. Flags: `--force`, `--model <str>` (model; provider from config).
-- **`sources add <url>`** — Add a Greenhouse, Lever, Ashby, BambooHR, or Recruitee job board from its careers URL. Flag: `--name <str>` (company name).
-- **`sources list`** — List configured sources.
-- **`eval --model <str>`** — Compare models against your own scores: agreement and cost. Repeat `--model` to compare several. Flags: `--pairs <path>` (default `eval/pairs.yaml`; start from `eval/pairs.example.yaml`), `--threshold <int>`, `--json`. Use **`eval sample`** to build `eval/pairs.yaml` from your local database (`--n`, `--out`, `--force`, `--seed`).
-- **`schedule`** — Run argospipe every day (launchd on macOS, cron on Linux). Flags: `--at <HH:MM>` (default `09:00`), `--remove`.
+- **`profile import <cv>`** — Extract your profile from a CV (PDF or text) into `profile.yaml`. Flags: `--force`, `--model <str>` (model; provider from config), `--json`.
+- **`sources add <url>`** — Add a Greenhouse, Lever, Ashby, BambooHR, or Recruitee job board from its careers URL. Flags: `--name <str>` (company name), `--json`.
+- **`sources list`** — List configured sources. Accepts `--json`.
+- **`eval --model <str>`** — Compare models against your own scores: agreement and cost. Repeat `--model` to compare several. Flags: `--pairs <path>` (default `eval/pairs.yaml`; start from `eval/pairs.example.yaml`), `--threshold <int>`, `--json`. Use **`eval sample`** to build `eval/pairs.yaml` from your local database (`--n`, `--out`, `--force`, `--seed`, `--json`).
+- **`schedule`** — Run argospipe every day (launchd on macOS, cron on Linux). Flags: `--at <HH:MM>` (default `09:00`), `--remove`, `--json`.
 
 ## JSON contract
 
-`inbox --json` and `job <id> --json` write one JSON object on one line to stdout. Successful responses include `ok: true` and a `warnings` array. The inbox includes `threshold`, `count` after the limit, and `jobs`.
+Commands with `--json` write one JSON object to stdout. Successful responses put `ok: true`, a `warnings` array, and the command fields at the top level.
+
+| Command | JSON fields |
+| --- | --- |
+| `run` | Run result fields and `report_path`. Failed sources appear in `sources` with `ok: false`. |
+| `report` | `report_path` and the inbox `count`. |
+| `mark` | Full job `id`, `status`, and `note`. |
+| `stats` | `runs`, `matching_cost_usd`, `kit_cost_usd`, `fill_cost_usd`, `applied`, `interviews`, `discarded`, `minutes_per_application_median`, and `applications_timed`. The median is `null` when there are no timed applications. |
+| `sources list` | `sources` from the config. |
+| `sources add` | The added `source`. |
+| `eval` | Eval result fields. |
+| `eval sample` | Pair count in `pairs` and output path in `out`. |
+| `schedule` | `action` (`install`, `remove`, or `instructions`), `platform`, `at`, `detail`, and `log_file`. The time is `null` on removal. The log path is available after installation. |
+| `profile import` | `profile_path`, extracted candidate `profile`, and `usage` with token counts and `cost_usd`. Cost is `null` when the model has no configured price. |
+
+`run --json` and `report --json` write the report without opening the browser. Combining `run --json` with `--notion-writeback` is a usage error.
+
+`inbox --json` includes `threshold`, `count` after the limit, and `jobs`.
 
 ```json
 {"ok":true,"warnings":[],"threshold":70,"count":0,"jobs":[]}
