@@ -203,6 +203,13 @@ La tabla `matches` es también el **cache**: si existe una fila con la misma cla
 
 Flags útiles: `--dry-run` (sin LLM), `--json` (salida en JSON para que la usen otros agentes), `--max-matches`, `--no-open`, `--notion-writeback`.
 
+## Consultas locales de ofertas
+
+- `argospipe inbox [--all] [--limit N] [--json]` lista las ofertas con los mismos filtros que la bandeja del reporte.
+- `argospipe job <id> [--json]` consulta una oferta por ID o prefijo único, incluso si está cerrada o todavía no tuvo match.
+
+Los dos comandos consultan la base local. El [contrato JSON](../README.md#json-contract) describe su salida para agentes.
+
 ## LLM
 
 **Extracción de perfil (`profile_v2`)**: entrada = texto del CV; salida `ProfileExtraction`:

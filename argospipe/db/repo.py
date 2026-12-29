@@ -484,6 +484,14 @@ def set_job_status(
     )
 
 
+def get_job_status(conn: sqlite3.Connection, fingerprint: str) -> dict[str, object] | None:
+    row = conn.execute(
+        "SELECT status, note, updated_at, minutes FROM job_status WHERE fingerprint = ?",
+        (fingerprint,),
+    ).fetchone()
+    return dict(row) if row is not None else None
+
+
 def applied_minutes(conn: sqlite3.Connection) -> list[float]:
     rows = conn.execute(
         "SELECT minutes FROM job_status WHERE minutes IS NOT NULL AND status != 'discarded'"

@@ -1,3 +1,4 @@
-from argospipe.cli import app
+from argospipe.cli import entrypoint
 
-app()
+if __name__ == "__main__":
+    raise SystemExit(entrypoint())
