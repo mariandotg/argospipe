@@ -18,7 +18,7 @@ HOME_PATH = re.compile(r"(?<![\w./~-])/(?:Users|home)/")
 @pytest.fixture
 def skill_files() -> list[Path]:
     folders = sorted(path for path in SKILLS.glob("*") if path.is_dir())
-    assert folders, "Expected at least one skill folder"
+    assert {"argospipe", "job-search"} <= {folder.name for folder in folders}
     return [folder / "SKILL.md" for folder in folders]
 
 
