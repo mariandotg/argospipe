@@ -1,0 +1,47 @@
+#!/usr/bin/env bash
+# Runs the CI check chain on this checkout. Exit 0 = green, 1 = red.
+set -u
+
+cd "$(dirname "${BASH_SOURCE[0]}")/.." || exit 1
+
+tail_lines=${VERIFY_TAIL:-40}
+logs=$(mktemp -d)
+trap 'rm -rf "$logs"' EXIT
+
+names=(sync ruff format mypy pytest)
+cmds=(
+  "uv sync --locked"
+  "uv run ruff check"
+  "uv run ruff format --check"
+  "uv run mypy"
+  "uv run pytest -q"
+)
+
+echo "verify: $(basename "$PWD") @ $(git rev-parse --abbrev-ref HEAD 2>/dev/null) $(git rev-parse --short HEAD 2>/dev/null)"
+
+failed=()
+for i in "${!names[@]}"; do
+  name=${names[$i]}
+  start=$SECONDS
+  # shellcheck disable=SC2086
+  ${cmds[$i]} >"$logs/$name" 2>&1
+  rc=$?
+  if [ "$rc" -eq 0 ]; then
+    printf 'ok    %-7s %3ss  %s\n' "$name" "$((SECONDS - start))" "${cmds[$i]}"
+  else
+    printf 'FAIL  %-7s %3ss  %s (rc=%s)\n' "$name" "$((SECONDS - start))" "${cmds[$i]}" "$rc"
+    failed+=("$name")
+  fi
+done
+
+if [ "${#failed[@]}" -eq 0 ]; then
+  echo "verify: GREEN (${#names[@]} checks)"
+  exit 0
+fi
+
+for name in "${failed[@]}"; do
+  echo "--- $name: last $tail_lines lines ---"
+  tail -n "$tail_lines" "$logs/$name"
+done
+echo "verify: RED (${#failed[@]} of ${#names[@]} failed: ${failed[*]})"
+exit 1

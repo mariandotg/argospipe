@@ -1,0 +1,27 @@
+#!/usr/bin/env bash
+# Stop hook: blocks the end of the turn while bin/verify is red.
+# Claude Code resets its own 8-block cap on every tool call, so this hook keeps its own count.
+set -u
+
+max_blocks=${VERIFY_STOP_MAX_BLOCKS:-8}
+root=${CLAUDE_PROJECT_DIR:-$(cd "$(dirname "${BASH_SOURCE[0]}")/../.." && pwd)}
+
+session=$(sed -n 's/.*"session_id"[[:space:]]*:[[:space:]]*"\([A-Za-z0-9_-]*\)".*/\1/p' | head -n 1)
+counter="${TMPDIR:-/tmp}/argospipe-stop-verify-${session:-unknown}"
+
+if out=$("$root/bin/verify" 2>&1); then
+  rm -f "$counter"
+  exit 0
+fi
+
+blocks=$(($(cat "$counter" 2>/dev/null || echo 0) + 1))
+echo "$blocks" >"$counter"
+
+echo "$out" >&2
+if [ "$blocks" -gt "$max_blocks" ]; then
+  rm -f "$counter"
+  echo "stop-verify: bin/verify is still red after $max_blocks blocks. The turn ends RED." >&2
+  exit 1
+fi
+echo "stop-verify: block $blocks of $max_blocks. bin/verify is red. Fix the failures above, then finish. Do not edit bin/verify or the hook." >&2
+exit 2
