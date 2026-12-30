@@ -1,7 +1,15 @@
 import asyncio
+import csv
+import json
+from datetime import date
 from pathlib import Path
 
-from argospipe.config import FileSourceConfig
+import pytest
+
+from argospipe.config import FileSourceConfig, Preferences
+from argospipe.core.prefilter import prefilter
+from argospipe.pipeline import _record
+from argospipe.sources.base import RawJob
 from argospipe.sources.file_import import FileSource
 
 FIXTURES = Path(__file__).parent / "fixtures" / "file_import"
@@ -119,3 +127,84 @@ def test_blank_signal_columns_are_none_not_a_rejected_row() -> None:
     assert jobs[0].applications_count is None
     assert (jobs[0].salary_min, jobs[0].salary_max) == (None, None)
     assert (jobs[0].salary_currency, jobs[0].salary_period) == (None, None)
+
+
+def _load(tmp_path: Path, extension: str, *dates: str | None) -> tuple[list[RawJob], list[str]]:
+    rows: list[dict[str, str]] = []
+    for number, posted_at in enumerate(dates, start=1):
+        row = {
+            "title": f"Role {number}",
+            "company": "Acme",
+            "url": f"https://jobs.example/{number}",
+        }
+        if posted_at is not None:
+            row["posted_at"] = posted_at
+        rows.append(row)
+    path = tmp_path / f"dated.{extension}"
+    if extension == "json":
+        path.write_text(json.dumps(rows), encoding="utf-8")
+    else:
+        with path.open("w", encoding="utf-8", newline="") as csv_file:
+            writer = csv.DictWriter(csv_file, ["title", "company", "url", "posted_at"])
+            writer.writeheader()
+            writer.writerows(rows)
+    source = FileSource(FileSourceConfig(path=path))
+    return asyncio.run(source.fetch()), source.errors
+
+
+@pytest.mark.parametrize("extension", ["csv", "json"])
+@pytest.mark.parametrize("posted_at", ["01/12/2026", "01-12-2026"])
+def test_day_first_date_is_filtered_by_age(tmp_path: Path, extension: str, posted_at: str) -> None:
+    jobs, errors = _load(tmp_path, extension, posted_at)
+
+    kept, discards = prefilter(
+        [_record(jobs[0], "2026-12-30T00:00:00+00:00")],
+        Preferences(max_age_days=7),
+        today=date(2026, 12, 30),
+    )
+
+    assert errors == []
+    assert kept == []
+    assert discards[0].reasons == ["Posted 29 days ago, older than 7"]
+
+
+@pytest.mark.parametrize("extension", ["csv", "json"])
+@pytest.mark.parametrize(
+    ("posted_at", "expected"),
+    [
+        ("03/04/2026", "2026-04-03"),
+        ("2026-12-01", "2026-12-01"),
+        ("2026-12-01T10:00:00Z", "2026-12-01T10:00:00Z"),
+    ],
+)
+def test_posted_at_is_stored_as_iso(
+    tmp_path: Path, extension: str, posted_at: str, expected: str
+) -> None:
+    jobs, errors = _load(tmp_path, extension, posted_at)
+
+    assert jobs[0].posted_at == expected
+    assert errors == []
+
+
+@pytest.mark.parametrize("extension", ["csv", "json"])
+@pytest.mark.parametrize("posted_at", ["hace 3 días", "31/02/2026"])
+def test_unreadable_date_keeps_the_job_and_warns(
+    tmp_path: Path, extension: str, posted_at: str
+) -> None:
+    jobs, errors = _load(tmp_path, extension, "2026-12-01", posted_at)
+
+    assert [job.posted_at for job in jobs] == ["2026-12-01", None]
+    assert len(errors) == 1
+    assert "row 2" in errors[0]
+    assert posted_at in errors[0]
+
+
+@pytest.mark.parametrize("extension", ["csv", "json"])
+@pytest.mark.parametrize("posted_at", [None, "", "  "])
+def test_missing_posted_at_does_not_warn(
+    tmp_path: Path, extension: str, posted_at: str | None
+) -> None:
+    jobs, errors = _load(tmp_path, extension, posted_at)
+
+    assert jobs[0].posted_at is None
+    assert errors == []

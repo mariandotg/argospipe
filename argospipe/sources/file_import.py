@@ -1,5 +1,7 @@
 import csv
 import json
+import re
+from datetime import date
 
 from pydantic import ValidationError
 
@@ -15,6 +17,22 @@ _SIGNAL_FIELDS = (
     "salary_currency",
     "salary_period",
 )
+_DAY_FIRST_DATE = re.compile(r"(\d{1,2})([/-])(\d{1,2})\2(\d{4})", re.ASCII)
+
+
+def _iso_date(value: object) -> str | None:
+    """Return `value` as an ISO date or datetime, or None if it is unreadable."""
+    if not isinstance(value, str):
+        return None
+    text = value.strip()
+    try:
+        if match := _DAY_FIRST_DATE.fullmatch(text):
+            day, _, month, year = match.groups()
+            return date(int(year), int(month), int(day)).isoformat()
+        date.fromisoformat(text[:10])
+    except ValueError:
+        return None
+    return value
 
 
 class FileSource:
@@ -90,6 +108,16 @@ class FileSource:
             values["source"] = "file"
         if not values.get("external_id"):
             values["external_id"] = values["url"]
+
+        posted_at = values.get("posted_at")
+        if posted_at is not None:
+            values["posted_at"] = _iso_date(posted_at)
+            blank = isinstance(posted_at, str) and not posted_at.strip()
+            if values["posted_at"] is None and not blank:
+                self.errors.append(
+                    f"row {row_number}: unreadable posted_at {posted_at!r}, "
+                    "expected YYYY-MM-DD or DD/MM/YYYY; date ignored"
+                )
 
         try:
             return RawJob.model_validate(values)
