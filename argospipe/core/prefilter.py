@@ -7,6 +7,8 @@ from argospipe.core.models import Discard, JobRecord
 from argospipe.core.normalize import normalize_company, normalize_location, normalize_stack
 
 SENIORITY_ORDER = ("intern", "junior", "semi-senior", "senior", "lead", "principal")
+# Words that can go with "remote" in a location without naming a place.
+REMOTE_FILLER = frozenset({"fully", "100", "job", "worldwide", "anywhere", "global"})
 # English names by ISO 3166-1 alpha-2 code; "|" separates alternatives.
 COUNTRY_NAMES: dict[str, str] = dict(
     entry.split(" ", 1)
@@ -320,9 +322,12 @@ def prefilter(
             reasons.append(f"Modality {job.modality} is not in preferred modalities")
 
         location = normalize_location(job.location)
+        words = set((location or "").split())
+        remote_anywhere = "remote" in words and words <= REMOTE_FILLER | {"remote"}
         if (
             countries
             and location
+            and not remote_anywhere
             and not any(f" {country} " in f" {location} " for country in countries)
             # Uppercase only: "de" in "Rio de Janeiro" is not Germany.
             and not any(re.search(rf"\b{code}\b", job.location or "") for code in codes)

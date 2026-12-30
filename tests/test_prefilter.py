@@ -200,3 +200,26 @@ def test_country_code_treats_a_remote_location_like_the_country_name() -> None:
     assert prefilter([offer], Preferences(countries=["AR"])) == prefilter(
         [offer], Preferences(countries=["Argentina"])
     )
+
+
+@pytest.mark.parametrize("country", ["AR", "Argentina"])
+@pytest.mark.parametrize(
+    "location", ["Remote", "Fully Remote", "100% Remote", "Remote job", "Remote (Worldwide)"]
+)
+def test_remote_location_without_a_country_passes_country_rule(country: str, location: str) -> None:
+    offer = job(location=location)
+    assert prefilter([offer], Preferences(countries=[country])) == ([offer], [])
+
+
+@pytest.mark.parametrize("country", ["AR", "Argentina"])
+@pytest.mark.parametrize(
+    "location",
+    ["Remote, Germany", "Remote - Germany", "Remote; Germany", "Remote, USA", "Worldwide"],
+)
+def test_location_beyond_bare_remote_still_needs_a_preferred_country(
+    country: str, location: str
+) -> None:
+    kept, discards = prefilter([job(location=location)], Preferences(countries=[country]))
+
+    assert kept == []
+    assert discards[0].reasons == [f"Location {location} is outside preferred countries"]
