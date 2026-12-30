@@ -253,7 +253,12 @@ def test_broken_manifest_keeps_kits_and_cvs(
             sarto_home=manifest_path.parent.parent,
         )
     )
-    save_profile(PROFILE.model_copy(update={"cv_variants": {}, "cv_files": {}}))
+    # A manual variant: without any, `run` skips kits and the last check proves nothing.
+    save_profile(
+        PROFILE.model_copy(
+            update={"cv_variants": {"manual": ["Java"]}, "cv_files": {"manual": Path("m.pdf")}}
+        )
+    )
     provider = FakeProvider()
     monkeypatch.setattr(pipeline, "make_provider", lambda config: provider)
     runner = CliRunner()
