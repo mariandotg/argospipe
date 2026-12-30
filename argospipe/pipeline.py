@@ -137,7 +137,11 @@ async def _fetch(source: Source, timeout_s: float) -> tuple[SourceStatus, list[R
         return SourceStatus(name=source.name, ok=False, error=error, fetched=0), []
     row_errors: list[str] = getattr(source, "errors", [])
     status = SourceStatus(
-        name=source.name, ok=True, error="; ".join(row_errors) or None, fetched=len(jobs)
+        name=source.name,
+        ok=True,
+        error="; ".join(row_errors) or None,
+        fetched=len(jobs),
+        discarded_rows=getattr(source, "discarded_rows", None),
     )
     return status, jobs
 

@@ -49,6 +49,8 @@ Operate the owner's local job-offer pipeline and report what it finds.
 - Read one JSON object from stdout. On success, check `warnings` and the command fields.
 - On failure, read `{ok: false, errors: [{message, field?, file?}]}`. Report the error to the owner.
 - A run can succeed when a source fails. Check `sources` for entries with `ok: false` and read their `error`.
+- A `file` source also reports `discarded_rows`, the number of rows it could not import. It is `null`
+  for other sources. Read the row and field in `error`, even when `ok` is true.
 - An offer can have `null` for `result`, `kit`, `cv`, or `status`. Each job source link has `{source, external_id}`.
 - `job.status` is the posting state (`open` or `closed`). The top-level `status` is the owner's mark.
   When present, it has `{status, note, updated_at, minutes}`. `note` and `minutes` can be `null`.

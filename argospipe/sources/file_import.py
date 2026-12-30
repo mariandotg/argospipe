@@ -42,6 +42,7 @@ class FileSource:
     def __init__(self, config: FileSourceConfig) -> None:
         self.config = config
         self.errors: list[str] = []
+        self.discarded_rows = 0
 
     async def fetch(self) -> list[RawJob]:
         self.errors.clear()
@@ -62,12 +63,16 @@ class FileSource:
             job = self._parse_record(record, row_number)
             if job is not None:
                 jobs.append(job)
+        self.discarded_rows = len(records) - len(jobs)
         return jobs
 
     def _read_csv(self) -> list[object]:
         records: list[object] = []
         with self.config.path.open(encoding="utf-8-sig", newline="") as csv_file:
-            for row in csv.DictReader(csv_file):
+            header = csv_file.readline()
+            csv_file.seek(0)
+            delimiter = ";" if header.count(";") > header.count(",") else ","
+            for row in csv.DictReader(csv_file, delimiter=delimiter):
                 record: dict[str, object] = {}
                 for key, value in row.items():
                     if key is not None:
@@ -106,6 +111,9 @@ class FileSource:
                 values[field] = None
         if not values.get("source"):
             values["source"] = "file"
+        external_id = values.get("external_id")
+        if type(external_id) in (int, float):
+            values["external_id"] = str(external_id)
         if not values.get("external_id"):
             values["external_id"] = values["url"]
 
@@ -122,5 +130,8 @@ class FileSource:
         try:
             return RawJob.model_validate(values)
         except ValidationError as error:
-            self.errors.append(f"row {row_number}: invalid job: {error}")
+            invalid = ", ".join(
+                f"{detail['loc'][0]} {detail['input']!r}" for detail in error.errors()
+            )
+            self.errors.append(f"row {row_number}: invalid {invalid}")
             return None
