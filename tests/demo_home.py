@@ -16,10 +16,10 @@ from argospipe.config import (
 )
 from argospipe.core.fingerprint import fingerprint, text_hash
 from argospipe.core.models import JobRecord
+from argospipe.core.schemas import ApplicationKit, FitReason, MatchResult
 from argospipe.db import connect, migrate
 from argospipe.db.repo import add_job_source, save_kit, save_match, upsert_job
 from argospipe.llm.common import KIT_PROMPT_VERSION, PROMPT_VERSION
-from argospipe.llm.schemas import ApplicationKit, FitReason, MatchResult
 from argospipe.sarto import Manifest, ManifestCV, ManifestEntry, resolve_cvs
 
 OFFERS = (

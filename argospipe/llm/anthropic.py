@@ -6,6 +6,7 @@ from pydantic import BaseModel, ValidationError
 
 from argospipe.config import CandidateProfile, Preferences
 from argospipe.core.models import JobRecord
+from argospipe.core.schemas import ApplicationKit, MatchResult
 from argospipe.credentials import get_api_key
 from argospipe.llm.common import (
     FILL_PROMPT_VERSION,
@@ -20,12 +21,7 @@ from argospipe.llm.common import (
     load_prompt,
 )
 from argospipe.llm.provider import Usage
-from argospipe.llm.schemas import (
-    ApplicationKit,
-    FillAnswers,
-    MatchResult,
-    ProfileExtraction,
-)
+from argospipe.llm.schemas import FillAnswers, ProfileExtraction
 
 _Output = TypeVar("_Output", bound=BaseModel)
 

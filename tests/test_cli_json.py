@@ -33,12 +33,12 @@ from argospipe.config import (
     save_profile,
 )
 from argospipe.core.models import JobRecord, RunResult
+from argospipe.core.schemas import ApplicationKit, MatchResult
 from argospipe.db import connect, migrate
 from argospipe.db.repo import add_job_source, save_kit, save_match, set_job_status, upsert_job
 from argospipe.eval import EvalResult
 from argospipe.llm.common import KIT_PROMPT_VERSION, PROMPT_VERSION
 from argospipe.llm.provider import Usage
-from argospipe.llm.schemas import ApplicationKit, MatchResult
 from tests.test_eval import FakeProvider as EvalProvider
 from tests.test_eval import write_pairs
 from tests.test_profile_import import FakeProvider as ProfileProvider

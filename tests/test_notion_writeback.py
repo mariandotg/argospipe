@@ -14,7 +14,7 @@ from argospipe.core.models import (
     RunResult,
     Unscored,
 )
-from argospipe.llm.schemas import MatchResult
+from argospipe.core.schemas import MatchResult
 from argospipe.output.notion import NotionWritebackError, writeback
 
 SCHEMA = {

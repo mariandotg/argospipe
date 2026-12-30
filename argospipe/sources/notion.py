@@ -6,10 +6,8 @@ import httpx
 
 from argospipe.config import NotionSourceConfig
 from argospipe.credentials import get_notion_token
+from argospipe.httputil import NOTION_VERSION, retry_delay
 from argospipe.sources.base import RawJob
-from argospipe.sources.http import _retry_delay
-
-_NOTION_VERSION = "2022-06-28"
 
 
 def _text(properties: dict[str, Any], name: str, kind: str) -> str:
@@ -58,7 +56,7 @@ class NotionSource:
         url = f"https://api.notion.com/v1/databases/{self.config.database_id}/query"
         headers = {
             "Authorization": f"Bearer {self._token}",
-            "Notion-Version": _NOTION_VERSION,
+            "Notion-Version": NOTION_VERSION,
         }
         body: dict[str, Any] = {}
         if self._since is not None:
@@ -75,7 +73,7 @@ class NotionSource:
                 for attempt in range(4):
                     response = await client.post(url, json=body)
                     if response.status_code == 429 and attempt < 3:
-                        await asyncio.sleep(_retry_delay(response, attempt))
+                        await asyncio.sleep(retry_delay(response, attempt))
                         continue
                     response.raise_for_status()
                     break

@@ -3,7 +3,7 @@ from typing import Literal
 from pydantic import BaseModel, Field
 
 from argospipe.config import Modality, Seniority
-from argospipe.llm.schemas import ApplicationKit, MatchResult
+from argospipe.core.schemas import ApplicationKit, MatchResult
 
 
 class JobRecord(BaseModel):

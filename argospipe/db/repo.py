@@ -5,7 +5,7 @@ from datetime import date
 
 from argospipe.core.models import Discard, JobRecord, OfferLink, RunMatch, RunResult
 from argospipe.core.prefilter import age_days
-from argospipe.llm.schemas import ApplicationKit, MatchResult
+from argospipe.core.schemas import ApplicationKit, MatchResult
 
 
 @dataclass(frozen=True)

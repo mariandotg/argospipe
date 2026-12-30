@@ -1,30 +1,13 @@
 import asyncio
-from datetime import UTC, datetime
-from email.utils import parsedate_to_datetime
 
 import httpx
 
 from argospipe import __version__
+from argospipe.httputil import retry_delay
 
 
 class SourceNotFoundError(Exception):
     """The requested job board does not exist."""
-
-
-def _retry_delay(response: httpx.Response, attempt: int) -> float:
-    retry_after = response.headers.get("Retry-After")
-    if retry_after is not None:
-        try:
-            return max(0.0, float(retry_after))
-        except ValueError:
-            try:
-                date = parsedate_to_datetime(retry_after)
-                if date.tzinfo is None:
-                    date = date.replace(tzinfo=UTC)
-                return max(0.0, (date - datetime.now(UTC)).total_seconds())
-            except (TypeError, ValueError, OverflowError):
-                pass
-    return float(2**attempt)
 
 
 class SourceHTTPClient:
@@ -51,7 +34,7 @@ class SourceHTTPClient:
                     raise SourceNotFoundError(f"Source not found: {url}")
                 retryable = response.status_code == 429 or 500 <= response.status_code <= 599
                 if retryable and attempt < 3:
-                    await asyncio.sleep(_retry_delay(response, attempt))
+                    await asyncio.sleep(retry_delay(response, attempt))
                     continue
                 response.raise_for_status()
                 return response

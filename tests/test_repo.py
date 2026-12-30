@@ -6,6 +6,7 @@ from pathlib import Path
 import pytest
 
 from argospipe.core.models import JobRecord
+from argospipe.core.schemas import MatchResult
 from argospipe.db import connect, migrate
 from argospipe.db.repo import (
     JobIdError,
@@ -23,7 +24,6 @@ from argospipe.db.repo import (
     strong_matches_without_kit,
     upsert_job,
 )
-from argospipe.llm.schemas import MatchResult
 
 
 @pytest.fixture

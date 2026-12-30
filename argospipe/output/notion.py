@@ -7,8 +7,7 @@ from pydantic import BaseModel
 from argospipe.config import NotionSourceConfig
 from argospipe.core.models import RunResult
 from argospipe.credentials import get_notion_token
-from argospipe.sources.http import _retry_delay
-from argospipe.sources.notion import _NOTION_VERSION
+from argospipe.httputil import NOTION_VERSION, retry_delay
 
 _API = "https://api.notion.com/v1"
 _MAX_SEGMENT = 2000
@@ -145,7 +144,7 @@ async def _send(client: httpx.AsyncClient, method: str, url: str, **kwargs: Any)
     for attempt in range(4):
         response = await client.request(method, url, **kwargs)
         if response.status_code == 429 and attempt < 3:
-            await asyncio.sleep(_retry_delay(response, attempt))
+            await asyncio.sleep(retry_delay(response, attempt))
             continue
         response.raise_for_status()
         return response.json()
@@ -174,7 +173,7 @@ async def writeback(
             targets[link.external_id] = rows[link.fingerprint]
 
     report = WritebackReport()
-    headers = {"Authorization": f"Bearer {token}", "Notion-Version": _NOTION_VERSION}
+    headers = {"Authorization": f"Bearer {token}", "Notion-Version": NOTION_VERSION}
     async with httpx.AsyncClient(headers=headers, timeout=30.0, transport=transport) as client:
         _check_schema(await _send(client, "GET", f"{_API}/databases/{config.database_id}"), config)
         semaphore = asyncio.Semaphore(_CONCURRENCY)
