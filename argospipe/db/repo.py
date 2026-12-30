@@ -18,6 +18,10 @@ class EvalSampleJob:
     score: int | None
 
 
+def _blank_to_none(text: str | None) -> str | None:
+    return text if text and text.strip() else None
+
+
 def upsert_job(conn: sqlite3.Connection, job: JobRecord, now: str) -> None:
     conn.execute(
         """
@@ -29,14 +33,14 @@ def upsert_job(conn: sqlite3.Connection, job: JobRecord, now: str) -> None:
         ON CONFLICT (fingerprint) DO UPDATE SET
             company = excluded.company,
             title = excluded.title,
-            location = excluded.location,
-            modality = excluded.modality,
-            seniority = excluded.seniority,
-            stack = excluded.stack,
-            lang = excluded.lang,
-            description = excluded.description,
-            text_hash = excluded.text_hash,
-            url = excluded.url,
+            location = COALESCE(excluded.location, jobs.location),
+            modality = COALESCE(excluded.modality, jobs.modality),
+            seniority = COALESCE(excluded.seniority, jobs.seniority),
+            stack = COALESCE(NULLIF(excluded.stack, '[]'), jobs.stack),
+            lang = COALESCE(excluded.lang, jobs.lang),
+            description = COALESCE(excluded.description, jobs.description),
+            text_hash = COALESCE(excluded.text_hash, jobs.text_hash),
+            url = COALESCE(excluded.url, jobs.url),
             last_seen = excluded.last_seen,
             status = excluded.status,
             posted_at = COALESCE(excluded.posted_at, jobs.posted_at),
@@ -50,14 +54,14 @@ def upsert_job(conn: sqlite3.Connection, job: JobRecord, now: str) -> None:
             job.fingerprint,
             job.company,
             job.title,
-            job.location,
-            job.modality,
-            job.seniority,
+            _blank_to_none(job.location),
+            _blank_to_none(job.modality),
+            _blank_to_none(job.seniority),
             json.dumps(job.stack),
-            job.lang,
-            job.description,
-            job.text_hash,
-            job.url,
+            _blank_to_none(job.lang),
+            _blank_to_none(job.description),
+            _blank_to_none(job.text_hash),
+            _blank_to_none(job.url),
             now,
             now,
             job.status,
