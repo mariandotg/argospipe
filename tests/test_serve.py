@@ -1,3 +1,5 @@
+import json
+import os
 import stat
 import threading
 from collections.abc import Iterator
@@ -384,3 +386,47 @@ def test_fill_content_escapes_the_fields_delimiter() -> None:
     content = build_fill_content(CandidateProfile(), {}, job, fields)
 
     assert content.count("</form_fields>") == 1
+
+
+def test_serve_rereads_a_rewritten_manifest(home: Path, provider: FakeFillProvider) -> None:
+    gallery = home / "sarto/gallery"
+    gallery.mkdir(parents=True)
+    manifest = gallery / "manifest.json"
+    (gallery / "new.pdf").write_bytes(b"%PDF new")
+
+    def write(entries: list[dict[str, Any]], mtime: int) -> None:
+        manifest.write_text(json.dumps({"version": 1, "entries": entries}), encoding="utf-8")
+        os.utime(manifest, (mtime, mtime))
+
+    write([], 1_000)
+    ctx = ServeContext(
+        token=TOKEN,
+        config=Config(sarto_home=gallery.parent),
+        profile=Profile(),
+        fill_provider=lambda: provider,
+    )
+    server = make_server(ctx, 0)
+    threading.Thread(target=server.serve_forever, daemon=True).start()
+    entry = {
+        "slug": "new",
+        "kind": "role",
+        "title": "New",
+        "company": None,
+        "url": None,
+        "stack": ["Go"],
+        "variant": "new",
+        "cvs": [{"lang": "en", "yaml": "new.yaml", "pdf": "new.pdf"}],
+    }
+    try:
+        with httpx.Client(
+            base_url=f"http://127.0.0.1:{server.server_address[1]}",
+            headers={"Authorization": f"Bearer {TOKEN}"},
+        ) as http:
+            assert http.get("/cv/new").status_code == 404
+            write([entry], 2_000)
+            response = http.get("/cv/new")
+    finally:
+        server.shutdown()
+        server.server_close()
+
+    assert response.content == b"%PDF new"

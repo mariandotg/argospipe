@@ -40,6 +40,10 @@ def serve_token_path() -> Path:
     return data_dir() / "serve_token"
 
 
+def sarto_cache_path() -> Path:
+    return data_dir() / "sarto_manifest.json"
+
+
 def answers_path() -> Path:
     return data_dir() / "answers.yaml"
 
