@@ -877,3 +877,19 @@ def test_api_error_message_never_echoes_the_key(
     assert result.exit_code == 1, result.output
     assert "API error validating key: InternalServerError (HTTP 500)" in result.output
     assert secret not in result.output
+
+
+def test_init_country_prompt_accepts_names_or_two_letter_codes(
+    home: Path, tmp_path: Path, monkeypatch: pytest.MonkeyPatch
+) -> None:
+    deps = InitWizardDeps(
+        validate_api_key=_noop_validate,
+        provider_factory=lambda config: FakeProvider(config.model),
+        run_command=lambda: None,
+    )
+    _patch_init_deps(monkeypatch, deps)
+
+    result = runner.invoke(cli.app, ["init"], input=_happy_input(_cv(tmp_path)))
+
+    assert result.exit_code == 0, result.output
+    assert "Preferred countries (comma-separated names or two-letter ISO codes" in result.output
