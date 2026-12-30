@@ -353,7 +353,7 @@ async def run_init_wizard(
         default="remote",
     )
     countries_raw = wizard.prompt(
-        "Preferred countries (comma-separated ISO codes, empty for any)",
+        "Preferred countries (comma-separated names or two-letter ISO codes, empty for any)",
         default="",
     )
     min_seniority = _prompt_parsed(

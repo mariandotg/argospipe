@@ -24,6 +24,7 @@ from argospipe.core.fingerprint import fingerprint
 from argospipe.core.models import JobRecord, RunResult
 from argospipe.core.schemas import ApplicationKit, MatchResult
 from argospipe.db import connect, migrate
+from argospipe.db.repo import set_job_status
 from argospipe.llm.common import LLMOutputError
 from argospipe.llm.provider import Usage
 from argospipe.llm.schemas import ProfileExtraction
@@ -194,6 +195,21 @@ def test_run_matches_discards_and_reports_stats(conn: sqlite3.Connection) -> Non
     assert stats["matched"] == 1
     assert stats["discarded"] == {"prefiltered_out": 2, "ranked_out": 1}
     assert stats["missing_description"] == 1
+
+
+def test_discarded_offer_does_not_take_a_match_slot(conn: sqlite3.Connection) -> None:
+    run(conn, None, [FakeSource(JOBS)], dry_run=True)
+    discarded = conn.execute("SELECT fingerprint FROM jobs WHERE company = 'Acme'").fetchone()[
+        "fingerprint"
+    ]
+    set_job_status(conn, discarded, "discarded", None, "2026-10-02")
+    provider = FakeProvider()
+
+    result = run(conn, provider, [FakeSource(JOBS)], max_matches=1)
+
+    assert result.matched_count == 1
+    assert all(job.company != "Acme" for job in provider.calls)
+    assert len(provider.calls) == 1
 
 
 def test_second_run_makes_no_provider_calls(conn: sqlite3.Connection) -> None:

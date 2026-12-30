@@ -340,6 +340,11 @@ def open_jobs_without_match(
                     AND matches.model = ?
                     AND matches.provider = ?
             )
+            AND NOT EXISTS (
+                SELECT 1 FROM job_status
+                WHERE job_status.fingerprint = jobs.fingerprint
+                    AND job_status.status = 'discarded'
+            )
         ORDER BY jobs.fingerprint
         """,
         (profile_version, prompt_version, model, provider),
