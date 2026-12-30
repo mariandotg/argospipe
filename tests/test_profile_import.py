@@ -90,6 +90,52 @@ def test_empty_cv_has_clear_error(tmp_path: Path) -> None:
         read_cv_text(path)
 
 
+def test_read_windows_1252_cv(tmp_path: Path) -> None:
+    path = tmp_path / "cv.txt"
+    path.write_bytes("Diseño, 5 años".encode("cp1252"))
+
+    assert read_cv_text(path) == "Diseño, 5 años"
+
+
+def test_read_utf8_cv_is_unchanged(tmp_path: Path) -> None:
+    path = tmp_path / "cv.txt"
+    path.write_text("Diseño, 5 años", encoding="utf-8")
+
+    assert read_cv_text(path) == "Diseño, 5 años"
+
+
+def test_read_utf8_cv_strips_bom(tmp_path: Path) -> None:
+    path = tmp_path / "cv.txt"
+    path.write_bytes(b"\xef\xbb\xbfPython engineer")
+
+    assert read_cv_text(path) == "Python engineer"
+
+
+def test_read_cv_neither_utf8_nor_cp1252_names_file_and_encodings(tmp_path: Path) -> None:
+    path = tmp_path / "cv.txt"
+    path.write_bytes(b"Python \x81 engineer")
+
+    with pytest.raises(ValueError, match=r"cv\.txt.*UTF-8.*Windows-1252"):
+        read_cv_text(path)
+
+
+def test_cli_cv_neither_utf8_nor_cp1252_exits_cleanly(
+    tmp_path: Path, monkeypatch: pytest.MonkeyPatch
+) -> None:
+    monkeypatch.setenv("ARGOSPIPE_HOME", str(tmp_path / "home"))
+    monkeypatch.setenv("OPENAI_API_KEY", "test-key")
+    cv = tmp_path / "cv.txt"
+    cv.write_bytes(b"Python \x81 engineer")
+
+    result = runner.invoke(cli.app, ["profile", "import", str(cv)])
+
+    assert result.exit_code == 1
+    assert "cv.txt" in result.output
+    assert "UTF-8" in result.output
+    assert "Windows-1252" in result.output
+    assert "Traceback" not in result.output
+
+
 def test_import_refuses_overwrite_before_provider_call(tmp_path: Path) -> None:
     cv = _text_cv(tmp_path)
     out = tmp_path / "profile.yaml"
