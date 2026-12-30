@@ -53,14 +53,18 @@ def years_from_positions(positions: list[Position], today: date) -> tuple[int | 
     return months // 12, skipped
 
 
+def _normalize_newlines(text: str) -> str:
+    return text.replace("\r\n", "\n").replace("\r", "\n")
+
+
 def _decode_text_cv(path: Path) -> str:
     raw = path.read_bytes()
     try:
-        return raw.decode("utf-8-sig")
+        return _normalize_newlines(raw.decode("utf-8-sig"))
     except UnicodeDecodeError:
         pass
     try:
-        return raw.decode("cp1252")
+        return _normalize_newlines(raw.decode("cp1252"))
     except UnicodeDecodeError as exc:
         raise ValueError(
             f"Could not decode CV {path}: not UTF-8 or Windows-1252 "

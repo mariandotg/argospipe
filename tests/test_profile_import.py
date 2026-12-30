@@ -104,6 +104,20 @@ def test_read_utf8_cv_is_unchanged(tmp_path: Path) -> None:
     assert read_cv_text(path) == "Diseño, 5 años"
 
 
+def test_read_utf8_cv_normalizes_crlf_like_before(tmp_path: Path) -> None:
+    path = tmp_path / "cv.txt"
+    path.write_bytes("Diseño\r\n5 años\r\n".encode())
+
+    assert read_cv_text(path) == "Diseño\n5 años\n"
+
+
+def test_read_windows_1252_cv_normalizes_crlf(tmp_path: Path) -> None:
+    path = tmp_path / "cv.txt"
+    path.write_bytes("Diseño\r\n5 años\r\n".encode("cp1252"))
+
+    assert read_cv_text(path) == "Diseño\n5 años\n"
+
+
 def test_read_utf8_cv_strips_bom(tmp_path: Path) -> None:
     path = tmp_path / "cv.txt"
     path.write_bytes(b"\xef\xbb\xbfPython engineer")
