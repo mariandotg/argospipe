@@ -5,7 +5,15 @@ import pytest
 from typer.testing import CliRunner
 
 from argospipe.cli import app
-from argospipe.config import HOME_ENV, db_path
+from argospipe.config import (
+    HOME_ENV,
+    Config,
+    Preferences,
+    Profile,
+    db_path,
+    save_config,
+    save_profile,
+)
 from argospipe.core.models import JobRecord
 from argospipe.db import connect, migrate
 from argospipe.db.repo import finish_run, job_statuses, start_run, upsert_job
@@ -76,6 +84,57 @@ def test_mark_sets_status_from_short_id(tmp_path: Path, monkeypatch: pytest.Monk
     conn = connect(db_path())
     assert job_statuses(conn) == {"abcd1234ef567890": "applied"}
     assert conn.execute("SELECT note FROM job_status").fetchone()["note"] == "sent CV"
+
+
+def test_mark_without_note_keeps_previous_note(
+    tmp_path: Path, monkeypatch: pytest.MonkeyPatch
+) -> None:
+    monkeypatch.setenv(HOME_ENV, str(tmp_path))
+    _seed_jobs(["abcd1234ef567890"])
+    assert (
+        runner.invoke(app, ["mark", "abcd1234", "applied", "--note", "sent to Jane"]).exit_code == 0
+    )
+
+    result = runner.invoke(app, ["mark", "abcd1234", "interview"])
+
+    assert result.exit_code == 0, result.output
+    conn = connect(db_path())
+    assert job_statuses(conn) == {"abcd1234ef567890": "interview"}
+    assert conn.execute("SELECT note FROM job_status").fetchone()["note"] == "sent to Jane"
+
+
+def test_mark_with_note_replaces_previous_note(
+    tmp_path: Path, monkeypatch: pytest.MonkeyPatch
+) -> None:
+    monkeypatch.setenv(HOME_ENV, str(tmp_path))
+    _seed_jobs(["abcd1234ef567890"])
+    assert (
+        runner.invoke(app, ["mark", "abcd1234", "applied", "--note", "sent to Jane"]).exit_code == 0
+    )
+
+    result = runner.invoke(app, ["mark", "abcd1234", "interview", "--note", "llamada el lunes"])
+
+    assert result.exit_code == 0, result.output
+    conn = connect(db_path())
+    assert conn.execute("SELECT note FROM job_status").fetchone()["note"] == "llamada el lunes"
+
+
+def test_job_json_shows_note_kept_after_mark(
+    tmp_path: Path, monkeypatch: pytest.MonkeyPatch
+) -> None:
+    monkeypatch.setenv(HOME_ENV, str(tmp_path))
+    save_config(Config())
+    save_profile(Profile(preferences=Preferences(threshold=75, max_age_days=7)))
+    _seed_jobs(["abcd1234ef567890"])
+    assert (
+        runner.invoke(app, ["mark", "abcd1234", "applied", "--note", "sent to Jane"]).exit_code == 0
+    )
+    assert runner.invoke(app, ["mark", "abcd1234", "interview"]).exit_code == 0
+
+    result = runner.invoke(app, ["job", "abcd1234", "--json"])
+
+    assert result.exit_code == 0, result.output
+    assert '"note": "sent to Jane"' in result.output
 
 
 def test_mark_fails_on_ambiguous_or_unknown_id(

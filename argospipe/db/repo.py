@@ -481,7 +481,7 @@ def set_job_status(
         VALUES (?, ?, ?, ?, ?)
         ON CONFLICT (fingerprint) DO UPDATE SET
             status = excluded.status,
-            note = excluded.note,
+            note = COALESCE(excluded.note, job_status.note),
             updated_at = excluded.updated_at,
             minutes = COALESCE(excluded.minutes, job_status.minutes)
         """,
