@@ -2,7 +2,7 @@ import asyncio
 from datetime import UTC, datetime
 from typing import Any
 
-from argospipe.config import Modality
+from argospipe.config import Modality, Region
 from argospipe.sources.base import RawJob
 from argospipe.sources.greenhouse import _description
 from argospipe.sources.http import SourceHTTPClient
@@ -62,12 +62,17 @@ def _posting_description(posting: dict[str, Any]) -> str | None:
 
 class LeverSource:
     def __init__(
-        self, slug: str, name: str | None = None, client: SourceHTTPClient | None = None
+        self,
+        slug: str,
+        name: str | None = None,
+        client: SourceHTTPClient | None = None,
+        region: Region | None = None,
     ) -> None:
         self.slug = slug
         self.name = name or slug
         self._company_override = name
         self._client = client
+        self._api_host = "api.eu.lever.co" if region == "eu" else "api.lever.co"
         self._semaphore = asyncio.Semaphore(2)
 
     async def fetch(self) -> list[RawJob]:
@@ -77,7 +82,7 @@ class LeverSource:
         return await self._fetch(self._client)
 
     async def _fetch(self, client: SourceHTTPClient) -> list[RawJob]:
-        url = f"https://api.lever.co/v0/postings/{self.slug}?mode=json"
+        url = f"https://{self._api_host}/v0/postings/{self.slug}?mode=json"
         response = await client.get(url)
         postings: list[dict[str, Any]] = response.json()
         jobs: list[RawJob] = []

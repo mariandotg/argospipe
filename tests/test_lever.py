@@ -2,11 +2,15 @@ import asyncio
 import json
 import re
 from datetime import UTC, datetime
+from functools import partial
 from pathlib import Path
 
 import httpx
 import pytest
+from typer.testing import CliRunner
 
+from argospipe import config, pipeline
+from argospipe.cli import app
 from argospipe.config import Modality
 from argospipe.sources.http import SourceHTTPClient, SourceNotFoundError
 from argospipe.sources.lever import LeverSource, modality_from_workplace_type
@@ -194,3 +198,33 @@ def test_workplace_type_on_fetched_jobs() -> None:
         assert [job.modality for job in jobs] == ["remote", "hybrid", None]
 
     asyncio.run(run())
+
+
+@pytest.mark.parametrize(
+    ("url", "api_host"),
+    [
+        ("https://jobs.eu.lever.co/acme", "api.eu.lever.co"),
+        ("https://jobs.lever.co/acme", "api.lever.co"),
+    ],
+)
+def test_added_url_queries_the_api_of_its_region(
+    url: str, api_host: str, tmp_path: Path, monkeypatch: pytest.MonkeyPatch
+) -> None:
+    fixture = (FIXTURES / "empty.json").read_bytes()
+    requests: list[httpx.Request] = []
+
+    def respond(request: httpx.Request) -> httpx.Response:
+        requests.append(request)
+        return httpx.Response(200, content=fixture)
+
+    monkeypatch.setenv(config.HOME_ENV, str(tmp_path))
+    monkeypatch.setattr(
+        "argospipe.sources.lever.SourceHTTPClient",
+        partial(SourceHTTPClient, transport=httpx.MockTransport(respond)),
+    )
+    assert CliRunner().invoke(app, ["sources", "add", url]).exit_code == 0
+    [stored] = config.load_config().sources
+
+    asyncio.run(pipeline.build_source(stored).fetch())
+
+    assert [request.url.host for request in requests] == [api_host]

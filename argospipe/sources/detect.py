@@ -1,5 +1,7 @@
 from typing import Literal, cast
-from urllib.parse import urlsplit
+from urllib.parse import parse_qs, urlsplit
+
+from argospipe.config import Region
 
 
 class UnsupportedURLError(ValueError):
@@ -9,6 +11,8 @@ class UnsupportedURLError(ValueError):
 _ATS_HOSTS = {
     "boards.greenhouse.io": "greenhouse",
     "job-boards.greenhouse.io": "greenhouse",
+    "boards.eu.greenhouse.io": "greenhouse",
+    "job-boards.eu.greenhouse.io": "greenhouse",
     "jobs.lever.co": "lever",
     "jobs.eu.lever.co": "lever",
     "jobs.ashbyhq.com": "ashby",
@@ -22,8 +26,8 @@ _RESERVED_SUBDOMAINS = {"www", "api", "app"}
 AtsName = Literal["greenhouse", "lever", "ashby", "bamboohr", "recruitee"]
 
 
-def detect(url: str) -> tuple[AtsName, str]:
-    """Return the ATS and board slug from a supported careers URL."""
+def detect(url: str) -> tuple[AtsName, str, Region | None]:
+    """Return the ATS, board slug and hosting region from a supported careers URL."""
     candidate = url.strip()
     if not candidate:
         raise UnsupportedURLError("Unsupported careers URL: URL is empty.")
@@ -44,6 +48,8 @@ def detect(url: str) -> tuple[AtsName, str]:
         host = host[4:]
     ats = _ATS_HOSTS.get(host)
     slug = next((part for part in parsed.path.split("/") if part), None)
+    if ats == "greenhouse" and slug == "embed":
+        slug = next(iter(parse_qs(parsed.query).get("for", [])), None)
     for suffix, suffix_ats in _ATS_SUFFIXES.items():
         label = host.removesuffix(suffix)
         if label != host and "." not in label and label not in _RESERVED_SUBDOMAINS:
@@ -54,4 +60,5 @@ def detect(url: str) -> tuple[AtsName, str]:
             f"Unsupported careers URL: {url!r}. Use a job board on {supported_hosts}."
         )
 
-    return cast(AtsName, ats), slug
+    region: Region | None = "eu" if ".eu." in host and ats in {"greenhouse", "lever"} else None
+    return cast(AtsName, ats), slug, region
