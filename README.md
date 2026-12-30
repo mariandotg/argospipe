@@ -35,7 +35,23 @@ argospipe run     # fetch, filter, match new offers, open the HTML report
 - **`sources add <url>`** — Add a Greenhouse, Lever, Ashby, BambooHR, or Recruitee job board from its careers URL. Flags: `--name <str>` (company name), `--json`.
 - **`sources list`** — List configured sources. Accepts `--json`.
 - **`eval --model <str>`** — Compare models against your own scores: agreement and cost. Repeat `--model` to compare several. Flags: `--pairs <path>` (default `eval/pairs.yaml`; start from `eval/pairs.example.yaml`), `--threshold <int>`, `--json`. Use **`eval sample`** to build `eval/pairs.yaml` from your local database (`--n`, `--out`, `--force`, `--seed`, `--json`).
-- **`schedule`** — Run argospipe every day (launchd on macOS, cron on Linux). Flags: `--at <HH:MM>` (default `09:00`), `--remove`, `--json`.
+- **`schedule`** — Run argospipe every day (launchd on macOS, cron on Linux). Flags: `--at <HH:MM>` (default `09:00`; repeat it for a second daily time, e.g. `--at 09:00 --at 18:00`), `--remove`, `--json`. With two times, the JSON `at` field is `"09:00, 18:00"`.
+
+## Mail alerts
+
+Add a `notify` section to `config.yaml`. After each `run` (not `--dry-run`), argospipe mails the inbox offers it did not mail before: title, company, score and link. One mail has at most 10 offers; the rest go in the next run.
+
+```yaml
+# config.yaml
+notify:
+  host: smtp.gmail.com
+  port: 587            # 465 uses TLS from the start; other ports require STARTTLS
+  user: you@gmail.com  # also the sender
+  to: you@gmail.com
+  min_score: 80        # default: the profile threshold
+```
+
+The password never goes in `config.yaml`. Store it in the keychain with `python -m keyring set argospipe smtp`, using the Python that runs argospipe, or set `ARGOSPIPE_SMTP_PASSWORD`. A scheduled run does not inherit your shell variables, so use the keychain for `schedule`.
 
 ## JSON contract
 

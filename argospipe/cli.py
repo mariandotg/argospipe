@@ -10,7 +10,7 @@ from enum import StrEnum
 from importlib.metadata import version as package_version
 from os.path import expanduser
 from pathlib import Path
-from typing import Annotated, cast
+from typing import Annotated, Any, cast
 
 import anthropic
 import httpx
@@ -23,7 +23,7 @@ from rich.markup import escape
 from rich.table import Table
 from typer._click.exceptions import BadOptionUsage, UsageError
 
-from argospipe import jsonout, pipeline, sarto
+from argospipe import jsonout, notify, pipeline, sarto
 from argospipe import schedule as scheduler
 from argospipe.answers import load_answers
 from argospipe.config import (
@@ -356,10 +356,13 @@ def execute_run(
         if not json_output:
             raise
         raise _command_error("Could not write the report.", json_output) from exc
+    notify_warnings = [] if dry_run else _notify_new_matches(config, profile)
     if json_output:
+        warnings = warnings + notify_warnings
         jsonout.success(warnings, report_path=str(report_path), **result.model_dump(mode="json"))
         return
     _announce_report(report_path, no_open)
+    _print_warnings(notify_warnings)
 
     if notion_writeback and dry_run:
         typer.echo("Notion writeback is skipped on dry runs.")
@@ -469,6 +472,27 @@ def _write_report(
         new=new,
     )
     return path, len(inbox)
+
+
+def _notify_new_matches(config: Config, profile: Profile) -> list[str]:
+    """Mail the inbox offers not notified before. A failure never fails the run."""
+    if config.notify is None:
+        return []
+    min_score = config.notify.min_score
+    try:
+        with closing(connect(db_path())) as conn:
+            migrate(conn)
+            matches = inbox_matches(
+                conn,
+                _latest_matches(conn, config, profile),
+                threshold=profile.preferences.threshold if min_score is None else min_score,
+                max_age_days=profile.preferences.max_age_days,
+                today=datetime.now(UTC).date(),
+            )
+            warning = notify.notify_new(conn, config.notify, matches)
+    except (OSError, ValueError, sqlite3.Error) as exc:
+        warning = f"Notification failed: {type(exc).__name__}."
+    return [warning] if warning else []
 
 
 def _announce_report(path: Path, no_open: bool) -> None:
@@ -1093,12 +1117,23 @@ def _parse_time(value: str, json_output: bool) -> tuple[int, int]:
 
 @app.command()
 def schedule(
-    at: Annotated[str, typer.Option("--at", help="Daily run time, HH:MM.")] = "09:00",
+    at: Annotated[
+        list[str] | None,
+        typer.Option("--at", help="Daily run time, HH:MM. Repeat for a second time."),
+    ] = None,
     remove: Annotated[bool, typer.Option("--remove", help="Remove the schedule.")] = False,
     json_output: Annotated[bool, typer.Option("--json", help="Print the result as JSON.")] = False,
 ) -> None:
     """Run argospipe every day (launchd on macOS, cron on Linux)."""
-    hour, minute = _parse_time(at, json_output)
+    times = [_parse_time(value, json_output) for value in at or ["09:00"]]
+    if len(times) > 2 or len(set(times)) != len(times):
+        message = "Use --at once or twice, with different times."
+        if json_output:
+            raise _command_error(message, json_output, field="at")
+        typer.echo(message, err=True)
+        raise typer.Exit(2)
+    hour, minute = times[0]
+    second: dict[str, Any] = {"second": times[1]} if len(times) > 1 else {}
     platform = scheduler.current_platform()
     action = "remove" if remove else "install"
     try:
@@ -1110,24 +1145,24 @@ def schedule(
                 removed = scheduler.remove_macos()
                 detail = "Removed the launchd agent." if removed else "No schedule installed."
             else:
-                plist = scheduler.install_macos(executable, hour, minute, log_dir)
+                plist = scheduler.install_macos(executable, hour, minute, log_dir, **second)
                 detail = f"Installed launchd agent {scheduler.LABEL} at {plist}."
         elif platform.startswith("linux"):
             if remove:
                 removed = scheduler.remove_linux()
                 detail = "Removed the crontab line." if removed else "No schedule installed."
             else:
-                line = scheduler.install_linux(executable, hour, minute, log_dir)
+                line = scheduler.install_linux(executable, hour, minute, log_dir, **second)
                 detail = f"Installed crontab line:\n{line}"
         elif remove:
             detail = "Nothing was installed on Windows. Delete the task in Task Scheduler."
         else:
             action = "instructions"
-            detail = scheduler.windows_instructions(executable, hour, minute)
+            detail = scheduler.windows_instructions(executable, hour, minute, **second)
     except (OSError, RuntimeError) as exc:
         raise _command_error(f"Schedule failed: {exc}", json_output) from exc
 
-    time = f"{hour:02d}:{minute:02d}"
+    time = ", ".join(f"{h:02d}:{m:02d}" for h, m in times)
     if json_output:
         jsonout.success(
             [],

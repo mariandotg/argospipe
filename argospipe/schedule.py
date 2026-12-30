@@ -38,12 +38,24 @@ def _argv(executable: Executable) -> list[str]:
     return [executable] if isinstance(executable, str) else list(executable)
 
 
-def build_launchd_plist(executable: Executable, hour: int, minute: int, log_dir: Path) -> str:
+def _times(hour: int, minute: int, second: tuple[int, int] | None) -> list[tuple[int, int]]:
+    return [(hour, minute), *([second] if second else [])]
+
+
+def build_launchd_plist(
+    executable: Executable,
+    hour: int,
+    minute: int,
+    log_dir: Path,
+    *,
+    second: tuple[int, int] | None = None,
+) -> str:
+    calendar = [{"Hour": h, "Minute": m} for h, m in _times(hour, minute, second)]
     log = str(log_dir / LOG_NAME)
     payload = {
         "Label": LABEL,
         "ProgramArguments": [*_argv(executable), "run", "--no-open"],
-        "StartCalendarInterval": {"Hour": hour, "Minute": minute},
+        "StartCalendarInterval": calendar if second else calendar[0],
         "StandardOutPath": log,
         "StandardErrorPath": log,
     }
@@ -56,14 +68,18 @@ def build_cron_line(executable: Executable, hour: int, minute: int, log_dir: Pat
     return f"{minute} {hour} * * * {command} >> {log} 2>&1 {CRON_MARKER}"
 
 
-def windows_instructions(executable: Executable, hour: int, minute: int) -> str:
+def windows_instructions(
+    executable: Executable, hour: int, minute: int, *, second: tuple[int, int] | None = None
+) -> str:
     command = subprocess.list2cmdline([*_argv(executable), "run", "--no-open"])
     return "\n".join(
         [
             "Automatic install is not supported on Windows. Use Task Scheduler:",
             "1. Open Task Scheduler and choose 'Create Basic Task'.",
             "2. Name it 'argospipe'.",
-            f"3. Trigger: Daily, at {hour:02d}:{minute:02d}.",
+            "3. Trigger: Daily, at "
+            + " and ".join(f"{h:02d}:{m:02d}" for h, m in _times(hour, minute, second))
+            + (". Add the second trigger in the task properties." if second else "."),
             "4. Action: 'Start a program'.",
             f"5. Program/script and arguments: {command}",
             "6. Finish. To remove the schedule, delete the task.",
@@ -77,6 +93,7 @@ def install_macos(
     minute: int,
     log_dir: Path,
     *,
+    second: tuple[int, int] | None = None,
     agents_dir: Path | None = None,
     run: Runner = default_runner,
     uid: int | None = None,
@@ -87,7 +104,8 @@ def install_macos(
         run(["launchctl", "bootout", f"{domain}/{LABEL}"], None)
     plist.parent.mkdir(parents=True, exist_ok=True)
     log_dir.mkdir(parents=True, exist_ok=True)
-    plist.write_text(build_launchd_plist(executable, hour, minute, log_dir), encoding="utf-8")
+    content = build_launchd_plist(executable, hour, minute, log_dir, second=second)
+    plist.write_text(content, encoding="utf-8")
     result = run(["launchctl", "bootstrap", domain, str(plist)], None)
     if result.returncode != 0:
         raise RuntimeError(f"launchctl bootstrap failed: {result.stderr.strip()}")
@@ -136,13 +154,14 @@ def install_linux(
     minute: int,
     log_dir: Path,
     *,
+    second: tuple[int, int] | None = None,
     run: Runner = default_runner,
 ) -> str:
-    line = build_cron_line(executable, hour, minute, log_dir)
+    lines = [build_cron_line(executable, h, m, log_dir) for h, m in _times(hour, minute, second)]
     log_dir.mkdir(parents=True, exist_ok=True)
     kept = [existing for existing in _read_crontab(run) if not _is_marked(existing)]
-    _write_crontab([*kept, line], run)
-    return line
+    _write_crontab([*kept, *lines], run)
+    return "\n".join(lines)
 
 
 def remove_linux(*, run: Runner = default_runner) -> bool:

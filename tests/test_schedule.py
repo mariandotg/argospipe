@@ -213,3 +213,61 @@ def test_install_linux_never_wipes_crontab_when_read_fails(tmp_path: Path) -> No
     with pytest.raises(RuntimeError, match="crontab read failed"):
         sched.install_linux(EXE, 9, 0, tmp_path, run=broken)
     assert ["crontab", "-"] not in calls
+
+
+def test_plist_with_two_times(tmp_path: Path) -> None:
+    data = plistlib.loads(sched.build_launchd_plist(EXE, 9, 0, tmp_path, second=(18, 30)).encode())
+
+    assert data["StartCalendarInterval"] == [
+        {"Hour": 9, "Minute": 0},
+        {"Hour": 18, "Minute": 30},
+    ]
+
+
+def test_install_linux_with_two_times_replaces_both(tmp_path: Path) -> None:
+    system = FakeSystem("30 2 * * * backup.sh\n")
+
+    sched.install_linux(EXE, 9, 0, tmp_path, second=(18, 30), run=system)
+    sched.install_linux(EXE, 8, 0, tmp_path, second=(20, 0), run=system)
+
+    lines = (system.crontab or "").splitlines()
+    assert [line.split()[:2] for line in lines[1:]] == [["0", "8"], ["0", "20"]]
+
+
+def test_windows_instructions_with_two_times() -> None:
+    text = sched.windows_instructions(EXE, 8, 5, second=(19, 0))
+
+    assert "08:05" in text and "19:00" in text
+
+
+def test_schedule_macos_accepts_two_times(
+    cli_env: list[str], monkeypatch: pytest.MonkeyPatch
+) -> None:
+    seen: dict[str, object] = {}
+
+    def fake_install(
+        executable: object, hour: int, minute: int, log_dir: Path, *, second: tuple[int, int]
+    ) -> Path:
+        seen.update(first=(hour, minute), second=second)
+        return Path("/fake/agent.plist")
+
+    monkeypatch.setattr(sched, "current_platform", lambda: "darwin")
+    monkeypatch.setattr(sched, "install_macos", fake_install)
+
+    result = cli_runner.invoke(app, ["schedule", "--at", "9:00", "--at", "18:30"])
+
+    assert result.exit_code == 0, result.output
+    assert seen == {"first": (9, 0), "second": (18, 30)}
+    assert "09:00, 18:30" in result.output
+
+
+@pytest.mark.parametrize(
+    "times", [["9:00", "09:00"], ["9:00", "12:00", "18:00"], ["9:00", "25:00"]]
+)
+def test_schedule_rejects_bad_time_lists(cli_env: list[str], times: list[str]) -> None:
+    args = [part for time in times for part in ("--at", time)]
+
+    result = cli_runner.invoke(app, ["schedule", *args])
+
+    assert result.exit_code == 2
+    assert cli_env == []
