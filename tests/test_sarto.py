@@ -30,6 +30,12 @@ def manifest_path(tmp_path: Path) -> Path:
     return path
 
 
+def without_untagged(warnings: list[str]) -> list[str]:
+    """Drop the warning that the fixture's role without a variant always produces."""
+    (untagged,) = [warning for warning in warnings if "'untagged'" in warning]
+    return [warning for warning in warnings if warning != untagged]
+
+
 def test_resolve_merges_role_cvs_without_mutating_profile(
     tmp_path: Path, manifest_path: Path
 ) -> None:
@@ -47,7 +53,7 @@ def test_resolve_merges_role_cvs_without_mutating_profile(
 
     resolved, warnings = resolve_cvs(profile, load_config())
 
-    assert warnings == []
+    assert without_untagged(warnings) == []
     assert resolved is not profile
     assert resolved.cv_variants == {
         "backend": ["Python", "PostgreSQL"],
@@ -132,7 +138,7 @@ def test_home_with_tilde_expands(
 
     resolved, warnings = resolve_cvs(Profile(), Config(sarto_home=Path("~/sarto")))
 
-    assert warnings == []
+    assert without_untagged(warnings) == []
     assert resolved.cv_path("backend", "es") == manifest_path.parent / "backend/es.pdf"
 
 
@@ -155,7 +161,7 @@ def test_skips_invalid_pdf_but_keeps_other_language(manifest_path: Path, pdf: st
     resolved, warnings = resolve_cvs(Profile(), Config(sarto_home=manifest_path.parent.parent))
 
     assert resolved.cv_files["platform"] == {"es": manifest_path.parent / "platform/es.pdf"}
-    (warning,) = warnings
+    (warning,) = without_untagged(warnings)
     assert str(manifest_path) in warning
     assert "platform" in warning
     assert "en" in warning
@@ -170,7 +176,7 @@ def test_pdf_symlink_cannot_escape_gallery(manifest_path: Path, tmp_path: Path) 
 
     assert resolved.cv_files["backend"] == {}
     assert resolved.cv_path("backend", "es") is None
-    (warning,) = warnings
+    (warning,) = without_untagged(warnings)
     assert "backend/es.pdf" in warning
 
 
@@ -189,7 +195,7 @@ def test_duplicate_roles_keep_first_slug(manifest_path: Path) -> None:
 
     assert resolved.cv_variants["backend"] == ["Python", "PostgreSQL"]
     assert resolved.cv_files["backend"] == {"es": manifest_path.parent / "backend/es.pdf"}
-    (warning,) = warnings
+    (warning,) = without_untagged(warnings)
     assert str(manifest_path) in warning
     assert "z-backend" in warning
 
@@ -214,7 +220,7 @@ def test_extra_manifest_fields_are_ignored(manifest_path: Path) -> None:
     resolved, warnings = resolve_cvs(Profile(), Config(sarto_home=manifest_path.parent.parent))
 
     assert resolved.cv_variants["backend"] == ["Python", "PostgreSQL"]
-    assert warnings == []
+    assert without_untagged(warnings) == []
 
 
 def test_kit_version_changes_when_manifest_stack_changes(manifest_path: Path) -> None:
@@ -229,3 +235,27 @@ def test_kit_version_changes_when_manifest_stack_changes(manifest_path: Path) ->
     after, _ = resolve_cvs(profile, config)
 
     assert kit_version(version, before.cv_variants) != kit_version(version, after.cv_variants)
+
+
+@pytest.mark.parametrize("cvs", [[], [{"lang": "es", "yaml": "backend/es.yaml", "pdf": None}]])
+def test_role_without_pdf_keeps_profile_cv(
+    manifest_path: Path, cvs: list[dict[str, str | None]]
+) -> None:
+    manifest = json.loads(manifest_path.read_bytes())
+    manifest["entries"][1]["cvs"] = cvs
+    manifest_path.write_text(json.dumps(manifest), encoding="utf-8")
+    profile = Profile(cv_files={"backend": Path("manual.pdf")})
+
+    resolved, warnings = resolve_cvs(profile, Config(sarto_home=manifest_path.parent.parent))
+
+    assert resolved.cv_files["backend"] == Path("manual.pdf")
+    assert any("no PDF for variant 'backend'" in warning for warning in warnings)
+
+
+def test_role_without_variant_warns_with_its_folder(manifest_path: Path) -> None:
+    _, warnings = resolve_cvs(Profile(), Config(sarto_home=manifest_path.parent.parent))
+
+    (warning,) = warnings
+    assert str(manifest_path) in warning
+    assert "'untagged'" in warning
+    assert "no variant" in warning
