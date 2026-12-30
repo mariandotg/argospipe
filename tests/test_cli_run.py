@@ -13,7 +13,8 @@ from argospipe.config import Config, NotionFields, NotionSourceConfig
 from argospipe.core.models import RunResult
 from argospipe.db import connect
 from argospipe.output.notion import NotionWritebackError, WritebackReport
-from tests.test_pipeline import JOBS, PROFILE, FakeProvider
+from argospipe.sources.base import RawJob
+from tests.test_pipeline import JOBS, PROFILE, FakeProvider, raw
 
 runner = CliRunner()
 
@@ -376,3 +377,34 @@ def test_notion_writeback_schema_error_exits_one(
 
     assert result.exit_code == 1
     assert "schema mismatch" in result.output
+
+
+def configure_jobs(home: Path, jobs: list[RawJob]) -> None:
+    jobs_file = home / "jobs.json"
+    jobs_file.write_text(
+        json.dumps([job.model_dump(exclude={"missing_description"}) for job in jobs])
+    )
+    config.save_config(config.Config(sources=[config.FileSourceConfig(path=jobs_file)]))
+    config.save_profile(PROFILE)
+
+
+def test_run_table_prints_brackets_in_titles_and_companies(
+    home: Path, monkeypatch: pytest.MonkeyPatch
+) -> None:
+    configure_jobs(
+        home,
+        [
+            raw("Senior Backend Engineer [/x]", "Acme [/x]"),
+            raw("Senior Backend Engineer [m/f/d]", "Globex [dev]"),
+        ],
+    )
+    monkeypatch.setattr(pipeline, "make_provider", lambda config: FakeProvider())
+
+    result = runner.invoke(app, ["run", "--no-open"])
+
+    assert result.exit_code == 0, result.output
+    output = re.sub(r"\x1b\[[0-9;]*m", "", result.output)
+    assert "Senior Backend Engineer [/x]" in output
+    assert "Senior Backend Engineer [m/f/d]" in output
+    assert "Acme [/x]" in output
+    assert "Globex [dev]" in output
