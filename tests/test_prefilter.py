@@ -178,3 +178,25 @@ def test_without_max_age_old_posts_pass() -> None:
 
     old = job(posted_at="2025-01-01")
     assert prefilter([old], Preferences(), today=date(2026, 12, 9)) == ([old], [])
+
+
+@pytest.mark.parametrize("code", ["AR", "ar"])
+@pytest.mark.parametrize("location", ["Argentina", "Córdoba, Argentina", "Buenos Aires, AR"])
+def test_two_letter_country_code_keeps_offers_in_that_country(code: str, location: str) -> None:
+    offer = job(location=location)
+    assert prefilter([offer], Preferences(countries=[code])) == ([offer], [])
+
+
+@pytest.mark.parametrize(("code", "location"), [("AR", "Germany"), ("DE", "Rio de Janeiro")])
+def test_two_letter_country_code_discards_other_countries(code: str, location: str) -> None:
+    kept, discards = prefilter([job(location=location)], Preferences(countries=[code]))
+
+    assert kept == []
+    assert discards[0].reasons == [f"Location {location} is outside preferred countries"]
+
+
+def test_country_code_treats_a_remote_location_like_the_country_name() -> None:
+    offer = job(location="Remote")
+    assert prefilter([offer], Preferences(countries=["AR"])) == prefilter(
+        [offer], Preferences(countries=["Argentina"])
+    )
