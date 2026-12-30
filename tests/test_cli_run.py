@@ -376,3 +376,41 @@ def test_notion_writeback_schema_error_exits_one(
 
     assert result.exit_code == 1
     assert "schema mismatch" in result.output
+
+
+def configure_csv(home: Path, content: str) -> None:
+    jobs_file = home / "jobs.csv"
+    jobs_file.write_text(content, encoding="utf-8")
+    config.save_config(config.Config(sources=[config.FileSourceConfig(path=jobs_file)]))
+    config.save_profile(PROFILE)
+
+
+BAD_SALARY_CSV = 'title,company,url,salary_min\nBackend,Acme,https://jobs.example/1,"120,000"\n'
+
+
+def test_run_warns_about_discarded_file_rows(home: Path) -> None:
+    configure_csv(home, BAD_SALARY_CSV)
+
+    result = runner.invoke(app, ["run", "--dry-run", "--no-open"])
+
+    assert result.exit_code == 0, result.output
+    output = " ".join(re.sub(r"\x1b\[[0-9;]*m", "", result.output).split())
+    assert "Warning: file: row 1: invalid salary_min '120,000'" in output
+
+
+def test_run_json_counts_discarded_file_rows(home: Path) -> None:
+    configure_csv(home, BAD_SALARY_CSV)
+
+    result = runner.invoke(app, ["run", "--dry-run", "--json"])
+
+    assert result.exit_code == 0, result.output
+    assert json.loads(result.output)["sources"][0]["discarded_rows"] == 1
+
+
+def test_run_without_bad_rows_shows_no_warnings(home: Path) -> None:
+    configure_csv(home, "title,company,url\nBackend,Acme,https://jobs.example/1\n")
+
+    result = runner.invoke(app, ["run", "--dry-run", "--no-open"])
+
+    assert result.exit_code == 0, result.output
+    assert "Warning" not in result.output

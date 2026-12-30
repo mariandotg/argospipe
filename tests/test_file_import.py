@@ -225,3 +225,56 @@ def test_missing_posted_at_does_not_warn(
 
     assert jobs[0].posted_at is None
     assert errors == []
+
+
+@pytest.mark.parametrize(("external_id", "expected"), [(12345, "12345"), (0, "0")])
+def test_numeric_external_id_is_imported_as_text(
+    tmp_path: Path, external_id: int, expected: str
+) -> None:
+    path = tmp_path / "jobs.json"
+    row = {
+        "title": "A",
+        "company": "Acme",
+        "url": "https://jobs.example/a",
+        "external_id": external_id,
+    }
+    path.write_text(json.dumps([row]), encoding="utf-8")
+    source = FileSource(FileSourceConfig(path=path))
+
+    jobs = asyncio.run(source.fetch())
+
+    assert [job.external_id for job in jobs] == [expected]
+    assert source.errors == []
+
+
+def test_semicolon_csv_is_imported(tmp_path: Path) -> None:
+    path = tmp_path / "jobs.csv"
+    path.write_text(
+        "title;company;url;location\n"
+        "Backend Engineer;Acme;https://jobs.example/1;Buenos Aires, AR\n",
+        encoding="utf-8",
+    )
+    source = FileSource(FileSourceConfig(path=path))
+
+    jobs = asyncio.run(source.fetch())
+
+    assert [(job.title, job.location) for job in jobs] == [("Backend Engineer", "Buenos Aires, AR")]
+    assert source.errors == []
+
+
+def test_invalid_field_is_named_and_counted_once_per_row(tmp_path: Path) -> None:
+    path = tmp_path / "jobs.csv"
+    path.write_text(
+        "title,company,url,salary_min,posted_at\n"
+        'A,Acme,https://jobs.example/a,"120,000",yesterday\n'
+        "B,Acme,https://jobs.example/b,100,yesterday\n",
+        encoding="utf-8",
+    )
+    source = FileSource(FileSourceConfig(path=path))
+
+    jobs = asyncio.run(source.fetch())
+    asyncio.run(source.fetch())
+
+    assert [job.title for job in jobs] == ["B"]
+    assert "row 1: invalid salary_min '120,000'" in source.errors
+    assert source.discarded_rows == 1

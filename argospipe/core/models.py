@@ -40,6 +40,7 @@ class SourceStatus(BaseModel):
     ok: bool
     error: str | None = None
     fetched: int
+    discarded_rows: int | None = None
 
 
 class OfferLink(BaseModel):

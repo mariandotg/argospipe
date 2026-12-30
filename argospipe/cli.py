@@ -824,6 +824,10 @@ def _print_run_summary(result: RunResult, threshold: int, dry_run: bool) -> None
         status = "ok" if source.ok else f"[red]failed[/red]: {escape(source.error or '')}"
         sources.add_row(source.name, status, str(source.fetched))
     console.print(sources)
+    for source in result.sources:
+        if source.ok and source.error:
+            warning = escape(f"{source.name}: {source.error}")
+            console.print(f"[yellow]Warning:[/yellow] {warning}", soft_wrap=True)
 
     failed_sources = [source.name for source in result.sources if not source.ok]
     if failed_sources:
