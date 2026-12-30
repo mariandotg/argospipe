@@ -1,0 +1,13 @@
+[
+  {"label": "Are you legally eligible to work in the United States?", "eligibility": true},
+  {"label": "Are you eligible to work in Canada?", "eligibility": true},
+  {"label": "Are you legally permitted to work in the UK?", "eligibility": true},
+  {"label": "Have you previously been employed by Acme?", "eligibility": true},
+  {"label": "Have you ever worked for Acme?", "eligibility": true},
+  {"label": "¿Tenés permiso para trabajar en España?", "eligibility": true},
+  {"label": "Why do you want to work here?", "eligibility": false},
+  {"label": "Are you eager to work with distributed systems?", "eligibility": false},
+  {"label": "Describe a project you previously worked on.", "eligibility": false},
+  {"label": "Have you ever worked with Kubernetes?", "eligibility": false},
+  {"label": "¿Por qué querés trabajar acá?", "eligibility": false}
+]

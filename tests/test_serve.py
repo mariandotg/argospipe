@@ -375,6 +375,36 @@ def test_default_eligibility_patterns(label: str, expected: bool) -> None:
     assert is_eligibility(field, Answers().eligibility_patterns) is expected
 
 
+QUESTIONS = json.loads(
+    (Path(__file__).parent / "fixtures" / "eligibility" / "questions.json").read_text(
+        encoding="utf-8"
+    )
+)
+
+
+@pytest.mark.parametrize("case", QUESTIONS, ids=lambda case: case["label"])
+def test_eligibility_question_fixtures(case: dict[str, Any]) -> None:
+    field = FormField(id="f", label=case["label"])
+    assert is_eligibility(field, Answers().eligibility_patterns) is case["eligibility"]
+
+
+def test_fill_leaves_eligibility_questions_to_the_owner(
+    client: httpx.Client, provider: FakeFillProvider
+) -> None:
+    fields = [
+        {"id": f"q{i}", "label": case["label"], "type": "text"} for i, case in enumerate(QUESTIONS)
+    ]
+    legal = {f"q{i}" for i, case in enumerate(QUESTIONS) if case["eligibility"]}
+
+    response = client.post("/fill", json={"job_id": JOB_ID, "fields": fields})
+
+    sent = {field["id"] for call in provider.calls for field in call}
+    assert sent == {field["id"] for field in fields} - legal
+    results = {field["id"]: field for field in response.json()["fields"]}
+    for field_id in legal:
+        assert (results[field_id]["mode"], results[field_id]["source"]) == ("human", "guard")
+
+
 def test_bad_eligibility_pattern_is_rejected() -> None:
     with pytest.raises(ValueError):
         Answers(eligibility_patterns=["("])

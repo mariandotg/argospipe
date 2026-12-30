@@ -146,7 +146,10 @@ def resolve_cvs(profile: Profile, config: Config) -> tuple[Profile, list[str]]:
     seen: set[str] = set()
     for entry in sorted(manifest.entries, key=lambda entry: entry.slug):
         variant = entry.variant
-        if entry.kind != "role" or variant is None:
+        if entry.kind != "role":
+            continue
+        if variant is None:
+            warnings.append(f"{manifest_path}: skipping {entry.slug!r}, no variant")
             continue
         if variant in seen:
             warnings.append(
@@ -164,6 +167,12 @@ def resolve_cvs(profile: Profile, config: Config) -> tuple[Profile, list[str]]:
                 warnings.append(f"{manifest_path}: skipping {entry.slug!r} ({cv.lang}), {reason}")
                 continue
             files.setdefault(cv.lang, path)
+        if all(cv.pdf is None for cv in entry.cvs):
+            warnings.append(
+                f"{manifest_path}: {entry.slug!r} has no PDF for variant {variant!r}, "
+                "keeping profile.yaml"
+            )
+            continue
         resolved.cv_files[variant] = files
 
     return resolved, warnings

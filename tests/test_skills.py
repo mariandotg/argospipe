@@ -13,6 +13,7 @@ COMMAND = re.compile(
     re.MULTILINE,
 )
 HOME_PATH = re.compile(r"(?<![\w./~-])/(?:Users|home)/")
+BARE_SARTO = re.compile(r"(?<![\w./-])sarto[ \t]+(?:new|check|build|gallery)\b")
 
 
 @pytest.fixture
@@ -43,3 +44,9 @@ def test_skill_commands_have_cli_help(skill_files: list[Path], tmp_path: Path) -
 def test_skills_avoid_absolute_home_paths(skill_files: list[Path]) -> None:
     for skill in skill_files:
         assert HOME_PATH.search(skill.read_text(encoding="utf-8")) is None, skill
+
+
+def test_skills_call_sarto_by_path(skill_files: list[Path]) -> None:
+    for skill in skill_files:
+        match = BARE_SARTO.search(skill.read_text(encoding="utf-8"))
+        assert match is None, f"{skill}: bare sarto call {match and match.group(0)!r}"
