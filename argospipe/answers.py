@@ -12,7 +12,9 @@ from argospipe.llm.schemas import FieldAnswer
 
 DEFAULT_ELIGIBILITY_PATTERNS = [
     r"authori[sz](ed|ation) to work|work (authori[sz]ation|permit)|right to work",
-    r"autoriza(do|da|ción|cion) (para|a) trabajar|permiso de trabajo",
+    r"autoriza(do|da|ción|cion) (para|a) trabajar|permiso (de trabajo|para trabajar)",
+    r"\b(eligible|eligibility|permitted|permission|entitled) to (legally |lawfully )?work\b",
+    r"\b(been employed (by|at)|(previously|ever|formerly) worked (for|at))\b",
     r"\bvisa\b|sponsor|patrocin",
     r"citizen|ciudadan|nacionalidad|nationality",
     r"\b(are|were) you (a |an )?(current |former )?employee|emplead[oa] de|trabaj(á|a)s en|"
