@@ -1,0 +1,5 @@
+{
+  "automerge": "medio",
+  "rama": "dev",
+  "sensibles": ["argospipe/llm/prompts/", "argospipe/core/data/", "eval/"]
+}
