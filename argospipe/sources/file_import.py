@@ -32,7 +32,7 @@ def _iso_date(value: object) -> str | None:
         date.fromisoformat(text[:10])
     except ValueError:
         return None
-    return value
+    return text
 
 
 class FileSource:

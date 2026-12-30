@@ -187,6 +187,23 @@ def test_posted_at_is_stored_as_iso(
 
 
 @pytest.mark.parametrize("extension", ["csv", "json"])
+def test_padded_iso_date_is_read_and_filtered_by_age(tmp_path: Path, extension: str) -> None:
+    jobs, errors = _load(tmp_path, extension, " 2020-01-01 ")
+
+    kept, discards = prefilter(
+        [_record(jobs[0], "2026-12-30T00:00:00+00:00")],
+        Preferences(max_age_days=7),
+        today=date(2026, 12, 30),
+    )
+
+    days = (date(2026, 12, 30) - date(2020, 1, 1)).days
+    assert jobs[0].posted_at == "2020-01-01"
+    assert errors == []
+    assert kept == []
+    assert discards[0].reasons == [f"Posted {days} days ago, older than 7"]
+
+
+@pytest.mark.parametrize("extension", ["csv", "json"])
 @pytest.mark.parametrize("posted_at", ["hace 3 días", "31/02/2026"])
 def test_unreadable_date_keeps_the_job_and_warns(
     tmp_path: Path, extension: str, posted_at: str
