@@ -300,3 +300,13 @@ def test_empty_text_fields_do_not_erase_stored_values(
     assert {name: row[name] for name in stored} == stored
     assert (row["modality"], row["seniority"]) == ("remote", "senior")
     assert json.loads(row["stack"]) == ["python", "sqlite"]
+
+
+def test_new_description_replaces_the_fields_derived_from_the_old_one(
+    conn: sqlite3.Connection,
+) -> None:
+    upsert_job(conn, _job(modality="hybrid", seniority="senior", lang="en"), "2026-10-01")
+    upsert_job(conn, _job(description="Build data services", stack=[]), "2026-10-02")
+
+    row = conn.execute("SELECT modality, seniority, stack, lang FROM jobs").fetchone()
+    assert tuple(row) == (None, None, "[]", None)

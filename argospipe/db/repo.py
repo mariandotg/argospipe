@@ -34,10 +34,14 @@ def upsert_job(conn: sqlite3.Connection, job: JobRecord, now: str) -> None:
             company = excluded.company,
             title = excluded.title,
             location = COALESCE(excluded.location, jobs.location),
-            modality = COALESCE(excluded.modality, jobs.modality),
-            seniority = COALESCE(excluded.seniority, jobs.seniority),
-            stack = COALESCE(NULLIF(excluded.stack, '[]'), jobs.stack),
-            lang = COALESCE(excluded.lang, jobs.lang),
+            modality = CASE WHEN excluded.description IS NULL
+                THEN COALESCE(excluded.modality, jobs.modality) ELSE excluded.modality END,
+            seniority = CASE WHEN excluded.description IS NULL
+                THEN COALESCE(excluded.seniority, jobs.seniority) ELSE excluded.seniority END,
+            stack = CASE WHEN excluded.description IS NULL
+                THEN COALESCE(NULLIF(excluded.stack, '[]'), jobs.stack) ELSE excluded.stack END,
+            lang = CASE WHEN excluded.description IS NULL
+                THEN COALESCE(excluded.lang, jobs.lang) ELSE excluded.lang END,
             description = COALESCE(excluded.description, jobs.description),
             text_hash = COALESCE(excluded.text_hash, jobs.text_hash),
             url = COALESCE(excluded.url, jobs.url),
