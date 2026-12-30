@@ -1,0 +1,5 @@
+seniority: senior
+modality: remote  # DUDOSO: el texto dice 'remote-first company'
+country: AR  # DUDOSO: solo Geo
+stack: [TypeScript, GCP, Terraform]
+lang: es  # DUDOSO: español con secciones en inglés

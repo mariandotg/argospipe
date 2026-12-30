@@ -1,0 +1,5 @@
+seniority: senior
+modality: remote
+country: AR  # DUDOSO: solo Geo
+stack: [C++, Linux, SQL, Python, JavaScript]  # DUDOSO: Python y JavaScript son deseables
+lang: en

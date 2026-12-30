@@ -1,0 +1,5 @@
+seniority: null  # DUDOSO: Engineering Manager no está en la escala; podría ser lead
+modality: remote
+country: BO  # DUDOSO: BairesDev publica el mismo aviso por país; solo Geo
+stack: [TypeScript, Python, Go, Java, AWS, GCP]  # DUDOSO: son alternativas ('such as')
+lang: en

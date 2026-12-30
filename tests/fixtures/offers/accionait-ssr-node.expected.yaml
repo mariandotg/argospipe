@@ -1,0 +1,5 @@
+seniority: semi-senior
+modality: remote  # DUDOSO: remoto con encuentros presenciales puntuales
+country: AR
+stack: [Node.js, TypeScript, JavaScript, Express, NestJS, Kafka, AWS, SQL, PostgreSQL, MySQL]  # DUDOSO: excluí GitHub: solo aparece como 'GitHub Copilot'
+lang: es

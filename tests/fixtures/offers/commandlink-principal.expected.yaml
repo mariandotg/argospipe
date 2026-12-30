@@ -1,0 +1,5 @@
+seniority: principal
+modality: remote
+country: AR  # DUDOSO: solo Geo dice Argentina; el texto no nombra país
+stack: [Go, PHP]  # DUDOSO: PHP es nice-to-have
+lang: en

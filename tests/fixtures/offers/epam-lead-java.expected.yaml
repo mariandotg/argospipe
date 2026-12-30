@@ -1,0 +1,5 @@
+seniority: lead
+modality: null  # DUDOSO: no la dice
+country: AR
+stack: [Java, Spring, AWS, Kafka, REST, Docker, PostgreSQL, Python]  # DUDOSO: excluí GitHub (solo "GitHub Copilot") y SQL (solo "MS SQL", un producto); Python es nice-to-have
+lang: en
