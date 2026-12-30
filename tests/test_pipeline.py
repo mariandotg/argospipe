@@ -762,3 +762,25 @@ def test_pending_kit_matches_keep_their_board_credit(conn: sqlite3.Connection) -
 
     assert [(m.job.company, m.kit is not None) for m in result.matches] == [("Acme", True)]
     assert [(link.source, link.external_id) for link in result.links] == [("jobicy", page)]
+
+
+@pytest.mark.parametrize("empty", [None, "   "], ids=["none", "blank"])
+@pytest.mark.parametrize("same_run", [True, False], ids=["same run", "later run"])
+def test_source_without_description_keeps_the_stored_one(
+    conn: sqlite3.Connection, empty: str | None, same_run: bool
+) -> None:
+    first = FakeSource([raw("Senior Backend Engineer", "Acme", external_id="a")], name="a")
+    bare = raw("Senior Backend Engineer", "Acme", description=empty, external_id="b")
+    second = FakeSource([bare.model_copy(update={"source": "other"})], name="b")
+
+    if same_run:
+        result = run(conn, FakeProvider(), [first, second])
+    else:
+        run(conn, None, [first], dry_run=True)
+        result = run(conn, FakeProvider(), [second])
+
+    [row] = conn.execute("SELECT description, text_hash FROM jobs").fetchall()
+    assert row["description"] == DESCRIPTION
+    assert row["text_hash"] is not None
+    assert result.missing_description_count == 0
+    assert result.matched_count == 1
