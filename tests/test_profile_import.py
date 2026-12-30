@@ -405,3 +405,36 @@ def test_cli_prints_warning_when_cv_has_no_dates(
 
     assert result.exit_code == 0, result.output
     assert "no position dates" in result.output
+
+
+@pytest.mark.parametrize("encoding", ["utf-16-le", "utf-16-be"])
+def test_read_utf16_cv_with_bom(tmp_path: Path, encoding: str) -> None:
+    path = tmp_path / "cv.txt"
+    path.write_bytes("\ufeffJosé \u2013 5 años\r\nPython".encode(encoding))
+
+    assert read_cv_text(path) == "José \u2013 5 años\nPython"
+
+
+def test_read_utf8_bom_cv_with_cp1252_byte(tmp_path: Path) -> None:
+    path = tmp_path / "cv.txt"
+    path.write_bytes(b"\xef\xbb\xbf" + "José ".encode() + "\u2013".encode("cp1252"))
+
+    assert read_cv_text(path) == "José \u2013"
+
+
+@pytest.mark.parametrize(
+    "raw",
+    [
+        b"\xef\xbb\xbfPython \x81 engineer",
+        b"\xff\xfeJ\x00o",
+        "José".encode("utf-16-le"),
+        "\ufeffJosé".encode("utf-32-le"),
+    ],
+    ids=["utf8-bom-bad-byte", "utf16-truncated", "utf16-without-bom", "utf32"],
+)
+def test_undecodable_cv_names_file(tmp_path: Path, raw: bytes) -> None:
+    path = tmp_path / "cv.txt"
+    path.write_bytes(raw)
+
+    with pytest.raises(ValueError, match=r"Could not decode CV .*cv\.txt"):
+        read_cv_text(path)

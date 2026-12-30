@@ -1,3 +1,4 @@
+import codecs
 import re
 from collections.abc import Callable
 from datetime import date
@@ -57,19 +58,37 @@ def _normalize_newlines(text: str) -> str:
     return text.replace("\r\n", "\n").replace("\r", "\n")
 
 
-def _decode_text_cv(path: Path) -> str:
-    raw = path.read_bytes()
+def _cp1252_byte(exc: UnicodeError) -> tuple[str, int]:
+    assert isinstance(exc, UnicodeDecodeError)
+    return exc.object[exc.start : exc.end].decode("cp1252"), exc.end
+
+
+codecs.register_error("argospipe-cp1252", _cp1252_byte)
+
+
+def _decode_bytes(raw: bytes) -> str:
+    if raw.startswith((codecs.BOM_UTF16_LE, codecs.BOM_UTF16_BE)):
+        return raw.decode("utf-16")
+    if raw.startswith(codecs.BOM_UTF8):
+        return raw.removeprefix(codecs.BOM_UTF8).decode("utf-8", errors="argospipe-cp1252")
     try:
-        return _normalize_newlines(raw.decode("utf-8-sig"))
+        return raw.decode("utf-8")
     except UnicodeDecodeError:
-        pass
+        return raw.decode("cp1252")
+
+
+def _decode_text_cv(path: Path) -> str:
     try:
-        return _normalize_newlines(raw.decode("cp1252"))
+        text = _decode_bytes(path.read_bytes())
     except UnicodeDecodeError as exc:
         raise ValueError(
-            f"Could not decode CV {path}: not UTF-8 or Windows-1252 "
-            f"({exc.reason} at byte {exc.start})"
+            f"Could not decode CV {path}: not UTF-8, UTF-16 with BOM or Windows-1252 ({exc.reason})"
         ) from exc
+    if "\x00" in text:
+        raise ValueError(
+            f"Could not decode CV {path}: it has null characters. Save it as UTF-8 and try again."
+        )
+    return _normalize_newlines(text)
 
 
 def read_cv_text(path: Path) -> str:
