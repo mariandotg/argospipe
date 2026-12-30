@@ -822,7 +822,7 @@ def _print_run_summary(result: RunResult, threshold: int, dry_run: bool) -> None
     sources = Table("Source", "Status", "Fetched", title=f"Run {result.run_id}")
     for source in result.sources:
         status = "ok" if source.ok else f"[red]failed[/red]: {escape(source.error or '')}"
-        sources.add_row(source.name, status, str(source.fetched))
+        sources.add_row(escape(source.name), status, str(source.fetched))
     console.print(sources)
 
     failed_sources = [source.name for source in result.sources if not source.ok]
@@ -839,7 +839,10 @@ def _print_run_summary(result: RunResult, threshold: int, dry_run: bool) -> None
         table = Table("Score", "Title", "Company", "Summary", title="Recommended")
         for match in recommended:
             table.add_row(
-                str(match.result.score), match.job.title, match.job.company, match.result.summary
+                str(match.result.score),
+                escape(match.job.title),
+                escape(match.job.company),
+                escape(match.result.summary),
             )
         console.print(table)
     if dry_run:
