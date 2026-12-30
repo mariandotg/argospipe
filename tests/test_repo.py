@@ -14,6 +14,7 @@ from argospipe.db.repo import (
     close_stale_jobs,
     finish_run,
     get_cached_match,
+    get_job_status,
     job_statuses,
     open_jobs_without_match,
     record_run_job,
@@ -271,6 +272,25 @@ def test_set_job_status_overwrites_previous_status(conn: sqlite3.Connection) -> 
     set_job_status(conn, "abcd1234ef", "applied", None, "2026-10-02")
     set_job_status(conn, "abcd1234ef", "interview", "call Tue", "2026-10-03")
     assert job_statuses(conn) == {"abcd1234ef": "interview"}
+
+
+def test_set_job_status_without_note_keeps_previous_note(conn: sqlite3.Connection) -> None:
+    upsert_job(conn, _job("abcd1234ef"), "2026-10-01")
+    set_job_status(conn, "abcd1234ef", "applied", "sent to Jane", "2026-10-02")
+    set_job_status(conn, "abcd1234ef", "interview", None, "2026-10-03")
+    status = get_job_status(conn, "abcd1234ef")
+    assert status is not None
+    assert status["status"] == "interview"
+    assert status["note"] == "sent to Jane"
+
+
+def test_set_job_status_with_note_replaces_previous_note(conn: sqlite3.Connection) -> None:
+    upsert_job(conn, _job("abcd1234ef"), "2026-10-01")
+    set_job_status(conn, "abcd1234ef", "applied", "sent to Jane", "2026-10-02")
+    set_job_status(conn, "abcd1234ef", "interview", "llamada el lunes", "2026-10-03")
+    status = get_job_status(conn, "abcd1234ef")
+    assert status is not None
+    assert status["note"] == "llamada el lunes"
 
 
 def test_saturation_and_salary_fields_persist_and_are_not_erased(
