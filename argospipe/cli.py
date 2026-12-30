@@ -863,7 +863,7 @@ def sources_add(
 ) -> None:
     """Add a Greenhouse, Lever, Ashby, BambooHR, or Recruitee job board."""
     try:
-        ats, slug = detect(url)
+        ats, slug, region = detect(url)
     except UnsupportedURLError as exc:
         raise _command_error(str(exc), json_output, field="url") from exc
 
@@ -878,7 +878,7 @@ def sources_add(
                 f"Source already configured: {ats}/{slug}", json_output, field="url"
             )
 
-        new_source = AtsSourceConfig(ats=ats, slug=slug, name=name)
+        new_source = AtsSourceConfig(ats=ats, slug=slug, name=name, region=region)
         config.sources.append(new_source)
         save_config(config, path)
     except (OSError, ValueError, yaml.YAMLError) as exc:

@@ -161,7 +161,7 @@ Se usan los **endpoints públicos de job boards** de los ATS, que devuelven JSON
 | ATS | Endpoint (verificar en la Fase 1) |
 |---|---|
 | Greenhouse | `https://boards-api.greenhouse.io/v1/boards/{slug}/jobs?content=true` |
-| Lever | `https://api.lever.co/v0/postings/{slug}?mode=json` |
+| Lever | `https://api.lever.co/v0/postings/{slug}?mode=json` (tableros EU: `api.eu.lever.co`) |
 | Ashby | `https://api.ashbyhq.com/posting-api/job-board/{slug}` |
 
 - `companies.yaml`: `{name, ats, slug, regions: [latam, es, eu-remote, ...]}`. Lista curada a mano.

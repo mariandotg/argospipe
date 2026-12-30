@@ -38,7 +38,7 @@ Operate the owner's local job-offer pipeline and report what it finds.
    fill_cost_usd, applied, interviews, discarded, minutes_per_application_median, applications_timed}`.
    The median is `null` when there are no timed applications.
 5. `argospipe sources list --json` → `{ok, warnings, sources}`. Each source has a `type` and fields for that type.
-6. `argospipe sources add <url> --json` → `{ok, warnings, source: {type, ats, slug, name}}`.
+6. `argospipe sources add <url> --json` → `{ok, warnings, source: {type, ats, slug, name, region?}}`.
    Add a supported careers URL when the owner asks. The command updates `config.yaml`.
 7. `argospipe mark <id> <status> --json` → `{ok, warnings, id, status, note}`.
    Use `applied`, `interview`, or `discarded` only after the owner explicitly names that status for that offer.

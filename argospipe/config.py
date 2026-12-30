@@ -6,13 +6,21 @@ from typing import Annotated, Any, Literal
 
 import yaml
 from platformdirs import user_data_dir
-from pydantic import BaseModel, ConfigDict, Field, model_validator
+from pydantic import (
+    BaseModel,
+    ConfigDict,
+    Field,
+    SerializerFunctionWrapHandler,
+    model_serializer,
+    model_validator,
+)
 
 APP_NAME = "argospipe"
 HOME_ENV = "ARGOSPIPE_HOME"
 
 Seniority = Literal["intern", "junior", "semi-senior", "senior", "lead", "principal"]
 Modality = Literal["remote", "hybrid", "onsite"]
+Region = Literal["eu"]
 
 
 def data_dir() -> Path:
@@ -113,6 +121,14 @@ class AtsSourceConfig(BaseModel):
     ats: Literal["greenhouse", "lever", "ashby", "bamboohr", "recruitee"]
     slug: str
     name: str | None = None
+    region: Region | None = None
+
+    @model_serializer(mode="wrap")
+    def _omit_unset_region(self, handler: SerializerFunctionWrapHandler) -> dict[str, Any]:
+        data: dict[str, Any] = handler(self)
+        if self.region is None:
+            data.pop("region", None)
+        return data
 
 
 GetOnBoardCategory = Literal[

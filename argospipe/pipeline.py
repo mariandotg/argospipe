@@ -89,7 +89,7 @@ def build_source(source: SourceConfig) -> Source:
         if source.ats == "greenhouse":
             return GreenhouseSource(source.slug, source.name)
         if source.ats == "lever":
-            return LeverSource(source.slug, source.name)
+            return LeverSource(source.slug, source.name, region=source.region)
         if source.ats == "ashby":
             return AshbySource(source.slug, source.name)
         if source.ats == "bamboohr":
