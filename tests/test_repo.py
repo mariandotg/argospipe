@@ -234,6 +234,21 @@ def test_strong_matches_without_kit_skips_applied_and_discarded(conn: sqlite3.Co
     assert [job.fingerprint for job, _ in found] == ["job-interview", "job-none"]
 
 
+def test_open_jobs_without_match_skips_discarded_only(conn: sqlite3.Connection) -> None:
+    for name in ("job-applied", "job-discarded", "job-interview", "job-none"):
+        upsert_job(conn, _job(name), "2026-10-01")
+    for name, status in (
+        ("job-applied", "applied"),
+        ("job-discarded", "discarded"),
+        ("job-interview", "interview"),
+    ):
+        set_job_status(conn, name, status, None, "2026-10-02")
+
+    found = open_jobs_without_match(conn, "pv2", "match_v2", "m", "p")
+
+    assert [job.fingerprint for job in found] == ["job-applied", "job-interview", "job-none"]
+
+
 def test_resolve_job_id_accepts_unique_prefix(conn: sqlite3.Connection) -> None:
     upsert_job(conn, _job("abcd1234ef"), "2026-10-01")
     upsert_job(conn, _job("abff5678ef"), "2026-10-01")
