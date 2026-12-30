@@ -16,6 +16,7 @@ from urllib.parse import parse_qs, quote, unquote, urlsplit, urlunsplit
 
 from pydantic import BaseModel, Field, ValidationError
 
+from argospipe import sarto
 from argospipe.answers import (
     FormField,
     answers_version,
@@ -94,6 +95,16 @@ class ServeContext:
     profile: Profile
     fill_provider: Callable[[], FillProvider]
     reveal: Callable[[Path], None] = field(default_factory=lambda: reveal_in_file_manager)
+    _resolved: tuple[int | None, Profile] | None = field(default=None, init=False)
+
+    def resolve_profile(self) -> tuple[Profile, list[str]]:
+        """`profile` plus the sarto variants, reread when the manifest mtime changes."""
+        mtime = sarto.manifest_mtime(self.config)
+        if self._resolved is not None and self._resolved[0] == mtime:
+            return self._resolved[1], []
+        profile, warnings = sarto.resolve_cvs(self.profile, self.config)
+        self._resolved = (mtime, profile)
+        return profile, warnings
 
 
 def reveal_in_file_manager(path: Path) -> None:
@@ -123,22 +134,28 @@ class Api:
         migrate(conn)
         return conn
 
-    def _latest(self, conn: sqlite3.Connection) -> list[RunMatch]:
-        version = profile_version(self.ctx.profile)
+    def _profile(self) -> Profile:
+        profile, warnings = self.ctx.resolve_profile()
+        for warning in warnings:
+            print(f"Warning: {warning}", file=sys.stderr)
+        return profile
+
+    def _latest(self, conn: sqlite3.Connection, profile: Profile) -> list[RunMatch]:
+        version = profile_version(profile)
         return latest_open_matches(
             conn,
             version,
             PROMPT_VERSION,
             self.ctx.config.model,
             self.ctx.config.provider,
-            kit_version(version, self.ctx.profile.cv_variants),
+            kit_version(version, profile.cv_variants),
             KIT_PROMPT_VERSION,
         )
 
-    def _entry(self, job: JobRecord, match: RunMatch | None) -> dict[str, Any]:
+    def _entry(self, job: JobRecord, match: RunMatch | None, profile: Profile) -> dict[str, Any]:
         kit = match.kit if match else None
-        cv = kit.cv_variant if kit and kit.cv_variant in self.ctx.profile.cv_files else None
-        cv_path = self.ctx.profile.cv_path(cv, job.lang) if cv else None
+        cv = kit.cv_variant if kit and kit.cv_variant in profile.cv_files else None
+        cv_path = profile.cv_path(cv, job.lang) if cv else None
         return {
             "id": job.fingerprint,
             "company": job.company,
@@ -152,13 +169,14 @@ class Api:
         }
 
     def jobs(self, query: str) -> dict[str, Any]:
+        profile = self._profile()
         conn = self._connect()
         try:
             inbox = inbox_matches(
                 conn,
-                self._latest(conn),
-                threshold=self.ctx.profile.preferences.threshold,
-                max_age_days=self.ctx.profile.preferences.max_age_days,
+                self._latest(conn, profile),
+                threshold=profile.preferences.threshold,
+                max_age_days=profile.preferences.max_age_days,
                 today=datetime.now(UTC).date(),
             )
         finally:
@@ -166,7 +184,7 @@ class Api:
         needle = query.casefold()
         return {
             "jobs": [
-                self._entry(match.job, match)
+                self._entry(match.job, match, profile)
                 for match in inbox
                 if needle in f"{match.job.company} {match.job.title}".casefold()
             ]
@@ -195,8 +213,10 @@ class Api:
         job = get_job(conn, fingerprint)
         if job is None:
             raise HttpError(404, "Unknown job.")
-        match = next((m for m in self._latest(conn) if m.job.fingerprint == fingerprint), None)
-        return self._entry(job, match)
+        profile = self._profile()
+        latest = self._latest(conn, profile)
+        match = next((m for m in latest if m.job.fingerprint == fingerprint), None)
+        return self._entry(job, match, profile)
 
     def _resolve(self, conn: sqlite3.Connection, job_id: str) -> str:
         try:
@@ -205,7 +225,7 @@ class Api:
             raise HttpError(404, str(exc)) from exc
 
     def _cv_path(self, variant: str, lang: str | None) -> Path:
-        path = self.ctx.profile.cv_path(variant, lang)
+        path = self._profile().cv_path(variant, lang)
         if path is None:
             raise HttpError(404, f"No cv_files entry for variant {variant!r} in profile.yaml.")
         path = path.expanduser()

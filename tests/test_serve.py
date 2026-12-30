@@ -1,4 +1,5 @@
 import json
+import os
 import stat
 import threading
 from collections.abc import Iterator
@@ -31,6 +32,7 @@ from argospipe.db.repo import add_job_source, save_kit, save_match, upsert_job
 from argospipe.llm.common import KIT_PROMPT_VERSION, PROMPT_VERSION, build_fill_content
 from argospipe.llm.provider import Usage
 from argospipe.llm.schemas import FieldAnswer, FillAnswers
+from argospipe.sarto import resolve_cvs
 from argospipe.serve import ServeContext, load_or_create_token, make_server
 
 TOKEN = "test-token"
@@ -82,7 +84,7 @@ def _profile(tmp_path: Path) -> Profile:
     )
 
 
-def _seed(profile: Profile, config: Config) -> None:
+def _seed(profile: Profile, config: Config, variant: str = "java") -> None:
     conn = connect(db_path())
     migrate(conn)
     job = JobRecord(
@@ -112,7 +114,7 @@ def _seed(profile: Profile, config: Config) -> None:
         0,
         "2026-12-01",
     )
-    kit = ApplicationKit(cv_variant="java", note="Fits.", recruiter_message="Hola.")
+    kit = ApplicationKit(cv_variant=variant, note="Fits.", recruiter_message="Hola.")
     save_kit(
         conn,
         JOB_ID,
@@ -415,3 +417,57 @@ def test_fill_content_escapes_the_fields_delimiter() -> None:
     content = build_fill_content(CandidateProfile(), {}, job, fields)
 
     assert content.count("</form_fields>") == 1
+
+
+def test_serve_rereads_a_rewritten_manifest(home: Path, provider: FakeFillProvider) -> None:
+    gallery = home / "sarto/gallery"
+    gallery.mkdir(parents=True)
+    manifest = gallery / "manifest.json"
+    (gallery / "new.pdf").write_bytes(b"%PDF new")
+
+    def write(entries: list[dict[str, Any]], mtime: int) -> None:
+        manifest.write_text(json.dumps({"version": 1, "entries": entries}), encoding="utf-8")
+        os.utime(manifest, (mtime, mtime))
+
+    write([], 1_000)
+    config = Config(sarto_home=gallery.parent)
+    ctx = ServeContext(
+        token=TOKEN,
+        config=config,
+        profile=Profile(),
+        fill_provider=lambda: provider,
+    )
+    server = make_server(ctx, 0)
+    threading.Thread(target=server.serve_forever, daemon=True).start()
+    entry = {
+        "slug": "new",
+        "kind": "role",
+        "title": "New",
+        "company": None,
+        "url": None,
+        "stack": ["Go"],
+        "variant": "new",
+        "cvs": [{"lang": "en", "yaml": "new.yaml", "pdf": "new.pdf"}],
+    }
+    try:
+        with httpx.Client(
+            base_url=f"http://127.0.0.1:{server.server_address[1]}",
+            headers={"Authorization": f"Bearer {TOKEN}"},
+        ) as http:
+            assert http.get("/cv/new").status_code == 404
+            write([entry], 2_000)
+            response = http.get("/cv/new")
+            _seed(resolve_cvs(Profile(), config)[0], config, "new")
+            offers = [
+                http.get("/jobs").json()["jobs"][0],
+                http.get("/job", params={"url": JOB_URL}).json(),
+                http.get("/job", params={"id": JOB_ID}).json(),
+            ]
+    finally:
+        server.shutdown()
+        server.server_close()
+
+    assert response.content == b"%PDF new"
+    for offer in offers:
+        assert offer["kit"]["cv_variant"] == "new"
+        assert (offer["cv"], offer["cv_file"]) == ("new", "new.pdf")

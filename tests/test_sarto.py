@@ -1,18 +1,26 @@
 import json
 from pathlib import Path
 from shutil import copyfile
+from typing import Any
 
 import pytest
+from typer.testing import CliRunner
 
+from argospipe import pipeline
+from argospipe.cli import app
 from argospipe.config import (
     Config,
+    FileSourceConfig,
     Profile,
     kit_version,
     load_config,
     load_profile,
     profile_version,
+    save_config,
+    save_profile,
 )
 from argospipe.sarto import resolve_cvs
+from tests.test_pipeline import JOBS, PROFILE, FakeProvider
 
 FIXTURE = Path(__file__).parent / "fixtures/sarto/gallery/manifest.json"
 
@@ -235,6 +243,72 @@ def test_kit_version_changes_when_manifest_stack_changes(manifest_path: Path) ->
     after, _ = resolve_cvs(profile, config)
 
     assert kit_version(version, before.cv_variants) != kit_version(version, after.cv_variants)
+
+
+def test_broken_manifest_keeps_kits_and_cvs(
+    tmp_path: Path, manifest_path: Path, monkeypatch: pytest.MonkeyPatch
+) -> None:
+    monkeypatch.setenv("OPENAI_API_KEY", "test-key")
+    jobs_file = tmp_path / "jobs.json"
+    jobs_file.write_text(
+        json.dumps([job.model_dump(exclude={"missing_description"}) for job in JOBS])
+    )
+    save_config(
+        Config(
+            sources=[FileSourceConfig(path=jobs_file)],
+            sarto_home=manifest_path.parent.parent,
+        )
+    )
+    # A manual variant: without any, `run` skips kits and the last check proves nothing.
+    save_profile(
+        PROFILE.model_copy(
+            update={"cv_variants": {"manual": ["Java"]}, "cv_files": {"manual": Path("m.pdf")}}
+        )
+    )
+    provider = FakeProvider()
+    monkeypatch.setattr(pipeline, "make_provider", lambda config: provider)
+    runner = CliRunner()
+
+    def invoke(*args: str) -> dict[str, Any]:
+        result = runner.invoke(app, [*args, "--json"])
+        assert result.exit_code == 0, result.output
+        data: dict[str, Any] = json.loads(result.output)
+        return data
+
+    def kits_and_cvs() -> tuple[list[Any], list[str]]:
+        data = invoke("inbox")
+        return [(offer["kit"], offer["cv"]) for offer in data["jobs"]], data["warnings"]
+
+    invoke("run", "--no-open")
+    before, _ = kits_and_cvs()
+    assert before
+    assert all(kit and cv for kit, cv in before)
+    generated = len(provider.kit_calls)
+
+    manifest_path.write_text("{", encoding="utf-8")
+    after, warnings = kits_and_cvs()
+
+    assert after == before
+    (warning,) = [warning for warning in warnings if "previous kits" in warning]
+    assert str(manifest_path) in warning
+
+    invoke("run", "--no-open")
+
+    assert len(provider.kit_calls) == generated
+
+
+def test_broken_manifest_of_another_home_is_not_replaced(
+    tmp_path: Path, manifest_path: Path
+) -> None:
+    resolve_cvs(Profile(), Config(sarto_home=manifest_path.parent.parent))
+    other = tmp_path / "other"
+    profile = Profile()
+
+    resolved, warnings = resolve_cvs(profile, Config(sarto_home=other))
+
+    assert resolved is profile
+    (warning,) = warnings
+    assert "previous kits" not in warning
 
 
 @pytest.mark.parametrize("cvs", [[], [{"lang": "es", "yaml": "backend/es.yaml", "pdf": None}]])

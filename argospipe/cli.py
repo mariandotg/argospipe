@@ -786,15 +786,16 @@ def serve(
     _require_setup()
     try:
         config = load_config()
-        profile, warnings = _load_profile(config)
-        _print_warnings(warnings)
+        profile = load_profile()
         load_answers()
     except (OSError, ValueError) as exc:
         typer.echo(f"Serve failed: {exc}", err=True)
         raise typer.Exit(1) from exc
     token = load_or_create_token(rotate=rotate_token)
+    context = default_context(token, config, profile)
+    _print_warnings(context.resolve_profile()[1])
     try:
-        server = make_server(default_context(token, config, profile), port)
+        server = make_server(context, port)
     except OSError as exc:
         typer.echo(f"Cannot listen on 127.0.0.1:{port}: {exc}", err=True)
         raise typer.Exit(1) from exc
