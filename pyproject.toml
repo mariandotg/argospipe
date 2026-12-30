@@ -60,7 +60,6 @@ type = "forbidden"
 allow_indirect_imports = true
 source_modules = ["argospipe.core"]
 forbidden_modules = ["argospipe.llm"]
-ignore_imports = ["argospipe.core.models -> argospipe.llm.schemas"]
 
 [[tool.importlinter.contracts]]
 name = "db must not import llm: storage takes plain models, not provider code"
@@ -68,7 +67,6 @@ type = "forbidden"
 allow_indirect_imports = true
 source_modules = ["argospipe.db"]
 forbidden_modules = ["argospipe.llm"]
-ignore_imports = ["argospipe.db.repo -> argospipe.llm.schemas"]
 
 [[tool.importlinter.contracts]]
 name = "output must not import sources: share code through a common module, not across adapters"
@@ -76,7 +74,3 @@ type = "forbidden"
 allow_indirect_imports = true
 source_modules = ["argospipe.output"]
 forbidden_modules = ["argospipe.sources"]
-ignore_imports = [
-    "argospipe.output.notion -> argospipe.sources.http",
-    "argospipe.output.notion -> argospipe.sources.notion",
-]

@@ -124,11 +124,12 @@ argospipe/
     extract.py            seniority, modalidad, país, stack, idioma (sin LLM)
     prefilter.py
     rank.py               score barato por palabras clave
+    schemas.py            MatchResult, ApplicationKit
   llm/
     provider.py           interfaz + cálculo de costo
     anthropic.py
     prompts/              profile_v2.md, match_v2.md
-    schemas.py            ProfileExtraction, MatchResult
+    schemas.py            ProfileExtraction, FillAnswers
   pipeline.py             orquesta una corrida completa
   report/
     render.py

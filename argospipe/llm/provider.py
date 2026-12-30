@@ -4,7 +4,8 @@ from pydantic import BaseModel
 
 from argospipe.config import CandidateProfile, ModelPrice, Preferences
 from argospipe.core.models import JobRecord
-from argospipe.llm.schemas import ApplicationKit, FillAnswers, MatchResult, ProfileExtraction
+from argospipe.core.schemas import ApplicationKit, MatchResult
+from argospipe.llm.schemas import FillAnswers, ProfileExtraction
 
 
 class Usage(BaseModel):

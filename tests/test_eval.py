@@ -17,9 +17,10 @@ from argospipe.config import (
     save_profile,
 )
 from argospipe.core.models import JobRecord
+from argospipe.core.schemas import ApplicationKit, MatchResult
 from argospipe.eval import EvalPair, EvalResult, ProviderFactory, load_pairs, run_eval
 from argospipe.llm.provider import Usage
-from argospipe.llm.schemas import ApplicationKit, MatchResult, ProfileExtraction
+from argospipe.llm.schemas import ProfileExtraction
 
 runner = CliRunner()
 

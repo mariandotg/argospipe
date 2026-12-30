@@ -7,6 +7,7 @@ from typing import Literal
 import pytest
 
 from argospipe.core.models import JobRecord, RunMatch
+from argospipe.core.schemas import ApplicationKit, MatchResult
 from argospipe.db import connect, migrate
 from argospipe.db.repo import (
     inbox_matches,
@@ -16,7 +17,6 @@ from argospipe.db.repo import (
     set_job_status,
     upsert_job,
 )
-from argospipe.llm.schemas import ApplicationKit, MatchResult
 
 TODAY = date(2026, 10, 20)
 

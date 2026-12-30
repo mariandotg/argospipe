@@ -22,10 +22,11 @@ from argospipe.config import (
 from argospipe.core.extract import extract
 from argospipe.core.fingerprint import fingerprint
 from argospipe.core.models import JobRecord, RunResult
+from argospipe.core.schemas import ApplicationKit, MatchResult
 from argospipe.db import connect, migrate
 from argospipe.llm.common import LLMOutputError
 from argospipe.llm.provider import Usage
-from argospipe.llm.schemas import ApplicationKit, MatchResult, ProfileExtraction
+from argospipe.llm.schemas import ProfileExtraction
 from argospipe.sources.ashby import AshbySource
 from argospipe.sources.bamboohr import BambooHRSource
 from argospipe.sources.base import RawJob, Source

@@ -2,7 +2,8 @@ import pytest
 from pydantic import ValidationError
 
 from argospipe.core.models import Discard, JobRecord, RunMatch, RunResult, SourceStatus
-from argospipe.llm.schemas import FitReason, MatchResult, ProfileExtraction
+from argospipe.core.schemas import FitReason, MatchResult
+from argospipe.llm.schemas import ProfileExtraction
 from argospipe.sources.base import RawJob
 
 

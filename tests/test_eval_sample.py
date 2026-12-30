@@ -8,6 +8,7 @@ from typer.testing import CliRunner
 from argospipe.cli import app
 from argospipe.config import Preferences, Profile, save_profile
 from argospipe.core.models import JobRecord
+from argospipe.core.schemas import MatchResult
 from argospipe.db import connect, migrate
 from argospipe.db.repo import record_run_job, save_match, start_run, upsert_job
 from argospipe.eval import load_pairs
@@ -17,7 +18,6 @@ from argospipe.eval_sample import (
     sample_eval_jobs,
     write_sample_pairs,
 )
-from argospipe.llm.schemas import MatchResult
 
 runner = CliRunner()
 

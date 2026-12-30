@@ -1,0 +1,40 @@
+from typing import Literal
+
+from pydantic import BaseModel, Field, ValidationInfo, field_validator
+
+
+class FitReason(BaseModel):
+    reason: str
+    evidence: str
+
+
+class MatchResult(BaseModel):
+    score: int = Field(ge=0, le=100)
+    fit_reasons: list[FitReason] = Field(default_factory=list)
+    gaps: list[str] = Field(default_factory=list)
+    red_flags: list[str] = Field(default_factory=list)
+    seniority_match: Literal["below", "match", "above"]
+    remote_eligible: Literal["yes", "no", "unclear"]
+    location_restriction: str | None = None
+    summary: str
+
+
+class ApplicationKit(BaseModel):
+    cv_variant: str
+    note: str
+    recruiter_message: str
+
+    @field_validator("cv_variant")
+    @classmethod
+    def _configured_variant(cls, value: str, info: ValidationInfo) -> str:
+        allowed = (info.context or {}).get("cv_variants")
+        if allowed is not None and value not in allowed:
+            raise ValueError(f"cv_variant must be one of {sorted(allowed)}")
+        return value
+
+    @field_validator("note", "recruiter_message")
+    @classmethod
+    def _not_blank(cls, value: str) -> str:
+        if not value.strip():
+            raise ValueError("must not be blank")
+        return value

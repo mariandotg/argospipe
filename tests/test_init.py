@@ -28,6 +28,7 @@ from argospipe.config import (
     save_profile,
 )
 from argospipe.core.models import JobRecord
+from argospipe.core.schemas import ApplicationKit, MatchResult
 from argospipe.credentials import (
     ENV_VAR,
     NOTION_KEYRING_USERNAME,
@@ -38,7 +39,7 @@ from argospipe.credentials import (
 )
 from argospipe.init_wizard import InitWizardDeps, merge_company_sources
 from argospipe.llm.provider import Usage
-from argospipe.llm.schemas import ApplicationKit, MatchResult, ProfileExtraction
+from argospipe.llm.schemas import ProfileExtraction
 from argospipe.sources.companies import companies_as_sources
 
 runner = CliRunner()

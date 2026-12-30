@@ -11,7 +11,7 @@ from argospipe.core.models import (
     RunResult,
     SourceStatus,
 )
-from argospipe.llm.schemas import ApplicationKit, FitReason, MatchResult
+from argospipe.core.schemas import ApplicationKit, FitReason, MatchResult
 from argospipe.report.render import render
 
 
